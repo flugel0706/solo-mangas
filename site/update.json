@@ -1,7 +1,7 @@
 {
-    "version":  "2.9.8",
-    "url":  "https://github.com/flugel0706/solo-mangas/releases/download/v2.9.8/Solo-Mangas-2.9.8.exe",
-    "sha256":  "BE5799BC7BC0F1284B7949A268DC47C842EBC29C7B86A282A22FAE6331706882",
-    "size":  83884444,
-    "notes":  "2.9.8 — repetição no catálogo, RebManga lento e capas inteiras\n\n• Catálogo de cada fonte parou de repetir obra no \"Carregar mais\" (Tia Manhwa repetia 19 em 3 páginas)\n• RebManga reaproveita o nonce: não baixa mais a home inteira a cada página\n• store.json gravado de forma atômica — queda no meio não corrompe histórico nem favoritos\n• Falhas inesperadas ficam registradas em crash.log\n• Host de imagens que não responde sai de cena por 4 minutos em vez de travar a grade\n• Capas aparecem inteiras, com fundo desfocado atrás\n• Home com botão \"Tentar de novo\" quando a fonte falha\n• Voltar a uma fonte já visitada usa cache de 5 minutos"
+    "version":  "2.9.9",
+    "url":  "https://github.com/flugel0706/solo-mangas/releases/download/v2.9.9/Solo-Mangas-2.9.9.exe",
+    "sha256":  "4E363276FE275704FB22ABE0C31B18B1CA86F50E4136224FCC91FF697AC16321",
+    "size":  83884737,
+    "notes":  "2.9.9 — atualização automática voltou a funcionar\n\n• Quem baixa só o executável passa a receber atualização: sem origem configurada e sem update.json ao lado do exe, o app consulta a release oficial\n• A assinatura RSA do manifesto agora vai junto da release (antes faltava, e o app recusava a atualização)\n• Pasta portátil com update.json próprio continua tendo prioridade\n• Nada muda no resto: 14 fontes, tema Natal, neve e login Mangeek iguais"
 }

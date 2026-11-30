@@ -8,6 +8,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using Microsoft.Win32;
+using SoloMangas.Shared;
 
 namespace SoloMangasNative
 {
@@ -87,8 +88,9 @@ namespace SoloMangasNative
             root.Children.Add(Ui.Section("Aparência"));
 
             var themeRow = new Row("Tema",
-                "Sangue & aço é o visual clássico. Call of Duty usa uma foto real de fundo, " +
-                "tons de oliva e dourado. O tema novo é aplicado ao reiniciar o app.");
+                "Sangue & aço é o visual clássico; Call of Duty usa uma foto real de fundo, oliva e dourado; " +
+                "Natal vermelho usa uma foto de inverno, vermelho profundo, dourado e neve caindo na janela. " +
+                "O tema novo é aplicado ao reiniciar o app.");
             var swatches = new StackPanel
             {
                 Orientation = Orientation.Horizontal,
@@ -114,19 +116,39 @@ namespace SoloMangasNative
             themeBtn.Click += (_, _) =>
             {
                 var s = LocalStore.Instance.Settings;
-                var next = string.Equals(s.Theme, Theme.Cod, StringComparison.OrdinalIgnoreCase) ? Theme.Sangue : Theme.Cod;
+                var next = Theme.Next(s.Theme);
                 s.Theme = next;
                 LocalStore.Instance.Save();
-                themeBtn.Content = next == Theme.Cod ? "Call of Duty" : "Sangue & aço";
+                themeBtn.Content = Theme.LabelOf(next);
 
                 var answer = MessageBox.Show(
-                    "Tema alterado para \"" + (next == Theme.Cod ? "Call of Duty" : "Sangue && aço") + "\".\n\n" +
+                    "Tema alterado para \"" + Theme.LabelOf(next) + "\".\n\n" +
                     "Reiniciar o Solo Mangás agora para aplicar?",
                     "Solo Mangás " + UpdateService.CurrentLabel, MessageBoxButton.YesNo, MessageBoxImage.Question);
                 if (answer == MessageBoxResult.Yes) RestartApp();
             };
             themeRow.Actions.Children.Add(themeBtn);
             root.Children.Add(themeRow.Box);
+
+            var snowRow = new Row("Neve do tema Natal",
+                "Flocos caindo na janela enquanto o tema Natal vermelho estiver ativo. " +
+                "Desligue para deixar só a imagem de fundo, sem animação. Vale na hora, sem reiniciar.");
+            var snowBtn = Theme.Btn(LocalStore.Instance.Settings.NatalSnow ? "Ativada" : "Desativada",
+                LocalStore.Instance.Settings.NatalSnow ? "SoftButton" : "GhostButton");
+            snowBtn.Click += (_, _) =>
+            {
+                var on = !LocalStore.Instance.Settings.NatalSnow;
+                _host.SetSnowEnabled(on);
+                LocalStore.Instance.Save();
+                snowBtn.Content = on ? "Ativada" : "Desativada";
+                snowBtn.Style = (Style)Application.Current.Resources[on ? "SoftButton" : "GhostButton"];
+                if (on && !Theme.IsNatal)
+                {
+                    _host.Toast("A neve aparece quando o tema Natal vermelho estiver ativo.");
+                }
+            };
+            snowRow.Actions.Children.Add(snowBtn);
+            root.Children.Add(snowRow.Box);
 
             root.Children.Add(Ui.Section("Catálogo"));
 
@@ -379,6 +401,53 @@ namespace SoloMangasNative
             sourceRow.Actions.Children.Add(sourceBox);
             root.Children.Add(sourceRow.Box);
 
+            root.Children.Add(Ui.Section("Segurança"));
+
+            var httpsRow = new Row("Exigir HTTPS para a conta",
+                "Com o modo ligado, o token nunca é enviado quando a API está em http://. " +
+                "O servidor atual do Mangeek não responde em 443; ligue quando houver TLS.");
+            var httpsBtn = Theme.Btn(LocalStore.Instance.Settings.RequireHttps ? "Ativado" : "Desativado",
+                LocalStore.Instance.Settings.RequireHttps ? "SoftButton" : "GhostButton");
+            System.Windows.Automation.AutomationProperties.SetAutomationId(httpsBtn, "security-require-https");
+            httpsBtn.Click += (_, _) =>
+            {
+                var on = !LocalStore.Instance.Settings.RequireHttps;
+                LocalStore.Instance.Settings.RequireHttps = on;
+                MangeekApi.AllowInsecureTransport = !on;
+                LocalStore.Instance.Save();
+                httpsBtn.Content = on ? "Ativado" : "Desativado";
+                httpsBtn.Style = (Style)Application.Current.Resources[on ? "SoftButton" : "GhostButton"];
+            };
+            httpsRow.Actions.Children.Add(httpsBtn);
+            root.Children.Add(httpsRow.Box);
+
+            var apiRow = new Row("Servidor da API",
+                "Base do Mangeek. Vazio usa o padrão. Troque para https:// quando o servidor oferecer TLS.");
+            var apiBox = new TextBox
+            {
+                Text = LocalStore.Instance.Settings.ApiBase,
+                Width = 330,
+                VerticalAlignment = VerticalAlignment.Center,
+                ToolTip = "Ex.: https://api.exemplo.com/api/v2/pt",
+            };
+            System.Windows.Automation.AutomationProperties.SetAutomationId(apiBox, "security-api-base");
+            apiBox.TextChanged += (_, _) =>
+            {
+                var value = apiBox.Text.Trim();
+                LocalStore.Instance.Settings.ApiBase = value;
+                try
+                {
+                    MangeekApi.ConfigureBase(value);
+                }
+                catch
+                {
+                    // texto ainda invalido: mantem a base anterior
+                }
+                LocalStore.Instance.SaveSoon();
+            };
+            apiRow.Actions.Children.Add(apiBox);
+            root.Children.Add(apiRow.Box);
+
             root.Children.Add(Ui.Section("Fontes"));
             root.Children.Add(_sourcesPanel);
             BuildSources();
@@ -387,9 +456,32 @@ namespace SoloMangasNative
             root.Children.Add(new TextBlock
             {
                 Text = "Solo Mangás " + UpdateService.CurrentLabel + " — aplicativo nativo em C# / WPF (.NET 8).\n" +
-                       "Sem WebView2: telas, leitor, histórico e favoritos construídos em WPF.\n" +
-                       "Temas: Sangue & aço (visual clássico) e Call of Duty (fundo real, oliva e dourado), " +
-                       "trocáveis em Configurações > Aparência.\n" +
+                       "Interface em WPF; o WebView2 do Windows é usado só na janela de login do Google.\n" +
+                       "Temas: Sangue & aço (visual clássico), Call of Duty (fundo real, oliva e dourado) e " +
+                       "Natal vermelho (foto de inverno, vermelho profundo e neve), trocáveis em Configurações > Aparência.\n" +
+                       "Novidades da 2.9.8: o catálogo de cada fonte também parou de repetir obra ao carregar " +
+                       "mais (era só a tela inicial), o RebManga reaproveita o nonce em vez de baixar a home " +
+                       "inteira a cada página, o store.json é gravado de forma atômica (queda no meio não corrompe " +
+                       "histórico nem favoritos), falhas inesperadas passam a ser registradas em crash.log, " +
+                       "host de imagens que não responde sai de cena por 4 minutos em vez de travar a grade, " +
+                       "as capas aparecem inteiras com fundo desfocado, a home ganhou botão \"Tentar de novo\" e " +
+                       "voltar a uma fonte já visitada usa cache de 5 minutos. " +
+                       "Da 2.9.7: as fontes +18 pararam de repetir obras ao rolar — o RebManga passou a " +
+                       "paginar pelo próprio botão \"carregar mais\" (o site ignora ?page=) e a grade descarta obra " +
+                       "repetida entre páginas; os banners de anúncio do HQ Desejo não viram mais obra nem " +
+                       "\"Página não encontrada\" no histórico; o RebManga, que não publica sinopse, diz isso em vez " +
+                       "de exibir o texto de SEO; e capa ou página em WebP que o Windows recusava agora é decodificada " +
+                       "pelo ImageMagick. " +
+                       "Da 2.9.6: tema Natal vermelho com papel de parede e neve caindo, " +
+                       "duas fontes novas em português no modo +18 (Tia Manhwa e HQ Desejo), " +
+                       "a Ler Mangá saiu por domínio morto e os capítulos do GoMangas voltaram a abrir. " +
+                       "Novidades da 2.9.5: o login do Google abre numa janela do app e conclui sozinho — o retorno " +
+                       "é interceptado antes da rede, então não depende do TLS do servidor nem de copiar link. " +
+                       "Novidades da 2.9.4: o login com Google volta sozinho para o app — o navegador devolve o " +
+                       "callback mangeek:// e a sessão é concluída sem copiar link. " +
+                       "Novidades da 2.9.3: correções de segurança — o login só é salvo depois de validado no servidor, " +
+                       "a sessão fica criptografada com DPAPI, o backup tem limite de tamanho, o update exige HTTPS " +
+                       "e assinatura RSA do manifesto, e links externos só abrem em http(s). " +
                        "Novidades da 2.9.2: duas fontes novas em português, Suki Mangás e GoMangas. " +
                        "O leitor ficou mais rápido: a lista de páginas fica em cache, as primeiras páginas " +
                        "baixam junto com a tela e o próximo capítulo já vem pré-carregado. " +
@@ -401,10 +493,10 @@ namespace SoloMangasNative
                        "presas na letra inicial, e continuam sob demanda para poupar memória.\n" +
                        "Da 2.8: tema Call of Duty com papel de parede real, restauração de backup " +
                        "pelo próprio app, capítulos com ordem por tela e ajustes de legibilidade no leitor.\n" +
-                       "Fontes: Mangeek, Manhastro, Ler Mangá, MangaDex, MangaFlix, MangaLivre, " +
+                       "Fontes: Mangeek, Manhastro, MangaDex, MangaFlix, MangaLivre, " +
                        "Suki Mangás e GoMangas, todas em português. " +
-                       "Com o modo +18 ligado entram Hanami Heaven, HQ Brasa, Melhor Hentai e MangaDex +18, " +
-                       "também em português. A busca global consulta todas as fontes visíveis e agrupa títulos repetidos.\n" +
+                       "Com o modo +18 ligado entram Hanami Heaven, HQ Brasa, Melhor Hentai, MangaDex +18, " +
+                       "Tia Manhwa e HQ Desejo, também em português. A busca global consulta todas as fontes visíveis e agrupa títulos repetidos.\n" +
                        "Da 2.7: capas em cache, carregamento sob demanda, busca global progressiva e tela inicial repaginada.\n" +
                        "Da 2.6: a página inicial da Mangeek carrega o catálogo completo conforme você rola.\n" +
                        "Da 2.5: verificação de atualizações, download com conferência de SHA-256 " +

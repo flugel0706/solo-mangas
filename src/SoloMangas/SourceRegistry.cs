@@ -22,17 +22,19 @@ namespace SoloMangasNative
 
             _sources.Add(new MangeekSource(Mangeek));
             _sources.Add(new ManhastroSource(new ManhastroApi()));
-            _sources.Add(new LerMangaSource(new LerMangaApi()));
             _sources.Add(new MangaDexSource());
             _sources.Add(new MangaFlixSource());
             _sources.Add(new MangaLivreSource());
             _sources.Add(new SukiSource());
             _sources.Add(new GoMangasSource());
+            _sources.Add(new RebMangaSource());
 
             // Fontes exclusivamente +18 (em portugues). Ficam ocultas ate o modo +18 ligar.
             _sources.Add(new HanamiSource());
             _sources.Add(new HQBrasaSource());
             _sources.Add(new MelhorHentaiSource());
+            _sources.Add(new TiaManhwaSource());
+            _sources.Add(new HQDesejoSource());
             _sources.Add(new MangaDexSource("mangadex18", "MangaDex +18", true));
         }
 

@@ -52,6 +52,12 @@ namespace SoloMangasNative
         private bool _global;
         private int _shown;
 
+        // Obras já exibidas nesta listagem. Tia Manhwa repete itens entre
+        // páginas do próprio site; sem este filtro o "Carregar mais" duplica.
+        private readonly HashSet<string> _shownIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        private static string IdKey(Manga manga) => (manga.Source ?? string.Empty) + "\u0001" + (manga.Id ?? string.Empty);
+
         // Busca global progressiva
         private readonly List<Manga> _stream = new List<Manga>();
         private readonly HashSet<string> _streamKeys = new HashSet<string>(StringComparer.Ordinal);
@@ -684,6 +690,8 @@ namespace SoloMangasNative
             _status.Foreground = Theme.Muted;
             _grid.ShowSource = false;
             _grid.SetItems(result.Items, mm => _host.ShowManga(mm));
+            _shownIds.Clear();
+            foreach (var item in result.Items) _shownIds.Add(IdKey(item));
             _shown = result.Items.Count;
             _status.Visibility = result.Items.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
             if (result.Items.Count == 0) _status.Text = "Nenhum resultado encontrado.";
@@ -916,11 +924,14 @@ namespace SoloMangasNative
                 });
                 if (gen != _gen) return;
                 _page = nextPage;
-                _grid.Append(result.Items);
-                _shown += result.Items.Count;
+
+                var fresh = result.Items.Where(i => _shownIds.Add(IdKey(i))).ToList();
+                _grid.Append(fresh);
+                _shown += fresh.Count;
                 if (_shown > 0) _count.Text = _shown + " obras carregadas";
-                Log.Write("catalog: pagina " + _page + " +" + result.Items.Count + " hasMore=" + result.HasMore);
-                _hasMore = result.HasMore && result.Items.Count > 0;
+                Log.Write("catalog: pagina " + _page + " +" + fresh.Count + "/" + result.Items.Count +
+                          " hasMore=" + result.HasMore);
+                _hasMore = result.HasMore && fresh.Count > 0;
                 _more.Visibility = _hasMore ? Visibility.Visible : Visibility.Collapsed;
             }
             catch (Exception ex)

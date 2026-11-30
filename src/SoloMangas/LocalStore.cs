@@ -2,8 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -74,8 +76,14 @@ namespace SoloMangasNative
         public string UpdateSource { get; set; } = string.Empty;
         /// <summary>Verifica se ha versao nova ao abrir o app, sem atrapalhar a abertura.</summary>
         public bool CheckUpdatesOnStartup { get; set; } = true;
-        /// <summary>Tema visual: "cod" (Call of Duty, padrao da 2.8) ou "sangue" (visual classico).</summary>
-        public string Theme { get; set; } = "cod";
+        /// <summary>Bloqueia o envio do token quando a API nao usa TLS.</summary>
+        public bool RequireHttps { get; set; }
+        /// <summary>Base da API do Mangeek. Vazio usa o padrao http://geekstations.com.br/api/v2/pt.</summary>
+        public string ApiBase { get; set; } = string.Empty;
+        /// <summary>Tema visual: "natal" (Natal vermelho, padrão da 2.9.6), "cod" (Call of Duty) ou "sangue".</summary>
+        public string Theme { get; set; } = "natal";
+        /// <summary>Neve caindo na janela quando o tema Natal vermelho esta ativo.</summary>
+        public bool NatalSnow { get; set; } = true;
     }
 
     /// <summary>Resumo do que foi importado de um backup.</summary>
@@ -140,6 +148,7 @@ namespace SoloMangasNative
                     _state.Searches ??= new List<SearchEntry>();
                     _state.Read ??= new List<string>();
                     _state.Positions ??= new Dictionary<string, double>();
+                    RepairLegacyText();
                     _readSet = new HashSet<string>(_state.Read, StringComparer.Ordinal);
                 }
                 catch
@@ -147,6 +156,63 @@ namespace SoloMangasNative
                     // estado corrompido: segue com o padrao, sem derrubar o app
                 }
             }
+        }
+
+        /// <summary>
+        /// Conserta textos que versões antigas gravaram com a codificação trocada
+        /// ("CapÃtulo 34", "Capǟ…tulo 500.1"). Roda uma vez na leitura do store e
+        /// vale para histórico e favoritos; o texto novo já entra certo.
+        /// </summary>
+        private void RepairLegacyText()
+        {
+            // Entradas criadas a partir de banners de anúncio do HQ Desejo não
+            // são obras: o título salvo era "Página não encontrada".
+            _state.History.RemoveAll(h =>
+                (h.MangaId ?? string.Empty).IndexOf("/anuncio/", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                (h.ChapterId ?? string.Empty).IndexOf("/anuncio/", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                string.Equals((h.MangaTitle ?? string.Empty).Trim(), "Página não encontrada", StringComparison.OrdinalIgnoreCase));
+
+            foreach (var h in _state.History)
+            {
+                h.MangaTitle = FixText(h.MangaTitle);
+                h.ChapterTitle = FixText(h.ChapterTitle);
+            }
+
+            foreach (var f in _state.Favorites)
+            {
+                f.Title = FixText(f.Title);
+            }
+
+            foreach (var s in _state.Searches)
+            {
+                s.Query = FixText(s.Query);
+            }
+        }
+
+        private static string FixText(string text)
+        {
+            if (string.IsNullOrEmpty(text)) return text;
+            if (text.IndexOf('\uFFFD') < 0 && text.IndexOf('Ã') < 0 &&
+                text.IndexOf('Â') < 0 && text.IndexOf('ǟ') < 0) return text;
+
+            // Caminho normal: os bytes UTF-8 foram lidos como Latin-1.
+            try
+            {
+                var bytes = Encoding.Latin1.GetBytes(text);
+                var fixedText = Encoding.UTF8.GetString(bytes);
+                if (fixedText.IndexOf('\uFFFD') < 0 && fixedText.IndexOf('ǟ') < 0)
+                    return fixedText;
+            }
+            catch
+            {
+            }
+
+            // Perda irreversível: recupera ao menos "Capítulo N".
+            var m = Regex.Match(text, @"tulo\s*(\d+(?:[.,]\d+)?)", RegexOptions.IgnoreCase);
+            if (m.Success) return "Capítulo " + m.Groups[1].Value;
+
+            var clean = Regex.Replace(text, "\uFFFD", string.Empty).Trim();
+            return clean.Length > 0 ? clean : "Capítulo";
         }
 
         public void Save()
@@ -159,8 +225,25 @@ namespace SoloMangasNative
                     var json = JsonSerializer.Serialize(_state, JsonOpts);
                     var tmp = StoreFile + ".tmp";
                     File.WriteAllText(tmp, json);
-                    File.Copy(tmp, StoreFile, true);
-                    try { File.Delete(tmp); } catch { }
+
+                    // Troca atômica: se o app morrer no meio, o store.json
+                    // anterior continua inteiro. File.Copy por cima deixava o
+                    // arquivo truncado quando a escrita era interrompida.
+                    if (File.Exists(StoreFile))
+                    {
+                        var backup = StoreFile + ".bak";
+                        try
+                        {
+                            File.Replace(tmp, StoreFile, backup, true);
+                            return;
+                        }
+                        catch (Exception)
+                        {
+                            // Volume sem suporte a Replace (raro): cai no move.
+                        }
+                    }
+
+                    File.Move(tmp, StoreFile, true);
                 }
                 catch
                 {
@@ -382,6 +465,12 @@ namespace SoloMangasNative
         /// </summary>
         public ImportResult ImportBackup(string path)
         {
+            var info = new FileInfo(path);
+            if (!info.Exists)
+                throw new Exception("Arquivo de backup nao encontrado.");
+            if (info.Length > 20L * 1024 * 1024)
+                throw new Exception("Backup maior que 20 MB. Importe um arquivo gerado pelo proprio app.");
+
             var json = File.ReadAllText(path);
             JsonDocument doc;
             try
@@ -402,6 +491,12 @@ namespace SoloMangasNative
                 var root = doc.RootElement;
                 if (root.ValueKind != JsonValueKind.Object)
                     throw new Exception("O arquivo selecionado nao parece ser um backup do Solo Mangas.");
+
+                LimitArray(root, "Favorites", 5000);
+                LimitArray(root, "History", 5000);
+                LimitArray(root, "Read", 20000);
+                LimitArray(root, "Searches", 2000);
+                LimitObject(root, "Positions", 20000);
 
                 var result = new ImportResult();
                 lock (_gate)
@@ -559,6 +654,25 @@ namespace SoloMangasNative
                     Save();
                 }
                 return result;
+            }
+        }
+
+        private static void LimitArray(JsonElement root, string name, int max)
+        {
+            if (root.TryGetProperty(name, out var el) &&
+                el.ValueKind == JsonValueKind.Array &&
+                el.GetArrayLength() > max)
+                throw new Exception("Backup com " + name + " acima do limite de " + max + " itens.");
+        }
+
+        private static void LimitObject(JsonElement root, string name, int max)
+        {
+            if (!root.TryGetProperty(name, out var el) || el.ValueKind != JsonValueKind.Object) return;
+            var count = 0;
+            foreach (var _ in el.EnumerateObject())
+            {
+                if (++count > max)
+                    throw new Exception("Backup com " + name + " acima do limite de " + max + " itens.");
             }
         }
 

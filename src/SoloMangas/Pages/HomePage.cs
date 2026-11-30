@@ -25,6 +25,7 @@ namespace SoloMangasNative
         private readonly StackPanel _continuePanel;
         private readonly MangaGrid _grid;
         private readonly Button _more;
+        private readonly Button _retry;
         private readonly Button _refresh;
         private readonly TextBlock _status;
         private readonly TextBlock _continueCount;
@@ -37,6 +38,9 @@ namespace SoloMangasNative
         private bool _loading;
         private bool _hasMore;
         private int _loadGen;
+        private readonly HashSet<string> _shownIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        private static string IdKey(Manga manga) => (manga.Source ?? string.Empty) + "\u0001" + (manga.Id ?? string.Empty);
 
         public string PageSource => _source.Key;
 
@@ -100,7 +104,7 @@ namespace SoloMangasNative
             _refresh.FontSize = 12.5;
             _refresh.VerticalAlignment = VerticalAlignment.Center;
             _refresh.ToolTip = "Recarregar o destaque e o catálogo desta fonte";
-            _refresh.Click += (_, _) => _ = LoadAsync();
+            _refresh.Click += (_, _) => _ = LoadAsync(true);
             tools.Children.Add(_refresh);
 
             Grid.SetColumn(tools, 1);
@@ -184,6 +188,15 @@ namespace SoloMangasNative
                 TextWrapping = TextWrapping.Wrap,
             };
             _root.Children.Add(_status);
+
+            // Quando a fonte falha, o texto sozinho não resolve: sem um botão
+            // aqui a única saída é trocar de fonte e voltar.
+            _retry = Theme.Btn("Tentar de novo", "GhostButton");
+            _retry.HorizontalAlignment = HorizontalAlignment.Left;
+            _retry.Margin = new Thickness(0, 0, 0, 12);
+            _retry.Visibility = Visibility.Collapsed;
+            _retry.Click += (_, _) => _ = LoadAsync(true);
+            _root.Children.Add(_retry);
 
             _grid = new MangaGrid { Margin = new Thickness(0, 10, 0, 0) };
             _root.Children.Add(_grid);
@@ -717,7 +730,7 @@ namespace SoloMangasNative
         // ------------------------------------------------------------------
         // Catálogo
         // ------------------------------------------------------------------
-        public async Task LoadAsync()
+        public async Task LoadAsync(bool force = false)
         {
             if (_loading) return;
             _loading = true;
@@ -734,7 +747,19 @@ namespace SoloMangasNative
             _status.Foreground = Theme.Muted;
             _status.Visibility = Visibility.Visible;
             _status.Text = "Buscando destaque e populares de " + _source.Name + "…";
+            _retry.Visibility = Visibility.Collapsed;
             _page = 1;
+
+            var adult = LocalStore.Instance.Settings.Adult;
+            if (!force && CatalogCache.TryGet(_source.Key, adult, out var cached))
+            {
+                Log.Write("home: cache " + _source.Key + " " + cached.Items.Count);
+                ApplyFirstPage(cached);
+                _loading = false;
+                AutoFill();
+                return;
+            }
+
             Log.Write("home: catalogo inicio " + _source.Key);
             try
             {
@@ -742,21 +767,11 @@ namespace SoloMangasNative
                 {
                     Page = 1,
                     Limit = 32,
-                    Adult = LocalStore.Instance.Settings.Adult,
+                    Adult = adult,
                 });
                 if (gen != _loadGen) return;
-
-                var hero = result.Items.FirstOrDefault(i => !string.IsNullOrWhiteSpace(i.Cover)) ?? result.Items.FirstOrDefault();
-                ShowHero(hero);
-
-                _grid.SetItems(result.Items, OpenManga);
-                _shown = result.Items.Count;
-                _gridCount.Text = _shown == 0 ? string.Empty : _shown + " obras";
-                Log.Write("home: cards ok " + result.Items.Count);
-                _status.Visibility = result.Items.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
-                if (result.Items.Count == 0) _status.Text = "Nenhuma obra encontrada nesta fonte.";
-                _hasMore = result.HasMore && result.Items.Count > 0;
-                _more.Visibility = _hasMore ? Visibility.Visible : Visibility.Collapsed;
+                CatalogCache.Put(_source.Key, adult, result);
+                ApplyFirstPage(result);
             }
             catch (Exception ex)
             {
@@ -767,6 +782,7 @@ namespace SoloMangasNative
                 _status.Visibility = Visibility.Visible;
                 _status.Foreground = Theme.Accent2;
                 _status.Text = "Falha ao carregar: " + ex.Message;
+                _retry.Visibility = Visibility.Visible;
             }
             finally
             {
@@ -798,6 +814,24 @@ namespace SoloMangasNative
             }));
         }
 
+        private void ApplyFirstPage(CatalogResult result)
+        {
+            var hero = result.Items.FirstOrDefault(i => !string.IsNullOrWhiteSpace(i.Cover)) ?? result.Items.FirstOrDefault();
+            ShowHero(hero);
+
+            _grid.SetItems(result.Items, OpenManga);
+            _shownIds.Clear();
+            foreach (var item in result.Items) _shownIds.Add(IdKey(item));
+            _shown = result.Items.Count;
+            _gridCount.Text = _shown == 0 ? string.Empty : _shown + " obras";
+            Log.Write("home: cards ok " + result.Items.Count);
+            _status.Visibility = result.Items.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+            if (result.Items.Count == 0) _status.Text = "Nenhuma obra encontrada nesta fonte.";
+            _retry.Visibility = Visibility.Collapsed;
+            _hasMore = result.HasMore && result.Items.Count > 0;
+            _more.Visibility = _hasMore ? Visibility.Visible : Visibility.Collapsed;
+        }
+
         private async Task LoadMoreAsync()
         {
             if (_loading || !_hasMore) return;
@@ -816,11 +850,17 @@ namespace SoloMangasNative
                 });
                 if (gen != _loadGen) return;
                 _page = nextPage;
-                _grid.Append(result.Items);
-                _shown += result.Items.Count;
+
+                // O site pode repetir obras entre páginas (blocos fixos, ordem
+                // por atualização). Sem este filtro a rolagem enche a grade de
+                // duplicatas — e uma página só de repetidas encerra a lista.
+                var fresh = result.Items.Where(i => _shownIds.Add(IdKey(i))).ToList();
+                _grid.Append(fresh);
+                _shown += fresh.Count;
                 _gridCount.Text = _shown + " obras";
-                Log.Write("home: pagina " + _page + " +" + result.Items.Count + " hasMore=" + result.HasMore);
-                _hasMore = result.HasMore && result.Items.Count > 0;
+                Log.Write("home: pagina " + _page + " +" + fresh.Count + "/" + result.Items.Count +
+                          " hasMore=" + result.HasMore);
+                _hasMore = result.HasMore && fresh.Count > 0;
                 _more.Visibility = _hasMore ? Visibility.Visible : Visibility.Collapsed;
             }
             catch (Exception ex)

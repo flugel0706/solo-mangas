@@ -359,31 +359,42 @@ namespace SoloMangasNative
                     try
                     {
                         using var doc = JsonDocument.Parse("[[" + body + "]]");
-                        var pairs = new List<(string Number, string Title)>();
-                        foreach (var pair in doc.RootElement.EnumerateArray())
+                        var rows = new List<(string Label, string Slug)>();
+                        foreach (var row in doc.RootElement.EnumerateArray())
                         {
-                            if (pair.ValueKind != JsonValueKind.Array || pair.GetArrayLength() < 2) continue;
-                            var number = pair[0].ValueKind == JsonValueKind.String ? pair[0].GetString() : pair[0].ToString();
-                            var title = pair[1].ValueKind == JsonValueKind.String ? pair[1].GetString() : pair[1].ToString();
-                            if (string.IsNullOrWhiteSpace(number) && string.IsNullOrWhiteSpace(title)) continue;
-                            pairs.Add((number ?? string.Empty, (title ?? string.Empty).Trim()));
+                            if (row.ValueKind != JsonValueKind.Array || row.GetArrayLength() < 2) continue;
+
+                            // Formato do site: ["15.6", 0, "slug-do-capitulo"].
+                            // O primeiro campo e o rotulo (numero ou titulo), o
+                            // terceiro e o slug usado na URL do leitor.
+                            var label = row[0].ValueKind == JsonValueKind.String ? row[0].GetString() : row[0].ToString();
+                            var chapterSlug = row.GetArrayLength() >= 3
+                                ? (row[2].ValueKind == JsonValueKind.String ? row[2].GetString() : row[2].ToString())
+                                : string.Empty;
+                            if (string.IsNullOrWhiteSpace(label) && string.IsNullOrWhiteSpace(chapterSlug)) continue;
+                            rows.Add(((label ?? string.Empty).Trim(), (chapterSlug ?? string.Empty).Trim()));
                         }
 
                         // O payload vem do mais novo para o mais antigo.
-                        pairs.Reverse();
-                        var numbered = pairs.Count(p => ParseNumber(p.Number) > 0);
-                        if (numbered >= Math.Max(2, (int)Math.Ceiling(pairs.Count * 0.6)))
-                            pairs = pairs.OrderBy(p => ParseNumber(p.Number)).ToList();
+                        rows.Reverse();
+                        if (rows.Count > 1 && rows.All(r => ParseNumber(r.Label) > 0))
+                            rows = rows.OrderBy(r => ParseNumber(r.Label)).ToList();
 
-                        foreach (var p in pairs)
+                        foreach (var row in rows)
                         {
-                            var number = p.Number.Trim();
-                            if (number.Length == 0) continue;
+                            var number = ParseNumber(row.Label);
+                            var id = !string.IsNullOrWhiteSpace(row.Slug)
+                                ? "/ler/" + row.Slug
+                                : "/ler/" + slug + "-capitulo-" + row.Label;
+                            if (id.Length <= "/ler/".Length || string.IsNullOrWhiteSpace(row.Label) && string.IsNullOrWhiteSpace(row.Slug))
+                                continue;
+
+                            var title = number > 0 ? "Capítulo " + row.Label : row.Label;
                             list.Add(new Chapter
                             {
-                                Id = "/ler/" + slug + "-capitulo-" + number,
-                                Title = string.IsNullOrWhiteSpace(p.Title) ? "Capítulo " + number : p.Title,
-                                Number = ParseNumber(number),
+                                Id = id,
+                                Title = string.IsNullOrWhiteSpace(title) ? "Capítulo" : title,
+                                Number = number,
                             });
                         }
                     }

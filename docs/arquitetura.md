@@ -23,11 +23,11 @@
 │  │ SourceRegistry               │             │ LocalStore                   │        │
 │  │  ├─ MangeekSource            │             │  ├─ store.json               │        │
 │  │  ├─ ManhastroSource          │             │  ├─ favoritos / histórico    │        │
-│  │  ├─ LerMangaSource           │             │  ├─ posições de leitura      │        │
-│  │  ├─ MangaDexSource           │             │  └─ configurações            │        │
-│  │  ├─ MangaFlixSource          │             └─────────────────────────────┘        │
-│  │  ├─ MangaLivreSource         │                                                     │
-│  │  └─ 4 fontes +18             │                                                     │
+│  │  ├─ MangaDexSource           │             │  ├─ posições de leitura      │        │
+│  │  ├─ MangaFlixSource          │             │  └─ configurações            │        │
+│  │  ├─ MangaLivreSource         │             └─────────────────────────────┘        │
+│  │  ├─ SukiSource, GoMangas     │                                                     │
+│  │  └─ 6 fontes +18             │                                                     │
 │  └──────────────────────────────┘                                                     │
 └──────────────────────────────────────────────────────────────────────────────────────┘
 ```
@@ -122,7 +122,6 @@ por 2,5 minutos.
 | `src/Shared/SessionStore.cs` | Sessão Mangeek em `session.json` |
 | `src/Shared/MangeekApi.cs` | API assinada da Mangeek |
 | `src/Shared/ManhastroApi.cs` | API do Manhastro |
-| `src/Shared/LerMangaApi.cs` | REST do tema do Ler Mangá |
 
 ## Decisões de projeto
 

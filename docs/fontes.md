@@ -47,13 +47,6 @@ public interface ISource
 - Escopo `/adulta` para o modo +18.
 - A lista de gêneros é montada apenas com valores que retornam obras (46).
 
-### Ler Mangá Online (`LerMangaSource`)
-
-- Catálogo HTML com tema próprio.
-- Metadados pelo REST do WordPress (`mbi_manga`).
-- Capítulos pelos endpoints públicos do tema (`mlo_chapter_batch`, `mbi_chapter`).
-- Gêneros BL/GL usam slugs `boys-love`, `girls-love` e `shounen-ai`.
-
 ### MangaDex (`MangaDexSource`)
 
 - API pública `api.mangadex.org`, somente obras com capítulos em `pt-br`.
@@ -110,6 +103,8 @@ public interface ISource
 | **Hanami Heaven** | Madara/WordPress em português | catálogo "todas-as-obras", busca e gênero por querystring |
 | **HQ Brasa** | `hqbrasa.com` | catálogo em `/lista`, busca em `/busca?q=`, imagens em CDN próprio |
 | **Melhor Hentai** | `melhorhentai.com` | cada obra é um one-shot com as páginas na própria página |
+| **Tia Manhwa** | `tiamanhwa.com` | Madara/WordPress em português; capítulos em `/manhwa/<slug>/capitulo-<n>/` |
+| **HQ Desejo** | `hqdesexo.com` | HQs brasileiras em história única; pranchas no CDN `static.hqdesexo.com` |
 | **MangaDex +18** | `api.mangadex.org` | mesma API, escopo adulto |
 
 ## Adicionar uma fonte

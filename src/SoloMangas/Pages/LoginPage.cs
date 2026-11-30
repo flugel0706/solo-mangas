@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using SoloMangas.Shared;
 
 namespace SoloMangasNative
 {
@@ -75,12 +76,36 @@ namespace SoloMangasNative
             statusBox.Child = statusPanel;
             _root.Children.Add(statusBox);
 
+            if (!MangeekApi.IsSecureTransport)
+            {
+                var warn = new Border
+                {
+                    Background = Theme.Panel,
+                    BorderBrush = Theme.Accent2,
+                    BorderThickness = new Thickness(1),
+                    CornerRadius = new CornerRadius(12),
+                    Padding = new Thickness(14),
+                    Margin = new Thickness(0, 12, 0, 0),
+                };
+                warn.Child = new TextBlock
+                {
+                    Text = "A conexão com o Mangeek não usa TLS neste servidor. O token pode ser lido em redes " +
+                           "compartilhadas. Use uma rede confiável ou ligue \"Exigir HTTPS\" em Configurações " +
+                           "quando o servidor oferecer https://.",
+                    TextWrapping = TextWrapping.Wrap,
+                    Foreground = Theme.Accent2,
+                    FontSize = 12.5,
+                    LineHeight = 19,
+                };
+                _root.Children.Add(warn);
+            }
+
             _root.Children.Add(Ui.Section("Entrar"));
 
             var help = new TextBlock
             {
-                Text = "Cole o token JWT, o link de retorno do Google (mangeek://oauth/google/...) ou o código 4/... do fluxo do Google. " +
-                       "Você também pode abrir o login no navegador e colar o resultado aqui.",
+                Text = "Clique em Entrar com Google: a janela do app abre o Google, você escolhe a conta e o login conclui sozinho. " +
+                       "Se preferir, o campo abaixo aceita o link mangeek://oauth/google/..., o token JWT ou o código 4/... do Google.",
                 TextWrapping = TextWrapping.Wrap,
                 Foreground = Theme.Muted,
                 FontSize = 12.5,
@@ -102,34 +127,70 @@ namespace SoloMangasNative
             _root.Children.Add(_input);
 
             var actions = new WrapPanel { Margin = new Thickness(0, 12, 0, 10) };
-            _loginBtn = Theme.Btn("Entrar", "PrimaryButton");
-            _loginBtn.Margin = new Thickness(0, 0, 10, 8);
-            _loginBtn.Click += async (_, _) => await DoLoginAsync();
-            actions.Children.Add(_loginBtn);
 
-            var google = Theme.Btn("Abrir login do Google ↗", "GhostButton");
+            var google = Theme.Btn("Entrar com Google", "PrimaryButton");
             google.Margin = new Thickness(0, 0, 10, 8);
+            System.Windows.Automation.AutomationProperties.SetAutomationId(google, "login-google");
             google.Click += async (_, _) =>
             {
                 google.IsEnabled = false;
                 google.Content = "Abrindo…";
                 try
                 {
-                    var url = await SourceRegistry.Instance.Mangeek.ConsentUrlAsync();
-                    Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
-                    _host.Toast("Conclua o login no navegador e cole aqui o link de retorno.");
+                    var consent = await SourceRegistry.Instance.Mangeek.ConsentUrlAsync();
+                    Log.Write("login: consent ok");
+
+                    var login = LoginWindow.Prompt(_host, consent);
+                    Log.Write("login: janela raw=" + (login.Raw != null) + " erro=" + (login.Error ?? "-") +
+                              " indisponivel=" + login.Unavailable);
+
+                    if (login.Unavailable)
+                    {
+                        Process.Start(new ProcessStartInfo(consent) { UseShellExecute = true });
+                        _feedback.Foreground = Theme.Accent2;
+                        _feedback.Text = "O navegador interno não está disponível neste Windows. " +
+                                         "Conclua o login no navegador e cole o link abaixo em Entrar com link.";
+                        return;
+                    }
+
+                    if (!string.IsNullOrWhiteSpace(login.Error))
+                    {
+                        _feedback.Foreground = Theme.Accent2;
+                        _feedback.Text = login.Error;
+                        return;
+                    }
+
+                    if (string.IsNullOrWhiteSpace(login.Raw)) return;
+
+                    _feedback.Foreground = Theme.Muted;
+                    _feedback.Text = "Concluindo o login…";
+
+                    var name = await OAuthReturn.CompleteAsync(login.Raw);
+
+                    _host.UpdateAccount();
+                    _host.Toast(string.IsNullOrWhiteSpace(name) ? "Login concluído." : "Login concluído: " + name);
+                    _host.ShowLogin();
                 }
                 catch (Exception ex)
                 {
-                    _host.Toast(ex.Message, true);
+                    _feedback.Foreground = Theme.Accent2;
+                    _feedback.Text = ex.Message;
+                    Log.Write("login: falhou " + ex.Message);
                 }
                 finally
                 {
                     google.IsEnabled = true;
-                    google.Content = "Abrir login do Google ↗";
+                    google.Content = "Entrar com Google";
                 }
             };
             actions.Children.Add(google);
+
+            _loginBtn = Theme.Btn("Entrar com link", "GhostButton");
+            _loginBtn.Margin = new Thickness(0, 0, 10, 8);
+            System.Windows.Automation.AutomationProperties.SetAutomationId(_loginBtn, "login-paste");
+            _loginBtn.Click += async (_, _) => await DoLoginAsync();
+            actions.Children.Add(_loginBtn);
+
             _root.Children.Add(actions);
 
             _feedback = new TextBlock
@@ -139,6 +200,7 @@ namespace SoloMangasNative
                 TextWrapping = TextWrapping.Wrap,
                 Margin = new Thickness(0, 6, 0, 0),
             };
+            System.Windows.Automation.AutomationProperties.SetAutomationId(_feedback, "login-feedback");
             _root.Children.Add(_feedback);
 
             Content = Ui.Scroll(_root);
@@ -153,8 +215,7 @@ namespace SoloMangasNative
                 return;
             }
             _loginBtn.IsEnabled = false;
-            _loginBtn.Content = "Validando…";
-            _feedback.Text = string.Empty;
+            _loginBtn.Content = "Validando…";            _feedback.Text = string.Empty;
             try
             {
                 var result = await SourceRegistry.Instance.Mangeek.LoginSmartAsync(text);
@@ -181,7 +242,7 @@ namespace SoloMangasNative
             finally
             {
                 _loginBtn.IsEnabled = true;
-                _loginBtn.Content = "Entrar";
+                _loginBtn.Content = "Entrar com link";
             }
         }
     }

@@ -42,8 +42,38 @@ namespace SoloMangas.Shared
     /// </summary>
     public sealed class MangeekApi
     {
-        public const string ApiV2 = "http://geekstations.com.br/api/v2/pt";
-        public const string ApiV1 = "http://geekstations.com.br/api/v1";
+        public const string DefaultApiV2 = "http://geekstations.com.br/api/v2/pt";
+        public const string DefaultApiV1 = "http://geekstations.com.br/api/v1";
+
+        // O servidor do Mangeek ainda nao responde em 443. A base fica
+        // configuravel para trocar para https:// assim que houver TLS, sem
+        // precisar de uma nova build.
+        public static string ApiV2 { get; private set; } = DefaultApiV2;
+        public static string ApiV1 { get; private set; } = DefaultApiV1;
+
+        /// <summary>
+        /// Enquanto o servidor nao oferece TLS, o app continua funcionando em
+        /// HTTP. Com "Exigir HTTPS" ligado, nenhum token e enviado em claro.
+        /// </summary>
+        public static bool AllowInsecureTransport { get; set; } = true;
+
+        public static bool IsSecureTransport =>
+            ApiV2.StartsWith("https://", StringComparison.OrdinalIgnoreCase);
+
+        public static void ConfigureBase(string apiV2)
+        {
+            var value = (apiV2 ?? string.Empty).Trim().TrimEnd('/');
+            if (value.Length == 0) value = DefaultApiV2;
+
+            if (!Uri.TryCreate(value, UriKind.Absolute, out var uri) ||
+                (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
+                throw new ArgumentException("Endereco da API invalido. Use http:// ou https://.");
+
+            ApiV2 = value;
+
+            var idx = value.IndexOf("/api/v2", StringComparison.OrdinalIgnoreCase);
+            ApiV1 = idx >= 0 ? value.Substring(0, idx) + "/api/v1" : value;
+        }
 
         private static readonly object NonceGate = new object();
         private static readonly object CacheGate = new object();
@@ -92,24 +122,31 @@ namespace SoloMangas.Shared
         private static string BuildUrl(string route, string nonce, string key) =>
             ApiV2 + route + "/" + nonce + "/" + key;
 
-        private Dictionary<string, string> AuthHeaders()
+        private Dictionary<string, string> AuthHeaders(string tokenOverride = null)
         {
             var h = new Dictionary<string, string>();
-            if (!string.IsNullOrEmpty(_session.Token))
-                h["Authorization"] = "Bearer " + _session.Token;
+            var token = tokenOverride ?? _session.Token;
+            if (string.IsNullOrEmpty(token)) return h;
+
+            if (!AllowInsecureTransport && !IsSecureTransport)
+                throw new InvalidOperationException(
+                    "O modo \"Exigir HTTPS\" esta ligado, mas o servidor configurado usa http://. " +
+                    "A conta nao sera enviada em claro. Troque a base da API para https:// ou desligue o modo.");
+
+            h["Authorization"] = "Bearer " + token;
             return h;
         }
 
         // ------------------------------------------------------------------
         // Rotas
         // ------------------------------------------------------------------
-        public async Task<ApiResult> SimpleAsync(string route, string method = "GET", object body = null, int timeoutMs = 30000)
+        public async Task<ApiResult> SimpleAsync(string route, string method = "GET", object body = null, int timeoutMs = 30000, string tokenOverride = null)
         {
             var n = Nonce();
             var url = BuildUrl(route, n, KeyGen(n));
             string payload = null;
             if (body != null) payload = JsonSerializer.Serialize(body);
-            var res = await HttpUtil.RequestAsync(url, method, payload, AuthHeaders(), timeoutMs).ConfigureAwait(false);
+            var res = await HttpUtil.RequestAsync(url, method, payload, AuthHeaders(tokenOverride), timeoutMs).ConfigureAwait(false);
             return ApiResult.FromHttp(res);
         }
 
@@ -289,11 +326,20 @@ namespace SoloMangas.Shared
         {
             var n = Nonce();
             var url = BuildUrl("/oauth/google", n, KeyGen(n));
-            var res = await HttpUtil.RequestAsync(url, headers: AuthHeaders(), timeoutMs: 30000).ConfigureAwait(false);
+
+            // A URL de consentimento nao carrega segredo nenhum: nao passa por
+            // AuthHeaders, que bloqueia o envio do token em http:// quando o
+            // modo "Exigir HTTPS" esta ligado.
+            var res = await HttpUtil.RequestAsync(url, timeoutMs: 30000).ConfigureAwait(false);
             var text = (res.Raw ?? string.Empty).Trim().Trim('"');
-            if (!text.StartsWith("https://accounts.google.com/", StringComparison.OrdinalIgnoreCase))
-                throw new Exception("Não foi possível obter a URL do Google (HTTP " + res.Status + ").");
-            return text;
+
+            if (!Uri.TryCreate(text, UriKind.Absolute, out var uri) ||
+                uri.Scheme != Uri.UriSchemeHttps ||
+                !string.Equals(uri.Host, "accounts.google.com", StringComparison.OrdinalIgnoreCase) ||
+                !string.IsNullOrEmpty(uri.UserInfo))
+                throw new Exception("Não foi possível obter uma URL válida do Google (HTTP " + res.Status + ").");
+
+            return uri.AbsoluteUri;
         }
 
         /// <summary>
@@ -303,6 +349,9 @@ namespace SoloMangas.Shared
         public async Task<string> ExchangeCodeAsync(string code)
         {
             if (string.IsNullOrWhiteSpace(code)) throw new Exception("Código do Google vazio.");
+            if (code.Length < 8 || code.Length > 4096)
+                throw new Exception("Código do Google com tamanho inválido.");
+
             var url = ApiV1 + "/oauth/google/callback?code=" + Uri.EscapeDataString(code);
             var res = await HttpUtil.RequestAsync(url, timeoutMs: 30000, userAgent: HttpUtil.ChromeUa).ConfigureAwait(false);
 
@@ -319,36 +368,53 @@ namespace SoloMangas.Shared
             throw new Exception("O servidor não devolveu a sessão (HTTP " + res.Status + "). " + detail);
         }
 
+        // ------------------------------------------------------------------
+        // Login
+        // ------------------------------------------------------------------
+        private static readonly Queue<DateTime> LoginAttempts = new Queue<DateTime>();
+
+        private static void CheckLoginRate()
+        {
+            lock (LoginAttempts)
+            {
+                var now = DateTime.UtcNow;
+                while (LoginAttempts.Count > 0 && now - LoginAttempts.Peek() > TimeSpan.FromMinutes(1))
+                    LoginAttempts.Dequeue();
+                if (LoginAttempts.Count >= 6)
+                    throw new Exception("Muitas tentativas de login. Aguarde um minuto.");
+                LoginAttempts.Enqueue(now);
+            }
+        }
+
         public async Task<Dictionary<string, object>> LoginWithTokenAsync(string token)
         {
             if (string.IsNullOrWhiteSpace(token)) throw new Exception("Token vazio.");
+            CheckLoginRate();
+
             var exp = JwtExp(token);
             if (exp > 0 && exp < DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - 60000)
                 throw new Exception("Esse token já expirou. Entre de novo com o Google.");
 
-            _session.Set(token, null);
-            var me = await SimpleAsync("/me").ConfigureAwait(false);
+            // Valida no servidor ANTES de gravar: token invalido nao vira sessao.
+            var me = await SimpleAsync("/me", tokenOverride: token).ConfigureAwait(false);
 
-            if (me.Status == 200 && me.Data.HasValue && me.Data.Value.ValueKind == JsonValueKind.Object)
+            if (me.Status != 200 || !me.Data.HasValue || me.Data.Value.ValueKind != JsonValueKind.Object)
             {
-                var d = me.Data.Value;
-                var hasId = d.TryGetProperty("id", out var idEl) && idEl.ValueKind != JsonValueKind.Null;
-                if (hasId)
-                {
-                    var fresh = token;
-                    if (d.TryGetProperty("token", out var t) && t.ValueKind == JsonValueKind.String)
-                        fresh = t.GetString();
-                    _session.Set(fresh, d);
-                    return new Dictionary<string, object> { ["ok"] = true, ["user"] = d };
-                }
+                var detail = me.Status == 401 ? "Token inválido ou expirado." : "HTTP " + me.Status + ".";
+                throw new Exception("Não foi possível validar o login. " + detail + " Nada foi salvo.");
             }
 
-            return new Dictionary<string, object>
-            {
-                ["ok"] = true,
-                ["user"] = null,
-                ["warning"] = "Login salvo, mas não foi possível validar agora (HTTP " + me.Status + ").",
-            };
+            var d = me.Data.Value;
+            var hasId = d.TryGetProperty("id", out var idEl) && idEl.ValueKind != JsonValueKind.Null;
+            if (!hasId)
+                throw new Exception("O servidor não devolveu o usuário. Nada foi salvo.");
+
+            var fresh = token;
+            if (d.TryGetProperty("token", out var t) && t.ValueKind == JsonValueKind.String)
+                fresh = t.GetString();
+
+            _session.Set(fresh, d);
+            return new Dictionary<string, object> { ["ok"] = true, ["user"] = d };
         }
 
         public async Task<Dictionary<string, object>> LoginWithCodeAsync(string code)
@@ -371,16 +437,25 @@ namespace SoloMangas.Shared
             {
                 if (Uri.TryCreate(t, UriKind.Absolute, out var u))
                 {
-                    var q = u.Query.TrimStart('?').Split('&');
-                    foreach (var pair in q)
+                    var host = u.Host ?? string.Empty;
+                    var allowed = string.Equals(u.Scheme, "mangeek", StringComparison.OrdinalIgnoreCase) ||
+                                  (string.Equals(u.Scheme, Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase) &&
+                                   (host.Equals("geekstations.com.br", StringComparison.OrdinalIgnoreCase) ||
+                                    host.Equals("accounts.google.com", StringComparison.OrdinalIgnoreCase)));
+
+                    if (allowed)
                     {
-                        var idx = pair.IndexOf('=');
-                        if (idx <= 0) continue;
-                        var k = Uri.UnescapeDataString(pair.Substring(0, idx));
-                        if (k == "code")
+                        var q = u.Query.TrimStart('?').Split('&');
+                        foreach (var pair in q)
                         {
-                            code = Uri.UnescapeDataString(pair.Substring(idx + 1));
-                            break;
+                            var idx = pair.IndexOf('=');
+                            if (idx <= 0) continue;
+                            var k = Uri.UnescapeDataString(pair.Substring(0, idx));
+                            if (k == "code")
+                            {
+                                code = Uri.UnescapeDataString(pair.Substring(idx + 1));
+                                break;
+                            }
                         }
                     }
                 }

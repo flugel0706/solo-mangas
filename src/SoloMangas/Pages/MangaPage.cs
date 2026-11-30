@@ -379,7 +379,12 @@ namespace SoloMangasNative
                 site.Margin = new Thickness(0, 0, 10, 8);
                 site.Click += (_, _) =>
                 {
-                    try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(_manga.Url) { UseShellExecute = true }); }
+                    if (!IsSafeWebUrl(_manga.Url, out var uri))
+                    {
+                        _host.Toast("Link inválido: só http(s) é permitido.", true);
+                        return;
+                    }
+                    try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(uri.AbsoluteUri) { UseShellExecute = true }); }
                     catch (Exception ex) { _host.Toast(ex.Message, true); }
                 };
                 actions.Children.Add(site);
@@ -578,6 +583,14 @@ namespace SoloMangasNative
         {
             if (_manga == null) return;
             _host.ShowReader(_manga, _chapters, chapter);
+        }
+
+        private static bool IsSafeWebUrl(string url, out Uri uri)
+        {
+            uri = null;
+            return Uri.TryCreate(url, UriKind.Absolute, out uri) &&
+                   (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp) &&
+                   string.IsNullOrEmpty(uri.UserInfo);
         }
     }
 }

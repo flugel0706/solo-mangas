@@ -18,6 +18,10 @@ namespace SoloMangasNative
     {
         public const string Sangue = "sangue";
         public const string Cod = "cod";
+        public const string Natal = "natal";
+
+        /// <summary>Temas na ordem em que o botao de Configuracoes alterna.</summary>
+        public static readonly string[] Order = { Sangue, Cod, Natal };
 
         private sealed class Palette
         {
@@ -39,10 +43,27 @@ namespace SoloMangasNative
         // ---------------- Estado do tema ----------------
         public static string Id { get; private set; } = Sangue;
         public static string Name { get; private set; } = "Sangue & aço";
-        public static bool HasWallpaper => Id == Cod;
+        public static bool HasWallpaper => Id == Cod || Id == Natal;
+        public static bool IsNatal => Id == Natal;
         public static ImageSource Wallpaper { get; private set; }
         public static string WallpaperCredit =>
-            "Foto de fundo: UK Ministry of Defence — Soldier Silhouetted in Afghanistan (OGL v1.0).";
+            Id == Natal
+                ? "Foto de fundo: Christmas tree at Breslauer Platz, Berlim — CC0 (Wikimedia Commons)."
+                : "Foto de fundo: UK Ministry of Defence — Soldier Silhouetted in Afghanistan (OGL v1.0).";
+
+        /// <summary>Rotulo do proximo tema da roda (Sangue -> CoD -> Natal -> Sangue).</summary>
+        public static string Next(string current)
+        {
+            var i = Array.FindIndex(Order, id => string.Equals(id, current, StringComparison.OrdinalIgnoreCase));
+            return Order[(i + 1 + Order.Length) % Order.Length];
+        }
+
+        public static string LabelOf(string id)
+        {
+            if (string.Equals(id, Cod, StringComparison.OrdinalIgnoreCase)) return "Call of Duty";
+            if (string.Equals(id, Natal, StringComparison.OrdinalIgnoreCase)) return "Natal vermelho";
+            return "Sangue & aço";
+        }
 
         // ---------------- Paleta ----------------
         public static Color BgColor { get; private set; }
@@ -104,7 +125,9 @@ namespace SoloMangasNative
         // ------------------------------------------------------------------
         private static void ApplyPalette(string id)
         {
-            var p = string.Equals(id, Cod, StringComparison.OrdinalIgnoreCase) ? CodPalette() : SanguePalette();
+            var p = string.Equals(id, Cod, StringComparison.OrdinalIgnoreCase) ? CodPalette()
+                  : string.Equals(id, Natal, StringComparison.OrdinalIgnoreCase) ? NatalPalette()
+                  : SanguePalette();
             Id = p.Id;
             Name = p.Label;
             BgColor = p.Bg;
@@ -241,13 +264,54 @@ namespace SoloMangasNative
             DisplayFont = "Bahnschrift SemiBold Condensed, Bahnschrift, Segoe UI Semibold, Segoe UI",
         };
 
+        private static Palette NatalPalette() => new Palette
+        {
+            Id = Natal,
+            Label = "Natal vermelho",
+            Bg = Color.FromRgb(0x0A, 0x02, 0x04),
+            Panel = Color.FromRgb(0x15, 0x06, 0x0B),
+            Panel2 = Color.FromRgb(0x1F, 0x0A, 0x11),
+            Panel3 = Color.FromRgb(0x2B, 0x0F, 0x17),
+            Border = Color.FromRgb(0x4C, 0x15, 0x21),
+            Text = Color.FromRgb(0xFF, 0xF5, 0xF1),
+            Muted = Color.FromRgb(0xC6, 0xA2, 0xA9),
+            Accent = Color.FromRgb(0xD8, 0x1E, 0x2C),
+            Accent2 = Color.FromRgb(0xFF, 0x5F, 0x4D),
+            AccentDeep = Color.FromRgb(0x78, 0x08, 0x12),
+            Ember = Color.FromRgb(0xFF, 0xB3, 0x47),
+            Good = Color.FromRgb(0x5A, 0xCB, 0x8C),
+            Gold = Color.FromRgb(0xF5, 0xC4, 0x51),
+            HoverPrimary = Color.FromRgb(0xBE, 0x16, 0x26),
+            HoverGhost = Color.FromRgb(0x2C, 0x0E, 0x15),
+            HoverSoft = Color.FromRgb(0x5E, 0x18, 0x20),
+            HoverDanger = Color.FromRgb(0x54, 0x12, 0x18),
+            HoverIcon = Color.FromRgb(0x3A, 0x12, 0x1A),
+            HoverChip = Color.FromRgb(0x46, 0x16, 0x1F),
+            HoverLink = Color.FromRgb(0x28, 0x0C, 0x12),
+            HoverPill = Color.FromRgb(0x3A, 0x12, 0x1A),
+            SidebarTop = Color.FromRgb(0x1A, 0x06, 0x0C),
+            SidebarBottom = Color.FromRgb(0x0C, 0x02, 0x05),
+            Glow1 = Color.FromArgb(0x40, 0xD8, 0x1E, 0x2C),
+            Glow2 = Color.FromArgb(0x28, 0xF5, 0xC4, 0x51),
+            ToastBg = Color.FromArgb(0xF4, 0x1E, 0x08, 0x0E),
+            ToastErrorBg = Color.FromArgb(0xF4, 0x2A, 0x09, 0x10),
+            Header = Color.FromArgb(0xF2, 0x0A, 0x02, 0x04),
+            GradPanelTop = Color.FromRgb(0x2A, 0x0D, 0x14),
+            GradPanelBottom = Color.FromRgb(0x0E, 0x03, 0x06),
+            SkeletonTop = Color.FromRgb(0x24, 0x0B, 0x12),
+            SkeletonBottom = Color.FromRgb(0x36, 0x12, 0x1B),
+            DisplayFont = "Georgia, Cambria, Segoe UI Semibold, Segoe UI",
+        };
+
         // ------------------------------------------------------------------
         // Inicialização
         // ------------------------------------------------------------------
         public static void Init(Application app)
         {
             var saved = LocalStore.Instance.Settings.Theme;
-            ApplyPalette(string.Equals(saved, Cod, StringComparison.OrdinalIgnoreCase) ? Cod : Sangue);
+            ApplyPalette(string.Equals(saved, Cod, StringComparison.OrdinalIgnoreCase) ? Cod
+                       : string.Equals(saved, Natal, StringComparison.OrdinalIgnoreCase) ? Natal
+                       : Sangue);
             Wallpaper = HasWallpaper ? TryLoadWallpaper() : null;
 
             app.Resources["Bg"] = Bg;
@@ -314,9 +378,10 @@ namespace SoloMangasNative
         {
             try
             {
+                var file = Id == Natal ? "Assets/natal-theme.jpg" : "Assets/cod-theme.jpg";
                 var bmp = new BitmapImage();
                 bmp.BeginInit();
-                bmp.UriSource = new Uri("pack://application:,,,/Assets/cod-theme.jpg", UriKind.Absolute);
+                bmp.UriSource = new Uri("pack://application:,,,/" + file, UriKind.Absolute);
                 bmp.CacheOption = BitmapCacheOption.OnLoad;
                 bmp.CreateOptions = BitmapCreateOptions.IgnoreImageCache;
                 bmp.EndInit();
@@ -618,7 +683,7 @@ namespace SoloMangasNative
     </Trigger>
   </ControlTemplate.Triggers>
 </ControlTemplate>";
-            var track = Id == Cod ? "#4A4430" : "#4A1B26";
+            var track = Id == Cod ? "#4A4430" : Id == Natal ? "#5A1A22" : "#4A1B26";
             xaml = xaml.Replace("__TB__", track)
                        .Replace("__HOVER__", Hex(AccentColor))
                        .Replace("__DRAG__", Hex(Accent2Color));

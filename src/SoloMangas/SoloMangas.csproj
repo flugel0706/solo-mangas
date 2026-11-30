@@ -9,9 +9,9 @@
     <AssemblyName>SoloMangas</AssemblyName>
     <RootNamespace>SoloMangasNative</RootNamespace>
     <StartupObject>SoloMangasNative.Program</StartupObject>
-    <Version>2.9.2</Version>
-    <AssemblyVersion>2.9.2.0</AssemblyVersion>
-    <FileVersion>2.9.2.0</FileVersion>
+    <Version>2.9.8</Version>
+    <AssemblyVersion>2.9.8.0</AssemblyVersion>
+    <FileVersion>2.9.8.0</FileVersion>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <Product>Solo Mangás</Product>
     <AssemblyTitle>Solo Mangás</AssemblyTitle>
@@ -34,11 +34,11 @@
     <Compile Include="..\Shared\SessionStore.cs" Link="Shared\SessionStore.cs" />
     <Compile Include="..\Shared\MangeekApi.cs" Link="Shared\MangeekApi.cs" />
     <Compile Include="..\Shared\ManhastroApi.cs" Link="Shared\ManhastroApi.cs" />
-    <Compile Include="..\Shared\LerMangaApi.cs" Link="Shared\LerMangaApi.cs" />
   </ItemGroup>
 
   <ItemGroup>
     <Resource Include="Assets\cod-theme.jpg" />
+    <Resource Include="Assets\natal-theme.jpg" />
     <None Include="Assets\ATTRIBUTION.md" />
   </ItemGroup>
 
@@ -46,6 +46,7 @@
     <PackageReference Include="HtmlAgilityPack" Version="1.11.71" />
     <PackageReference Include="BouncyCastle.Cryptography" Version="2.4.0" />
     <PackageReference Include="Magick.NET-Q8-x64" Version="14.17.2" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4370.26" />
   </ItemGroup>
 
 </Project>

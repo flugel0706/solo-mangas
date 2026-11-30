@@ -22,5 +22,37 @@ namespace SoloMangasNative
             }
             catch { }
         }
+
+        /// <summary>
+        /// Registra uma falha não tratada. Diferente do log de diagnóstico, este
+        /// grava sempre: sem isso um erro em produção só aparece num MessageBox
+        /// que fecha e não deixa rastro para investigar.
+        /// </summary>
+        public static void Crash(string context, Exception error)
+        {
+            try
+            {
+                var dir = Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SoloMangas");
+                Directory.CreateDirectory(dir);
+                var file = Path.Combine(dir, "crash.log");
+
+                // Mantém o arquivo pequeno: uma falha em laço não pode encher o disco.
+                var info = new FileInfo(file);
+                if (info.Exists && info.Length > 1024 * 1024)
+                {
+                    var old = Path.Combine(dir, "crash.old.log");
+                    try { File.Delete(old); } catch { }
+                    try { File.Move(file, old); } catch { }
+                }
+
+                var text = "=== " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " " + context + " ===\r\n" +
+                           "versao: " + UpdateService.CurrentLabel + "\r\n" +
+                           "so: " + Environment.OSVersion.VersionString + "\r\n" +
+                           (error == null ? "(sem excecao)" : error.ToString()) + "\r\n\r\n";
+                File.AppendAllText(file, text);
+            }
+            catch { }
+        }
     }
 }

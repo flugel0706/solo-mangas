@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Threading;
@@ -33,8 +35,7 @@ namespace SoloMangasNative
             return client;
         }
 
-        public static async Task<string> GetAsync(string url, string referer = null, int timeoutMs = 30000)
-        {
+        public static async Task<string> GetAsync(string url, string referer = null, int timeoutMs = 30000)        {
             Exception last = null;
             for (var attempt = 0; attempt < 2; attempt++)
             {
@@ -69,6 +70,35 @@ namespace SoloMangasNative
             }
 
             throw new Exception(last?.Message ?? ("Falha ao abrir " + url));
+        }
+
+        /// <summary>
+        /// POST de formulário (application/x-www-form-urlencoded). Usado pelos
+        /// endpoints admin-ajax.php dos temas WordPress, que devolvem JSON.
+        /// </summary>
+        public static async Task<string> PostFormAsync(string url,
+            IEnumerable<KeyValuePair<string, string>> fields, string referer = null, int timeoutMs = 30000)
+        {
+            try
+            {
+                using var cts = new CancellationTokenSource(Math.Max(5000, timeoutMs));
+                using var req = new HttpRequestMessage(HttpMethod.Post, url);
+                req.Headers.TryAddWithoutValidation("Accept", "application/json, text/javascript, */*; q=0.01");
+                req.Headers.TryAddWithoutValidation("X-Requested-With", "XMLHttpRequest");
+                if (!string.IsNullOrWhiteSpace(referer))
+                    req.Headers.TryAddWithoutValidation("Referer", referer);
+                req.Content = new FormUrlEncodedContent(fields ?? Enumerable.Empty<KeyValuePair<string, string>>());
+
+                using var res = await Client.SendAsync(req, HttpCompletionOption.ResponseContentRead, cts.Token)
+                    .ConfigureAwait(false);
+                var body = await res.Content.ReadAsStringAsync(cts.Token).ConfigureAwait(false);
+                if (res.IsSuccessStatusCode) return body ?? string.Empty;
+                throw new Exception("HTTP " + (int)res.StatusCode + " em " + url);
+            }
+            catch (OperationCanceledException)
+            {
+                throw new Exception("Tempo esgotado ao abrir " + url);
+            }
         }
     }
 }

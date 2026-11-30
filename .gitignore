@@ -13,6 +13,11 @@ session.json
 *.log
 solo2.log
 
+# Chaves de assinatura de update (ficam em %APPDATA%, nunca no repo)
+update-signing-key*
+*.dpapi
+.secrets/
+
 # Site: o executável fica nas Releases, não no repositório
 site/downloads/
 

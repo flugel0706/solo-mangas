@@ -8,6 +8,7 @@ using System.Text;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Xml.Linq;
 
 namespace SoloMangasNative
 {
@@ -32,6 +33,12 @@ namespace SoloMangasNative
     {
         private const string ManifestName = "update.json";
         private static readonly HttpClient Http = CreateHttp();
+
+        // Chave publica RSA-2048 que assina o manifesto. A privada fica fora do
+        // repositorio (%APPDATA%\SoloMangas\update-signing-key.dpapi) e e usada
+        // por scripts/sign-update.ps1. Sem assinatura valida, o app recusa.
+        private const string UpdatePublicKeyXml =
+            "<RSAKeyValue><Modulus>ue9d9lh0VpstukUFxIZbXJ8YMBCn2bfRG6WDlY2nkcateO2mmrZ4Bad6m0rjhY07P+/0COoLBNBqcbK9J0NqSuKRnsCYBReScHR9KvgzGHxlTVj7UAU74LuaiQzJoOB4vA57xxP4zHFrcG42pNxhpekUHhTrq8mzp+w7LsJPFrXh/7rfpq0kksZSR4RuFV0V7xCp5yeEK4p+Wwdr9/qlxvukcOotocjSnBqu7YPGbGWlPhOmK8mmM0YiYG5hOyIMpdBP3VznTSy2/bu9pgaYBhlm/Be+9CuODDqFmy95EFwdCegdk6qRuhs3w6X45KjR+a1LxLvhtz10un4Qs6lZLQ==</Modulus><Exponent>AQAB</Exponent></RSAKeyValue>";
 
         // ------------------------------------------------------------------
         // Versao / caminhos
@@ -69,6 +76,10 @@ namespace SoloMangasNative
         public static async Task<UpdateInfo> CheckAsync(string source, CancellationToken ct)
         {
             var manifest = ResolveManifest(source);
+
+            if (IsHttp(manifest) && !IsHttps(manifest))
+                throw new Exception("Atualizações por HTTP não são permitidas. Use uma URL HTTPS.");
+
             string json;
 
             if (IsHttp(manifest))
@@ -88,6 +99,11 @@ namespace SoloMangasNative
                 json = await File.ReadAllTextAsync(manifest, ct).ConfigureAwait(false);
             }
 
+            var signature = await ReadSignatureAsync(manifest, ct).ConfigureAwait(false);
+            if (!VerifyManifestSignature(json, signature))
+                throw new Exception("A assinatura do manifesto de atualizacao nao confere. " +
+                    "A atualizacao foi recusada.\n\nO update.json precisa ser publicado junto do update.json.sig.");
+
             var info = ParseManifest(json, manifest);
 
             if (string.IsNullOrWhiteSpace(info.Url))
@@ -95,6 +111,53 @@ namespace SoloMangasNative
 
             info.Url = ResolveUrl(info.Url, manifest);
             return info;
+        }
+
+        private static async Task<string> ReadSignatureAsync(string manifest, CancellationToken ct)
+        {
+            var signaturePath = manifest + ".sig";
+
+            if (IsHttp(signaturePath))
+            {
+                using var resp = await Http.GetAsync(AddCacheBuster(signaturePath), HttpCompletionOption.ResponseContentRead, ct)
+                    .ConfigureAwait(false);
+                if (!resp.IsSuccessStatusCode)
+                    throw new Exception("Assinatura do manifesto nao encontrada (HTTP " + (int)resp.StatusCode + ").\n\n" +
+                        "Publique o update.json.sig junto do update.json.");
+                return (await resp.Content.ReadAsStringAsync(ct).ConfigureAwait(false)).Trim();
+            }
+
+            if (!File.Exists(signaturePath))
+                throw new Exception("Assinatura do manifesto nao encontrada em:\n" + signaturePath);
+
+            return (await File.ReadAllTextAsync(signaturePath, ct).ConfigureAwait(false)).Trim();
+        }
+
+        private static bool VerifyManifestSignature(string json, string signatureBase64)
+        {
+            if (string.IsNullOrWhiteSpace(json) || string.IsNullOrWhiteSpace(signatureBase64))
+                return false;
+
+            try
+            {
+                var doc = XDocument.Parse(UpdatePublicKeyXml);
+                var modulus = Convert.FromBase64String(doc.Root.Element("Modulus").Value);
+                var exponent = Convert.FromBase64String(doc.Root.Element("Exponent").Value);
+
+                using var rsa = RSA.Create();
+                rsa.ImportParameters(new RSAParameters { Modulus = modulus, Exponent = exponent });
+
+                var signature = Convert.FromBase64String(signatureBase64);
+                return rsa.VerifyData(
+                    Encoding.UTF8.GetBytes(json),
+                    signature,
+                    HashAlgorithmName.SHA256,
+                    RSASignaturePadding.Pkcs1);
+            }
+            catch
+            {
+                return false;
+            }
         }
 
         private static UpdateInfo ParseManifest(string json, string manifest)
@@ -146,11 +209,15 @@ namespace SoloMangasNative
                 if (!valid)
                     throw new Exception("O manifesto nao informa uma versao valida (campo \"version\", ex.: \"2.5.0\").");
 
+                var sha256 = Text("sha256").Trim().Replace(" ", string.Empty);
+                if (sha256.Length != 64)
+                    throw new Exception("O manifesto nao informa um SHA-256 valido (campo \"sha256\").");
+
                 return new UpdateInfo
                 {
                     Version = versionText,
                     Url = Text("url").Trim(),
-                    Sha256 = Text("sha256").Trim().Replace(" ", string.Empty),
+                    Sha256 = sha256,
                     Size = Number("size"),
                     Notes = Text("notes").Trim(),
                     Manifest = manifest,
@@ -169,6 +236,12 @@ namespace SoloMangasNative
         /// </summary>
         public static async Task<string> DownloadAsync(UpdateInfo info, IProgress<double> progress, CancellationToken ct)
         {
+            if (string.IsNullOrEmpty(info.Sha256) || info.Sha256.Length != 64)
+                throw new Exception("Atualizacao sem SHA-256 valido. O download foi recusado.");
+
+            if (IsHttp(info.Url) && !IsHttps(info.Url))
+                throw new Exception("O download da atualizacao precisa usar HTTPS.");
+
             var dir = UpdateDir;
             Directory.CreateDirectory(dir);
             CleanupOldFiles(dir);
@@ -219,16 +292,13 @@ namespace SoloMangasNative
                 progress?.Report(1);
             }
 
-            if (!string.IsNullOrEmpty(info.Sha256))
+            var hash = Sha256File(tmp);
+            if (!hash.Equals(info.Sha256, StringComparison.OrdinalIgnoreCase))
             {
-                var hash = Sha256File(tmp);
-                if (!hash.Equals(info.Sha256, StringComparison.OrdinalIgnoreCase))
-                {
-                    try { File.Delete(tmp); } catch { }
-                    throw new Exception("O arquivo baixado nao confere com o SHA-256 do manifesto.\n\n" +
-                        "Esperado: " + info.Sha256 + "\nObtido: " + hash +
-                        "\n\nA atualizacao foi cancelada.");
-                }
+                try { File.Delete(tmp); } catch { }
+                throw new Exception("O arquivo baixado nao confere com o SHA-256 do manifesto.\n\n" +
+                    "Esperado: " + info.Sha256 + "\nObtido: " + hash +
+                    "\n\nA atualizacao foi cancelada.");
             }
 
             File.Move(tmp, dest);
@@ -286,6 +356,21 @@ namespace SoloMangasNative
         /// </summary>
         public static void ApplyUpdateAndExit(string target, int parentPid)
         {
+            // So substitui um executavel do proprio Solo Mangas que ja existe.
+            // Sem isso, "--apply-update" copiaria o exe sobre qualquer arquivo.
+            if (!LooksLikeSoloMangas(target))
+            {
+                try
+                {
+                    Directory.CreateDirectory(UpdateDir);
+                    File.WriteAllText(Path.Combine(UpdateDir, "alvo-recusado.txt"),
+                        DateTime.Now.ToString("s") + " - alvo recusado: " + target,
+                        new UTF8Encoding(false));
+                }
+                catch { }
+                return;
+            }
+
             try
             {
                 var self = TargetExe;
@@ -373,6 +458,9 @@ namespace SoloMangasNative
             s.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
             s.StartsWith("https://", StringComparison.OrdinalIgnoreCase);
 
+        private static bool IsHttps(string s) =>
+            s.StartsWith("https://", StringComparison.OrdinalIgnoreCase);
+
         private static string AddCacheBuster(string url) =>
             url + (url.Contains("?") ? "&" : "?") + "t=" + DateTime.UtcNow.Ticks;
 
@@ -403,12 +491,21 @@ namespace SoloMangasNative
             url = (url ?? string.Empty).Trim();
             if (url.Length == 0) return string.Empty;
 
-            if (IsHttp(url)) return url;
+            if (IsHttp(url))
+            {
+                if (!IsHttps(url))
+                    throw new Exception("O arquivo da atualizacao precisa usar HTTPS.");
+                return url;
+            }
 
             if (IsHttp(manifest))
             {
                 if (Uri.TryCreate(new Uri(manifest, UriKind.Absolute), url, out var abs))
+                {
+                    if (abs.Scheme != Uri.UriSchemeHttps)
+                        throw new Exception("O arquivo da atualizacao precisa usar HTTPS.");
                     return abs.ToString();
+                }
                 return url;
             }
 
@@ -441,6 +538,23 @@ namespace SoloMangasNative
                 File.WriteAllText(probe, "ok");
                 File.Delete(probe);
                 return true;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        private static bool LooksLikeSoloMangas(string path)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(path) || !File.Exists(path)) return false;
+                if (!string.Equals(Path.GetExtension(path), ".exe", StringComparison.OrdinalIgnoreCase)) return false;
+
+                var info = FileVersionInfo.GetVersionInfo(path);
+                return string.Equals(info.ProductName, "Solo Mangás", StringComparison.OrdinalIgnoreCase) ||
+                       string.Equals(info.OriginalFilename, "SoloMangas.exe", StringComparison.OrdinalIgnoreCase);
             }
             catch
             {

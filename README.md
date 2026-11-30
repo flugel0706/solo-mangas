@@ -19,7 +19,7 @@
 
 ---
 
-**Solo Mangás** é um leitor de mangás para Windows feito em **C# / .NET 8 / WPF**. É um executável único, portátil, sem instalador, sem WebView2 e sem anúncios dentro do app. A versão Android é um APK assinado em Kotlin com as cinco fontes principais: Mangeek, Manhastro, MangaDex, MangaFlix e MangaLivre.
+**Solo Mangás** é um leitor de mangás para Windows feito em **C# / .NET 8 / WPF**. É um executável único, portátil, sem instalador e sem anúncios dentro do app. A janela de login do Google usa o WebView2 que já vem com o Windows; se ele não existir, o login cai no modo link. A versão Android é um APK assinado em Kotlin com as cinco fontes principais: Mangeek, Manhastro, MangaDex, MangaFlix e MangaLivre.
 
 A conta Mangeek é a mesma do celular — moedas, favoritos, histórico e progresso sincronizados. As demais fontes mantêm favoritos, histórico e posição de leitura localmente.
 
@@ -32,7 +32,7 @@ A versão pronta fica na página de **[Releases](releases/latest)**.
 | Windows x64 | `Solo-Mangas-2.9.2.exe` | ~83 MB | Windows 10/11 x64 — nada para instalar |
 | Android | `Solo-Mangas-1.0.2-android.apk` | ~2 MB | Android 7.0+ — instalação manual |
 
-> O executável é autocontido: não precisa de .NET, WebView2 nem runtime adicional. O APK é universal, assinado e não depende do Play Store.
+> O executável é autocontido: não precisa de .NET nem de runtime para instalar. O WebView2 usado só na janela de login já vem com o Windows 10/11 (via Edge); sem ele, o login continua funcionando pelo modo link. O APK é universal, assinado e não depende do Play Store.
 
 **Verificar o hash (PowerShell):**
 
@@ -46,14 +46,19 @@ O hash e o tamanho de cada versão ficam na release e no `update.json`.
 ## Recursos
 
 ### Aparência
-- Dois temas: **Call of Duty** (padrão da 2.8) e **Sangue & aço** (visual clássico).
+- Três temas: **Call of Duty** (padrão da 2.8), **Sangue & aço** (visual clássico) e
+  **Natal vermelho** (novo na 2.9.6).
 - O tema Call of Duty usa uma foto real de fundo (UK MOD, OGL v1.0), paleta de
   carvão/oliva com dourado, tipografia Bahnschrift e painéis translúcidos.
+- O tema Natal vermelho usa uma foto real de inverno (Wikimedia Commons, CC0),
+  paleta de vinho/carmim com dourado, tipografia Georgia e neve animada por cima
+  da interface — a neve some sozinha dentro do leitor. Pode ser desligada em
+  **Configurações → Aparência**.
 - Troca em **Configurações → Aparência**; o app reinicia para aplicar.
 
 ### Catálogo e busca
-- Oito fontes em português: **Mangeek**, **Manhastro**, **Ler Mangá**, **MangaDex**, **MangaFlix**, **MangaLivre**, **Suki Mangás** e **GoMangas**.
-- Quatro fontes exclusivamente +18 liberadas com o modo adulto: **Hanami Heaven**, **HQ Brasa**, **Melhor Hentai** e **MangaDex +18**.
+- Nove fontes em português: **Mangeek**, **Manhastro**, **MangaDex**, **MangaFlix**, **MangaLivre**, **Suki Mangás**, **GoMangas** e **RebManga**.
+- Seis fontes exclusivamente +18 liberadas com o modo adulto: **Hanami Heaven**, **HQ Brasa**, **Melhor Hentai**, **Tia Manhwa**, **HQ Desejo** e **MangaDex +18**.
 - Busca global consulta todas as fontes visíveis de uma vez e agrupa títulos repetidos; cada fonte aparece assim que responde.
 - Fonte que falhou ou estourou o tempo é consultada de novo antes de ser marcada como sem resposta.
 - Cache de resultados de busca por 2,5 minutos.
@@ -106,15 +111,17 @@ O hash e o tamanho de cada versão ficam na release e no `update.json`.
 |---|---|---|---|---|---|
 | **Mangeek** | conta oficial | sim | ~48 tags | tags do catálogo | Google |
 | **Manhastro** | API pública | sim | 46 gêneros | sim | não |
-| **Ler Mangá Online** | WordPress | sim | do site | sim | não |
 | **MangaDex** | API pública (PT-BR) | sim | traduzidos | sim | não |
 | **MangaFlix** | SSR + API pública | sim | 54 categorias | sim | não |
 | **MangaLivre** | WordPress + Slimeread | sim | 9 gêneros | sim | não |
 | **Suki Mangás** | API JSON própria | sim | 35 gêneros | sim | não |
 | **GoMangas** | Next.js (SSR) | sim | 27 gêneros | sim | não |
+| **RebManga** | WordPress (MangaVerse) | sim | do site | não | não |
 | **Hanami Heaven** | Madara | sim | do site | só +18 | não |
 | **HQ Brasa** | catálogo próprio | sim | do site | só +18 | não |
 | **Melhor Hentai** | WordPress | sim | do site | só +18 | não |
+| **Tia Manhwa** | Madara | sim | do site | só +18 | não |
+| **HQ Desejo** | catálogo próprio | sim | do site | só +18 | não |
 | **MangaDex +18** | API pública | sim | traduzidos | só +18 | não |
 
 Detalhes de cada adaptador em **[docs/fontes.md](docs/fontes.md)**.
@@ -143,7 +150,7 @@ Detalhes de cada adaptador em **[docs/fontes.md](docs/fontes.md)**.
 | Caminho | Conteúdo |
 |---|---|
 | `%APPDATA%\SoloMangas\store.json` | Favoritos, histórico, buscas, posições e configurações |
-| `%APPDATA%\MangeekPC\session.json` | Sessão da conta Mangeek (preservada das versões anteriores) |
+| `%APPDATA%\MangeekPC\session.json` | Sessão da conta Mangeek, criptografada com DPAPI desde a 2.9.3 |
 | `%LOCALAPPDATA%\SoloMangas\cache\img` | Cache de capas e páginas (até 1,2 GB) |
 
 A pasta de dados pode ser aberta em **Configurações → Pasta de dados**. O backup em JSON fica em **Configurações → Backup dos dados**, e a restauração em **Configurações → Restaurar backup**.
@@ -160,12 +167,25 @@ Configuração em **Configurações → Atualizações → Origem das atualizaç
 
 O manifesto publicado nesta release está em **[update.json](https://github.com/flugel0706/solo-mangas/releases/latest/download/update.json)**. Guia completo em **[docs/atualizacoes.md](docs/atualizacoes.md)**.
 
+A partir da **2.9.3** o manifesto precisa ser servido por **HTTPS** e vir acompanhado de `update.json.sig` (RSA-2048/SHA-256). Sem assinatura válida o app recusa a atualização antes de baixar qualquer coisa, e o `sha256` do executável passa a ser obrigatório. Para assinar:
+
+```powershell
+.\scripts\new-update-key.ps1                          # uma vez: gera a chave privada em %APPDATA%\SoloMangas
+.\scripts\sign-update.ps1 -Manifest .\site\update.json # gera site\update.json.sig
+```
+
+A chave privada nunca vai para o repositório. Detalhes em **[docs/security-2.9.3.md](docs/security-2.9.3.md)**.
+
 ## Login Mangeek
 
-1. **Entrar com Google** abre o login numa janela do próprio app.
-2. O redirecionamento para `geekstations.com.br/api/v1/oauth/google/callback` é interceptado antes de sair para a rede.
-3. O `code` é trocado pelo JWT e a janela fecha sozinha.
-4. A sessão fica em `%APPDATA%\MangeekPC\session.json`.
+1. **Entrar com Google** abre a janela de login do próprio app (WebView2) na escolha de conta do Google.
+2. Ao escolher a conta, o Google redireciona para `https://geekstations.com.br/api/v1/oauth/google/callback?code=...`. Esse host não responde na porta 443, então a navegação é **cancelada antes de sair para a rede**: o app lê o `code` da própria URL e faz a troca por HTTP, direto no backend.
+3. O token é validado em `/me` antes de ser gravado. A janela fecha sozinha e a tela de conta se atualiza, sem copiar link.
+4. A sessão fica em `%APPDATA%\MangeekPC\session.json`, criptografada com DPAPI; token inválido não vira sessão. O WebView2 guarda os cookies do Google em `%APPDATA%\SoloMangas\WebView2-login`, então o primeiro login pede a senha e os seguintes são um clique.
+5. O campo **Entrar com link** continua disponível como reserva: aceita o link `mangeek://...`, o token JWT ou o `code 4/...`. Também é o caminho automático quando o WebView2 não está instalado no Windows.
+6. O servidor do Mangeek ainda não responde em `https://` (porta 443). Enquanto isso, o app usa HTTP e avisa na tela de login. Em **Configurações → Segurança** é possível trocar a base da API e ligar **Exigir HTTPS**, que bloqueia o envio do token enquanto a conexão não for TLS.
+
+O app também registra o esquema `mangeek://` em `HKCU\Software\Classes\mangeek` (por usuário, sem admin) e é de instância única: quando o servidor passar a responder em HTTPS, o callback `mangeek://` entrega o login na janela já aberta, e abrir o executável de novo só traz a janela existente para a frente.
 
 ## Requisitos
 

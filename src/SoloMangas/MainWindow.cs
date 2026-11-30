@@ -41,6 +41,7 @@ namespace SoloMangasNative
         private WindowState _oldState;
         private Rect _oldBounds;
         private Grid _root;
+        private SnowOverlay _snow;
         private readonly List<(UIElement Page, string NavKey)> _back = new List<(UIElement, string)>();
 
         public ISource Current => SourceRegistry.Instance.Get(_sourceKey);
@@ -85,39 +86,50 @@ namespace SoloMangasNative
                 _root.Children.Add(wallpaper);
 
                 // A película escurece mais a esquerda (onde ficam os textos) e
-                // deixa o por do sol e a silhueta aparecerem à direita.
+                // deixa o assunto do papel de parede aparecer à direita.
                 var shade = new LinearGradientBrush
                 {
                     StartPoint = new Point(0, 0),
                     EndPoint = new Point(1, 1),
-                    GradientStops =
-                    {
-                        new GradientStop(Color.FromArgb(0xE0, 0x05, 0x08, 0x05), 0),
-                        new GradientStop(Color.FromArgb(0xA2, 0x06, 0x0A, 0x06), 0.32),
-                        new GradientStop(Color.FromArgb(0x7A, 0x07, 0x0B, 0x07), 0.66),
-                        new GradientStop(Color.FromArgb(0xAC, 0x03, 0x05, 0x03), 1),
-                    },
+                    GradientStops = Theme.IsNatal
+                        ? new GradientStopCollection
+                        {
+                            new GradientStop(Color.FromArgb(0xC2, 0x0A, 0x02, 0x04), 0),
+                            new GradientStop(Color.FromArgb(0x82, 0x10, 0x03, 0x07), 0.34),
+                            new GradientStop(Color.FromArgb(0x4E, 0x14, 0x04, 0x09), 0.68),
+                            new GradientStop(Color.FromArgb(0x8E, 0x06, 0x01, 0x03), 1),
+                        }
+                        : new GradientStopCollection
+                        {
+                            new GradientStop(Color.FromArgb(0xE0, 0x05, 0x08, 0x05), 0),
+                            new GradientStop(Color.FromArgb(0xA2, 0x06, 0x0A, 0x06), 0.32),
+                            new GradientStop(Color.FromArgb(0x7A, 0x07, 0x0B, 0x07), 0.66),
+                            new GradientStop(Color.FromArgb(0xAC, 0x03, 0x05, 0x03), 1),
+                        },
                 };
                 shade.Freeze();
                 var dim = new Border { Background = shade, IsHitTestVisible = false };
                 Grid.SetColumnSpan(dim, 2);
                 _root.Children.Add(dim);
 
-                // Linhas finas de "visor" por cima do fundo, bem discretas.
-                var scan = new DrawingBrush
+                // Linhas finas de "visor" por cima do fundo, só no tema CoD.
+                if (Theme.Id == Theme.Cod)
                 {
-                    TileMode = TileMode.Tile,
-                    Viewport = new Rect(0, 0, 4, 4),
-                    ViewportUnits = BrushMappingMode.Absolute,
-                    Drawing = new GeometryDrawing(
-                        null,
-                        new Pen(new SolidColorBrush(Color.FromArgb(0x14, 0xFF, 0xFF, 0xFF)), 1),
-                        new LineGeometry(new Point(0, 0.5), new Point(4, 0.5))),
-                };
-                scan.Freeze();
-                var scanlines = new Rectangle { Fill = scan, IsHitTestVisible = false };
-                Grid.SetColumnSpan(scanlines, 2);
-                _root.Children.Add(scanlines);
+                    var scan = new DrawingBrush
+                    {
+                        TileMode = TileMode.Tile,
+                        Viewport = new Rect(0, 0, 4, 4),
+                        ViewportUnits = BrushMappingMode.Absolute,
+                        Drawing = new GeometryDrawing(
+                            null,
+                            new Pen(new SolidColorBrush(Color.FromArgb(0x14, 0xFF, 0xFF, 0xFF)), 1),
+                            new LineGeometry(new Point(0, 0.5), new Point(4, 0.5))),
+                    };
+                    scan.Freeze();
+                    var scanlines = new Rectangle { Fill = scan, IsHitTestVisible = false };
+                    Grid.SetColumnSpan(scanlines, 2);
+                    _root.Children.Add(scanlines);
+                }
             }
 
             // Halo de acento suave no canto superior esquerdo: dá profundidade ao tema.
@@ -336,6 +348,10 @@ namespace SoloMangasNative
 
             Grid.SetColumn(contentRoot, 1);
             _root.Children.Add(contentRoot);
+
+            // Neve do tema Natal: camada decorativa por cima de tudo, sem capturar cliques.
+            ApplySnow();
+
             Content = _root;
 
             BuildSourceList();
@@ -659,6 +675,7 @@ namespace SoloMangasNative
 
             s.Adult = on;
             LocalStore.Instance.Save();
+            CatalogCache.Clear();
             UpdateAdultButton();
             BuildSourceList();
 
@@ -765,6 +782,54 @@ namespace SoloMangasNative
             _accountLine.Text = string.IsNullOrWhiteSpace(name) ? "Mangeek: conectado" : "Mangeek: " + name;
         }
 
+        /// <summary>
+        /// Recebe o retorno do login do Google (URL mangeek:// vinda do navegador
+        /// ou mensagem da segunda instancia) e conclui a sessao.
+        /// </summary>
+        public async void HandleOAuthUrl(string url)
+        {
+            if (string.IsNullOrWhiteSpace(url) || string.Equals(url, OAuthReturn.ActivateMessage, StringComparison.OrdinalIgnoreCase))
+            {
+                Activate();
+                return;
+            }
+
+            try
+            {
+                Log.Write("oauth: retorno " + DescribeOAuthUrl(url));
+                Toast("Concluindo o login do Google…");
+                var name = await OAuthReturn.CompleteAsync(url);
+
+                UpdateAccount();
+                if (_activeNav == "account") ShowLogin();
+                Activate();
+
+                Log.Write("oauth: ok " + (string.IsNullOrWhiteSpace(name) ? "(sem nome)" : name));
+                Toast(string.IsNullOrWhiteSpace(name) ? "Login concluído." : "Login concluído: " + name);
+            }
+            catch (Exception ex)
+            {
+                Log.Write("oauth: falhou " + ex.Message);
+                if (_activeNav == "account") ShowLogin();
+                Activate();
+                Toast("Falha no login: " + ex.Message, true);
+            }
+        }
+
+        /// <summary>Descreve a URL para o log sem gravar o token.</summary>
+        private static string DescribeOAuthUrl(string url)
+        {
+            if (string.IsNullOrWhiteSpace(url)) return "(vazio)";
+
+            if (url.StartsWith("mangeek://", StringComparison.OrdinalIgnoreCase))
+                return "mangeek:// jwt=" + (SoloMangas.Shared.MangeekApi.ExtractJwt(url) != null);
+
+            if (Uri.TryCreate(url, UriKind.Absolute, out var uri))
+                return uri.Scheme + "://" + uri.Host + uri.AbsolutePath;
+
+            return "(formato desconhecido)";
+        }
+
         // ------------------------------------------------------------------
         // Navegação
         // ------------------------------------------------------------------
@@ -789,6 +854,7 @@ namespace SoloMangasNative
             SetActiveNav(last.NavKey);
             _pageImmersive = last.Page is ReaderPage;
             _host.Content = last.Page;
+            ApplySnow();
             SetImmersive(_fullscreen || _pageImmersive);
             (last.Page as IRefreshable)?.Refresh();
             FadeIn();
@@ -803,6 +869,7 @@ namespace SoloMangasNative
             _pageImmersive = false;
             SetImmersive(_fullscreen);
             _host.Content = page;
+            ApplySnow();
             FadeIn();
         }
 
@@ -812,8 +879,49 @@ namespace SoloMangasNative
             SetActiveNav(string.Empty);
             _pageImmersive = true;
             _host.Content = page;
+            if (_snow != null) _snow.Visibility = Visibility.Collapsed;
             SetImmersive(true);
             FadeIn();
+        }
+
+        /// <summary>
+        /// Liga ou desliga a neve na hora, sem reiniciar: chamado pela tela de
+        /// Configurações quando o botão do tema Natal é alternado.
+        /// </summary>
+        public void SetSnowEnabled(bool enabled)
+        {
+            LocalStore.Instance.Settings.NatalSnow = enabled;
+            ApplySnow();
+        }
+
+        /// <summary>
+        /// Cria, remove ou reexibe a camada de neve conforme o tema ativo, a
+        /// preferência salva e a página aberta (dentro do leitor a neve sai).
+        /// </summary>
+        private void ApplySnow()
+        {
+            var want = Theme.IsNatal && LocalStore.Instance.Settings.NatalSnow;
+
+            if (!want)
+            {
+                if (_snow != null)
+                {
+                    _root.Children.Remove(_snow);
+                    _snow = null;
+                }
+                return;
+            }
+
+            if (_snow == null)
+            {
+                _snow = new SnowOverlay();
+                Grid.SetColumnSpan(_snow, 2);
+                Panel.SetZIndex(_snow, 90);
+                _root.Children.Add(_snow);
+            }
+
+            var hide = _pageImmersive || _host == null || _host.Content is ReaderPage;
+            _snow.Visibility = hide ? Visibility.Collapsed : Visibility.Visible;
         }
 
         private void FadeIn()

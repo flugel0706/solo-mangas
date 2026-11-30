@@ -1,0 +1,10 @@
+2.9.8 — repetição no catálogo, RebManga lento e capas inteiras
+
+• Catálogo de cada fonte parou de repetir obra no "Carregar mais" (Tia Manhwa repetia 19 em 3 páginas)
+• RebManga reaproveita o nonce: não baixa mais a home inteira a cada página
+• store.json gravado de forma atômica — queda no meio não corrompe histórico nem favoritos
+• Falhas inesperadas ficam registradas em crash.log
+• Host de imagens que não responde sai de cena por 4 minutos em vez de travar a grade
+• Capas aparecem inteiras, com fundo desfocado atrás
+• Home com botão "Tentar de novo" quando a fonte falha
+• Voltar a uma fonte já visitada usa cache de 5 minutos

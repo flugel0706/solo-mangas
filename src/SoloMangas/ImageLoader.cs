@@ -34,6 +34,48 @@ namespace SoloMangasNative
         private static readonly SemaphoreSlim DecodeLimit = new SemaphoreSlim(6, 6);
         private static readonly SemaphoreSlim ConvertGate = new SemaphoreSlim(2, 2);
 
+        // Host que não responde derruba a grade inteira: cada capa espera o
+        // timeout e tenta de novo. Com duas falhas seguidas o host fica de fora
+        // por alguns minutos, em vez de gastar 30 s por imagem.
+        private static readonly ConcurrentDictionary<string, int> HostFails =
+            new ConcurrentDictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        private static readonly ConcurrentDictionary<string, DateTime> HostBlocked =
+            new ConcurrentDictionary<string, DateTime>(StringComparer.OrdinalIgnoreCase);
+        private static readonly TimeSpan HostBlockTime = TimeSpan.FromMinutes(4);
+
+        private static string HostOf(string url)
+        {
+            return Uri.TryCreate(url, UriKind.Absolute, out var u) ? u.Host : url ?? string.Empty;
+        }
+
+        private static bool IsHostBlocked(string url)
+        {
+            var host = HostOf(url);
+            if (!HostBlocked.TryGetValue(host, out var until)) return false;
+            if (DateTime.UtcNow < until) return true;
+            HostBlocked.TryRemove(host, out _);
+            return false;
+        }
+
+        private static void HostFailed(string url)
+        {
+            var host = HostOf(url);
+            if (host.Length == 0) return;
+            var fails = HostFails.AddOrUpdate(host, 1, (_, n) => n + 1);
+            if (fails < 2) return;
+            HostBlocked[host] = DateTime.UtcNow.Add(HostBlockTime);
+            HostFails[host] = 0;
+            Log.Write("img: host fora do ar por " + (int)HostBlockTime.TotalMinutes + "min " + host);
+        }
+
+        private static void HostOk(string url)
+        {
+            var host = HostOf(url);
+            if (host.Length == 0) return;
+            HostFails.TryRemove(host, out _);
+            HostBlocked.TryRemove(host, out _);
+        }
+
         // ---------------- Bitmaps decodificados (por URL + largura) ----------------
         private static readonly ConcurrentDictionary<string, BitmapImage> Mem =
             new ConcurrentDictionary<string, BitmapImage>(StringComparer.Ordinal);
@@ -45,6 +87,10 @@ namespace SoloMangasNative
         private static long _pixelTotal;
         private const int MemLimit = 360;
         private const long PixelBudget = 120_000_000L; // ~480 MB de bitmaps
+
+        // Teto por imagem baixada: evita que um link malicioso ou quebrado
+        // carregue centenas de MB na memoria antes de decodificar.
+        private const long MaxImageBytes = 64L * 1024 * 1024;
 
         // ---------------- Bytes originais (por URL, sem largura) ----------------
         private static readonly ConcurrentDictionary<string, Task<byte[]>> ByteFlight =
@@ -82,7 +128,7 @@ namespace SoloMangasNative
                 MaxConnectionsPerServer = 16,
                 AllowAutoRedirect = true,
             };
-            var c = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(30) };
+            var c = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(20) };
             c.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent",
                 "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36");
             c.DefaultRequestHeaders.TryAddWithoutValidation("Accept",
@@ -204,10 +250,17 @@ namespace SoloMangasNative
                 //    alternativos (alguns CDNs recusam o primeiro UA/Accept).
                 for (var attempt = 0; attempt < 3; attempt++)
                 {
+                    if (IsHostBlocked(url))
+                    {
+                        Log.Write("img: host bloqueado, sem tentar " + url);
+                        return null;
+                    }
+
                     var res = await FetchAsync(url, referer, attempt).ConfigureAwait(false);
                     if (res == null) continue;
                     if (res.Value.Bytes == null || res.Value.Bytes.Length < 32) continue;
 
+                    HostOk(url);
                     PutBytes(url, res.Value.Bytes);
                     _ = WriteDiskAsync(url, res.Value.Bytes);
                     return res.Value.Bytes;
@@ -238,6 +291,11 @@ namespace SoloMangasNative
                 {
                     var dex = await MangaDexHttp.GetBytesAsync(url, 35000, referer).ConfigureAwait(false);
                     if (dex.Status < 200 || dex.Status >= 300 || dex.Body.Length == 0) return null;
+                    if (dex.Body.Length > MaxImageBytes)
+                    {
+                        Log.Write("img: grande demais " + dex.Body.Length + " " + url);
+                        return null;
+                    }
                     return (dex.Body, "image/*");
                 }
                 catch
@@ -283,10 +341,22 @@ namespace SoloMangasNative
                     return null;
                 }
 
+                var declared = res.Content.Headers.ContentLength;
+                if (declared.HasValue && declared.Value > MaxImageBytes)
+                {
+                    Log.Write("img: content-length " + declared.Value + " " + url);
+                    return null;
+                }
+
                 var bytes = await res.Content.ReadAsByteArrayAsync().ConfigureAwait(false);
                 if (bytes.Length == 0)
                 {
                     Log.Write("img: vazio " + url);
+                    return null;
+                }
+                if (bytes.Length > MaxImageBytes)
+                {
+                    Log.Write("img: grande demais " + bytes.Length + " " + url);
                     return null;
                 }
                 return (bytes, type);
@@ -294,6 +364,7 @@ namespace SoloMangasNative
             catch (Exception ex)
             {
                 Log.Write("img: erro " + ex.GetType().Name + " " + ex.Message + " " + url);
+                HostFailed(url);
                 return null;
             }
             finally
@@ -321,33 +392,47 @@ namespace SoloMangasNative
         /// <summary>
         /// Decodifica a imagem. AVIF/HEIF não é suportado pelo WIC sem a extensão
         /// AV1 do Windows, então é convertido (via ImageMagick/libheif) antes.
+        /// WebP também cai no ImageMagick quando o WIC do sistema não tem o codec:
+        /// sem isso a capa ou a página fica em branco só naquela obra.
         /// </summary>
         private static BitmapImage TryDecode(string url, byte[] original, int width)
         {
+            if (original == null || original.Length < 32) return null;
+
+            var bytes = original;
+            var converted = false;
+            if (IsHeifContainer(original))
+            {
+                bytes = GetHeifBytes(url, original, width);
+                if (bytes == null) return null;
+                converted = true;
+            }
+            else if (!LooksLikeImage(original))
+            {
+                return null;
+            }
+
+            var bmp = DecodeWic(bytes, width, converted);
+            if (bmp != null) return bmp;
+
+            if (converted || !IsWebp(original)) return null;
+
+            // WIC recusou o WebP (codec ausente ou arquivo fora do padrão).
+            var jpeg = ConvertHeif(original, width);
+            return jpeg == null ? null : DecodeWic(jpeg, 0, true);
+        }
+
+        private static BitmapImage DecodeWic(byte[] bytes, int width, bool alreadySized)
+        {
             try
             {
-                if (original == null || original.Length < 32) return null;
-
-                var bytes = original;
-                var converted = false;
-                if (IsHeifContainer(original))
-                {
-                    bytes = GetHeifBytes(url, original, width);
-                    if (bytes == null) return null;
-                    converted = true;
-                }
-                else if (!LooksLikeImage(original))
-                {
-                    return null;
-                }
-
                 var bmp = new BitmapImage();
                 bmp.BeginInit();
                 bmp.CacheOption = BitmapCacheOption.OnLoad;
                 bmp.CreateOptions = BitmapCreateOptions.IgnoreColorProfile;
                 // AVIF/HEIF já saiu redimensionado do ImageMagick; pedir DecodePixelWidth
                 // aqui só faria o WIC reamostrar (e gastar memória à toa).
-                if (width > 0 && !converted) bmp.DecodePixelWidth = width;
+                if (width > 0 && !alreadySized) bmp.DecodePixelWidth = width;
                 bmp.StreamSource = new MemoryStream(bytes, false);
                 bmp.EndInit();
                 bmp.Freeze();
@@ -358,6 +443,12 @@ namespace SoloMangasNative
             {
                 return null;
             }
+        }
+
+        private static bool IsWebp(byte[] b)
+        {
+            return b.Length > 12 && b[0] == 0x52 && b[1] == 0x49 && b[2] == 0x46 && b[3] == 0x46 &&
+                   b[8] == 0x57 && b[9] == 0x45 && b[10] == 0x42 && b[11] == 0x50;
         }
 
         private static bool IsHeifContainer(byte[] b)
@@ -396,6 +487,13 @@ namespace SoloMangasNative
             ConvertGate.Wait();
             try
             {
+                var probe = new ImageMagick.MagickImageInfo(bytes);
+                if (probe.Width > 20000 || probe.Height > 20000)
+                {
+                    Log.Write("img: avif dimensoes " + probe.Width + "x" + probe.Height);
+                    return null;
+                }
+
                 using var img = new ImageMagick.MagickImage(bytes);
                 if (width > 0 && img.Width > width)
                     img.Resize(new ImageMagick.MagickGeometry((uint)width, 0u));

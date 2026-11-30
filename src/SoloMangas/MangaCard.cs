@@ -5,6 +5,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
+using System.Windows.Media.Effects;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 
@@ -23,6 +24,7 @@ namespace SoloMangasNative
         private const double CoverHeight = 224;
 
         private readonly Image _img;
+        private readonly Image _imgBack;
         private readonly Border _coverBox;
         private readonly Border _skeleton;
         private readonly TextBlock _letter;
@@ -87,7 +89,30 @@ namespace SoloMangasNative
             };
             grid.Children.Add(_letter);
 
-            _img = new Image { Stretch = Stretch.UniformToFill, Opacity = 0 };
+            // Capa inteira: o preenchimento cortava as bordas de capa fora da
+            // proporção 172x224. O fundo é a mesma arte, ampliada e desfocada,
+            // para a faixa que sobra não ficar num tom chapado.
+            _imgBack = new Image
+            {
+                Stretch = Stretch.UniformToFill,
+                Opacity = 0,
+                Effect = new BlurEffect
+                {
+                    Radius = 22,
+                    KernelType = KernelType.Gaussian,
+                    RenderingBias = RenderingBias.Performance,
+                },
+                IsHitTestVisible = false,
+            };
+            grid.Children.Add(_imgBack);
+
+            _img = new Image
+            {
+                Stretch = Stretch.Uniform,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center,
+                Opacity = 0,
+            };
             grid.Children.Add(_img);
 
             // Película de acento no hover: dá vida à capa sem trocar a imagem.
@@ -292,6 +317,8 @@ namespace SoloMangasNative
             _coverLoaded = false;
             _img.Source = null;
             _img.Opacity = 0;
+            _imgBack.Source = null;
+            _imgBack.Opacity = 0;
             _skeleton.Visibility = Visibility.Visible;
             _letter.Visibility = Visibility.Visible;
         }
@@ -316,19 +343,25 @@ namespace SoloMangasNative
         {
             _coverLoaded = true;
             _coverLoading = false;
+            _imgBack.Source = bmp;
             _img.Source = bmp;
             _skeleton.Visibility = Visibility.Collapsed;
             _letter.Visibility = Visibility.Collapsed;
 
+            const double backOpacity = 0.55;
             if (animate)
             {
                 _img.BeginAnimation(UIElement.OpacityProperty,
                     new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(200))
                     { EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut } });
+                _imgBack.BeginAnimation(UIElement.OpacityProperty,
+                    new DoubleAnimation(0, backOpacity, TimeSpan.FromMilliseconds(240))
+                    { EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut } });
             }
             else
             {
                 _img.Opacity = 1;
+                _imgBack.Opacity = backOpacity;
             }
         }
 
@@ -340,13 +373,15 @@ namespace SoloMangasNative
                 case "mangaflix": return "https://mangaflix.net/";
                 case "suki": return "https://www.sukimangas.com/";
                 case "gomangas": return "https://gomangas.com/";
+                case "rebmanga": return "https://www.rebmanga.com/pt/";
                 case "mangadex": return "https://mangadex.org/";
                 case "mangadex18": return "https://mangadex.org/";
-                case "lermanga": return "https://lermangaonline.com.br/";
                 case "manhastro": return "https://manhastro.net/";
                 case "hanami": return "https://hanamiheaven.org/";
                 case "hqbrasa": return "https://hqbrasa.com/";
                 case "melhorhentai": return "https://melhorhentai.com/";
+                case "tiamanhwa": return "https://tiamanhwa.com/";
+                case "hqdesexo": return "https://www.hqdesexo.com/";
                 default: return "https://geekstation.com.br/";
             }
         }

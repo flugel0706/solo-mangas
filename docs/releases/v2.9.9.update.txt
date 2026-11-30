@@ -1,0 +1,6 @@
+2.9.9 — atualização automática voltou a funcionar
+
+• Quem baixa só o executável passa a receber atualização: sem origem configurada e sem update.json ao lado do exe, o app consulta a release oficial
+• A assinatura RSA do manifesto agora vai junto da release (antes faltava, e o app recusava a atualização)
+• Pasta portátil com update.json próprio continua tendo prioridade
+• Nada muda no resto: 14 fontes, tema Natal, neve e login Mangeek iguais

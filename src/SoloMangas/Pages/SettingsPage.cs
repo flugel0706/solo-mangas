@@ -384,7 +384,7 @@ namespace SoloMangasNative
             root.Children.Add(startRow.Box);
 
             var sourceRow = new Row("Origem das atualizações",
-                "URL do update.json, pasta local ou de rede. Vazio usa o update.json ao lado do executável.");
+                "URL do update.json, pasta local ou de rede. Vazio usa o update.json ao lado do executável ou, se ele não existir, a release oficial.");
             var sourceBox = new TextBox
             {
                 Text = LocalStore.Instance.Settings.UpdateSource,
@@ -459,6 +459,10 @@ namespace SoloMangasNative
                        "Interface em WPF; o WebView2 do Windows é usado só na janela de login do Google.\n" +
                        "Temas: Sangue & aço (visual clássico), Call of Duty (fundo real, oliva e dourado) e " +
                        "Natal vermelho (foto de inverno, vermelho profundo e neve), trocáveis em Configurações > Aparência.\n" +
+                       "Novidades da 2.9.9: quem baixa só o executável passou a receber atualização — " +
+                       "sem origem configurada e sem update.json ao lado do exe, o app consulta a release " +
+                       "oficial, e a assinatura RSA do manifesto agora vai junto da release (antes faltava, " +
+                       "e o app recusava a atualização). " +
                        "Novidades da 2.9.8: o catálogo de cada fonte também parou de repetir obra ao carregar " +
                        "mais (era só a tela inicial), o RebManga reaproveita o nonce em vez de baixar a home " +
                        "inteira a cada página, o store.json é gravado de forma atômica (queda no meio não corrompe " +

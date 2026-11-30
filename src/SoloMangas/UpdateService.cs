@@ -32,6 +32,14 @@ namespace SoloMangasNative
     public static class UpdateService
     {
         private const string ManifestName = "update.json";
+
+        /// <summary>
+        /// Manifesto oficial da release mais recente. Serve de origem quando nao ha
+        /// nada configurado nem update.json ao lado do executavel.
+        /// </summary>
+        public const string OfficialManifestUrl =
+            "https://github.com/flugel0706/solo-mangas/releases/latest/download/update.json";
+
         private static readonly HttpClient Http = CreateHttp();
 
         // Chave publica RSA-2048 que assina o manifesto. A privada fica fora do
@@ -472,7 +480,12 @@ namespace SoloMangasNative
             {
                 var exeDir = Path.GetDirectoryName(TargetExe);
                 if (string.IsNullOrEmpty(exeDir)) exeDir = AppContext.BaseDirectory;
-                return Path.Combine(exeDir, ManifestName);
+                var local = Path.Combine(exeDir, ManifestName);
+
+                // Pasta portatil com update.json proprio continua tendo prioridade;
+                // sem ele, cai na release oficial. Quem baixa o .exe solto nunca
+                // teria como saber que existe versao nova.
+                return File.Exists(local) ? local : OfficialManifestUrl;
             }
 
             if (IsHttp(source))

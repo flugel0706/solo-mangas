@@ -71,7 +71,8 @@ namespace SoloMangasNative
         public bool WindowMaximized { get; set; }
         /// <summary>
         /// Origem das atualizacoes: URL do update.json, pasta local/rede, caminho
-        /// de um .json ou vazio para usar o update.json ao lado do executavel.
+        /// de um .json ou vazio para usar o update.json ao lado do executavel e,
+        /// na falta dele, a release oficial.
         /// </summary>
         public string UpdateSource { get; set; } = string.Empty;
         /// <summary>Verifica se ha versao nova ao abrir o app, sem atrapalhar a abertura.</summary>

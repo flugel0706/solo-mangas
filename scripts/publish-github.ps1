@@ -55,6 +55,17 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
+
+# Com $ErrorActionPreference = 'Stop', qualquer linha que o git escreva em
+# stderr (progresso do push, aviso de CRLF) vira erro terminante e derruba a
+# publicacao mesmo quando o comando deu certo. Este wrapper roda o comando com
+# a preferencia em Continue e deixa o $LASTEXITCODE falar.
+function Invoke-Native {
+    param([Parameter(Mandatory = $true)][scriptblock]$Command)
+    $previous = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try { & $Command } finally { $ErrorActionPreference = $previous }
+}
 $script:gh = $null
 $script:ghLastExit = 0
 
@@ -105,9 +116,13 @@ try {
     }
 
     # ---------------------------------------------------------------- git
+    # O git escreve progresso e avisos de CRLF em stderr; com
+    # $ErrorActionPreference = 'Stop' isso vira erro terminante e derruba a
+    # publicacao no meio. Redirecionar 2>&1 mantem o $LASTEXITCODE intacto, que
+    # e o que realmente diz se o comando falhou.
     if (-not (Test-Path (Join-Path $root '.git'))) {
         Write-Host "==> Inicializando repositório git" -ForegroundColor Cyan
-        git init -b main | Out-Null
+        Invoke-Native { git init -b main | Out-Null }
     }
 
     $userName = (git config user.name) 2>$null
@@ -121,11 +136,11 @@ try {
         Write-Host "    user.email definido como $login@users.noreply.github.com"
     }
 
-    git add -A
+    Invoke-Native { git add -A | Out-Null }
     git diff --cached --quiet
     if ($LASTEXITCODE -ne 0) {
         $message = if ($SkipRelease) { 'Publica o projeto Solo Mangás' } else { "Solo Mangás $Tag" }
-        git commit -m $message | Out-Null
+        Invoke-Native { git commit -m $message | Out-Null }
         Write-Host "==> Commit criado: $message" -ForegroundColor Cyan
     }
 
@@ -139,7 +154,7 @@ try {
     }
     else {
         Write-Host "==> Enviando para origin" -ForegroundColor Cyan
-        git push -u origin main
+        Invoke-Native { git push -u origin main }
         if ($LASTEXITCODE -ne 0) { throw 'Falha no git push.' }
     }
 
@@ -229,8 +244,8 @@ try {
     # Tag
     $tagExists = (git tag --list $Tag) -contains $Tag
     if (-not $tagExists) {
-        git tag -a $Tag -m "Solo Mangás $Tag"
-        git push origin $Tag
+        Invoke-Native { git tag -a $Tag -m "Solo Mangás $Tag" }
+        Invoke-Native { git push origin $Tag }
         if ($LASTEXITCODE -ne 0) { throw 'Falha ao enviar a tag.' }
         Write-Host "==> Tag $Tag criada" -ForegroundColor Cyan
     }

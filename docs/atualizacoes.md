@@ -96,7 +96,10 @@ entra no `dist` com nome próprio.
    ```
 
    O workflow `.github/workflows/release.yml` publica o executável, o
-   `SHA256SUMS.txt` e o `update.json` com a URL absoluta do asset.
+   `SHA256SUMS.txt` e o `update.json` com a URL absoluta do asset — mas ele
+   **não tem a chave privada** e por isso não assina nada. A release oficial sai
+   de `scripts\publish-github.ps1`, que gera o `update.json.sig` junto. Sem esse
+   arquivo o app recusa a atualização.
 
 ## Compatibilidade
 

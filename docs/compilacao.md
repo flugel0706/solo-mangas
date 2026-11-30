@@ -104,8 +104,9 @@ Disparado por tags `v*`:
 
 1. Publica o executável autocontido.
 2. Renomeia para `Solo-Mangas-<versão>.exe`.
-3. Gera `SHA256SUMS.txt` e `update.json` com URL absoluta do asset.
-4. Cria a release com os três arquivos, caso ela ainda não exista — releases já
+3. Gera `SHA256SUMS.txt`, `update.json` e `update.json.sig` (a assinatura sai de
+   `scripts\sign-update.ps1`, que usa a chave privada fora do repositório).
+4. Cria a release com os quatro arquivos, caso ela ainda não exista — releases já
    publicadas nunca têm os assets sobrescritos.
 
 Para lançar uma versão:

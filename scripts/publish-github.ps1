@@ -204,10 +204,27 @@ try {
     }
     [IO.File]::WriteAllText($updatePath, ($manifest | ConvertTo-Json -Depth 3), (New-Object Text.UTF8Encoding($false)))
 
+    # O app recusa manifesto sem assinatura desde a 2.9.3. Sem o .sig aqui a
+    # release publica um update.json que ninguem consegue aplicar.
+    $sigPath = Join-Path $dist 'update.json.sig'
+    $signScript = Join-Path $root 'scripts/sign-update.ps1'
+    if (-not (Test-Path -LiteralPath $signScript)) { throw 'scripts\sign-update.ps1 nao encontrado.' }
+    & $signScript -Manifest $updatePath -Out $sigPath
+    if (-not (Test-Path -LiteralPath $sigPath)) { throw 'Falha ao assinar o update.json: update.json.sig nao foi gerado.' }
+
     $sumsPath = Join-Path $dist 'SHA256SUMS.txt'
     "$($hash.ToLowerInvariant())  $assetName" | Set-Content -Path $sumsPath -Encoding ASCII
 
-    $assets = @($releaseExe, $sumsPath, $updatePath)
+    # O site e servido a partir de site: mantem o manifesto e a assinatura iguais
+    # aos da release para o app aceitar as duas origens.
+    $siteDir = Join-Path $root 'site'
+    if (Test-Path -LiteralPath $siteDir) {
+        Copy-Item -LiteralPath $updatePath -Destination (Join-Path $siteDir 'update.json') -Force
+        Copy-Item -LiteralPath $sigPath -Destination (Join-Path $siteDir 'update.json.sig') -Force
+        Write-Host "==> site\update.json e site\update.json.sig sincronizados" -ForegroundColor Cyan
+    }
+
+    $assets = @($releaseExe, $sumsPath, $updatePath, $sigPath)
 
     # Tag
     $tagExists = (git tag --list $Tag) -contains $Tag

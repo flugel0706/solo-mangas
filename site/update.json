@@ -1,7 +1,7 @@
 {
-    "version":  "2.9.2",
-    "url":  "https://github.com/flugel0706/solo-mangas/releases/download/v2.9.2/Solo-Mangas-2.9.2.exe",
-    "sha256":  "FE592261074CDA09C78E17F48388F52A541D5AB569382C1D3CB70ED9C878DB15",
-    "size":  83068696,
-    "notes":  "2.9.2 — duas fontes novas e leitor mais rápido\n\n• Suki Mangás e GoMangas entram como fontes em português\n• Lista de páginas em cache (memória + disco) e próximo capítulo pré-carregado\n• Primeiras páginas baixam junto com a tela; até 12 downloads simultâneos\n• GoMangas com filtro de gênero real, total de obras e capas corrigidas\n• Favoritos, histórico, posições e store.json intactos"
+    "version":  "2.9.8",
+    "url":  "https://github.com/flugel0706/solo-mangas/releases/download/v2.9.8/Solo-Mangas-2.9.8.exe",
+    "sha256":  "BE5799BC7BC0F1284B7949A268DC47C842EBC29C7B86A282A22FAE6331706882",
+    "size":  83884444,
+    "notes":  "2.9.8 — repetição no catálogo, RebManga lento e capas inteiras\n\n• Catálogo de cada fonte parou de repetir obra no \"Carregar mais\" (Tia Manhwa repetia 19 em 3 páginas)\n• RebManga reaproveita o nonce: não baixa mais a home inteira a cada página\n• store.json gravado de forma atômica — queda no meio não corrompe histórico nem favoritos\n• Falhas inesperadas ficam registradas em crash.log\n• Host de imagens que não responde sai de cena por 4 minutos em vez de travar a grade\n• Capas aparecem inteiras, com fundo desfocado atrás\n• Home com botão \"Tentar de novo\" quando a fonte falha\n• Voltar a uma fonte já visitada usa cache de 5 minutos"
 }

@@ -266,9 +266,18 @@ try {
         if ($script:ghLastExit -ne 0) { throw 'Falha ao publicar a release.' }
     }
 
+    # O site vive em site\ mas o Pages so aceita / ou /docs: publish-site.ps1
+    # monta o branch gh-pages com esse conteudo na raiz.
+    $siteScript = Join-Path $root 'scripts/publish-site.ps1'
+    if (Test-Path -LiteralPath $siteScript) {
+        & $siteScript
+        if ($LASTEXITCODE -ne 0) { throw 'Falha ao publicar o site (gh-pages).' }
+    }
+
     Write-Host ""
     Write-Host "Repositório: https://github.com/$login/$RepoName" -ForegroundColor Green
     Write-Host "Release:     https://github.com/$login/$RepoName/releases/tag/$Tag" -ForegroundColor Green
+    Write-Host "Site:        https://$login.github.io/$RepoName/" -ForegroundColor Green
 }
 finally {
     Pop-Location

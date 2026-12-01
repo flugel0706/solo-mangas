@@ -63,31 +63,15 @@ jobs:
           "$($hash.ToLowerInvariant())  $assetName" | Set-Content dist/SHA256SUMS.txt -Encoding ASCII
           Get-ChildItem dist -File | Select-Object Name, Length | Format-Table -AutoSize
 
-      - name: Criar ou atualizar release
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          $tag = $env:GITHUB_REF_NAME
-          $version = $tag.TrimStart('v')
-          $assets = @(
-            "dist/Solo-Mangas-$version.exe",
-            'dist/SHA256SUMS.txt',
-            'dist/update.json'
-          )
-
-          gh release view $tag *> $null
-          if ($LASTEXITCODE -eq 0) {
-            Write-Host "Release $tag já existe; assets preservados (nenhuma sobrescrita)."
-            exit 0
-          }
-          else {
-            $notesFile = "docs/releases/$tag.md"
-            if (Test-Path $notesFile) {
-              gh release create $tag @assets --title "Solo Mangás $version" --notes-file $notesFile --latest
-            }
-            else {
-              gh release create $tag @assets --title "Solo Mangás $version" --generate-notes --latest
-            }
-          }
-          if ($LASTEXITCODE -ne 0) { throw 'Falha ao publicar a release.' }
+      # A release oficial sai de scripts\publish-github.ps1, que assina o
+      # update.json com a chave privada (fora do repositorio). O runner nao tem
+      # essa chave, entao aqui so se compila e se guarda o artefato: publicar
+      # daqui geraria um manifesto sem .sig, que o app recusa.
+      - name: Guardar artefato do build
+        uses: actions/upload-artifact@v4
+        with:
+          name: solo-mangas-windows
+          path: |
+            dist/Solo-Mangas-*.exe
+            dist/SHA256SUMS.txt
+          if-no-files-found: error

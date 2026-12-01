@@ -25,3 +25,6 @@ site/downloads/
 Thumbs.db
 Desktop.ini
 .DS_Store
+
+# Local Netlify folder
+.netlify

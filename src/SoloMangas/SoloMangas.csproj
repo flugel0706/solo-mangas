@@ -49,8 +49,12 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Resource Include="Assets\cod-theme.jpg" />
     <Resource Include="Assets\natal-theme.jpg" />
+    <!--
+      Entra so quando a imagem existe: o tema funciona sem papel de parede
+      (fundo solido) e a compilacao nao depende do arquivo.
+    -->
+    <Resource Include="Assets\marinho-theme.jpg" Condition="Exists('Assets\marinho-theme.jpg')" />
     <None Include="Assets\ATTRIBUTION.md" />
   </ItemGroup>
 

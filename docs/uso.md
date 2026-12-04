@@ -38,8 +38,10 @@ As demais fontes não exigem conta.
 
 ## Temas
 
-A 2.8 abre no tema **Call of Duty**: foto real de fundo, carvão/oliva, dourado e
-tipografia Bahnschrift. Para voltar ao visual clássico:
+A 2.10 abre no tema escolhido na última vez — o padrão de fábrica é o Natal vermelho.
+O tema **Azul marinho** usa arte noturna de fundo, azul profundo e acento azul-claro;
+a arte aparece por trás dos painéis, com uma película que mantém o texto legível.
+Para trocar de tema:
 
 1. **Configurações → Aparência → Tema**.
 2. Clique no botão do tema (mostra o tema atual).
@@ -141,7 +143,7 @@ são mescladas por nome ao restaurar.
 
 | Opção | Efeito |
 |---|---|
-| Tema | Call of Duty (foto real, oliva/dourado) ou Sangue & aço (clássico) |
+| Tema | Azul marinho (arte noturna), Sangue & aço (clássico) ou Natal vermelho (neve) |
 | Conteúdo +18 | Libera obras e fontes adultas |
 | Título preferido | Português ou nome original, quando a fonte oferece os dois |
 | Busca global | Consulta todas as fontes de uma vez |

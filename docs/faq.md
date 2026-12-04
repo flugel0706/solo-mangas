@@ -59,9 +59,9 @@ nem duplicar. Também dá para fechar o app e copiar o JSON de volta para
 `%APPDATA%\SoloMangas\store.json`.
 
 **Como troco o tema?**
-Em **Configurações → Aparência**, o botão do tema alterna entre **Call of Duty**
-e **Sangue & aço**. O app pergunta se pode reiniciar; confirme para aplicar na
-hora. A escolha fica salva para as próximas aberturas.
+Em **Configurações → Aparência**, o botão do tema alterna entre **Sangue & aço**,
+**Azul marinho** e **Natal vermelho**. O app pergunta se pode reiniciar; confirme
+para aplicar na hora. A escolha fica salva para as próximas aberturas.
 
 **Uma fonte parou de funcionar. O que fazer?**
 A fonte pode estar fora do ar ou ter mudado o layout. Teste outra fonte e ative

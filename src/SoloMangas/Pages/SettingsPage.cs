@@ -88,9 +88,9 @@ namespace SoloMangasNative
             root.Children.Add(Ui.Section("Aparência"));
 
             var themeRow = new Row("Tema",
-                "Sangue & aço é o visual clássico; Call of Duty usa uma foto real de fundo, oliva e dourado; " +
-                "Natal vermelho usa uma foto de inverno, vermelho profundo, dourado e neve caindo na janela. " +
-                "O tema novo é aplicado ao reiniciar o app.");
+                "Sangue & aço é o visual clássico, preto e vermelho; Azul marinho usa arte noturna de fundo, " +
+                "azul profundo e acento azul-claro; Natal vermelho usa uma foto de inverno, vermelho profundo, " +
+                "dourado e neve caindo na janela. O tema novo é aplicado ao reiniciar o app.");
             var swatches = new StackPanel
             {
                 Orientation = Orientation.Horizontal,
@@ -505,8 +505,13 @@ namespace SoloMangasNative
             {
                 Text = "Solo Mangás " + UpdateService.CurrentLabel + " — aplicativo nativo em C# / WPF (.NET 8).\n" +
                        "Interface em WPF; o WebView2 do Windows é usado só na janela de login do Google.\n" +
-                       "Temas: Sangue & aço (visual clássico), Call of Duty (fundo real, oliva e dourado) e " +
-                       "Natal vermelho (foto de inverno, vermelho profundo e neve), trocáveis em Configurações > Aparência.\n" +
+                       "Temas: Sangue & aço (visual clássico, preto e vermelho), Azul marinho (arte noturna de fundo, " +
+                       "azul profundo e acento azul-claro) e Natal vermelho (foto de inverno, vermelho profundo e neve), " +
+                       "trocáveis em Configurações > Aparência.\n" +
+                       "Novidades da 2.10.0: o app verifica os favoritos em segundo plano e avisa quando sai capítulo " +
+                       "novo — selo na barra lateral, na obra e nos capítulos, com aviso opcional do Windows; " +
+                       "coleções pessoais independentes dos favoritos, com backup; filtros e ordenação em Favoritos " +
+                       "e Histórico; e o tema Call of Duty deu lugar ao Azul marinho. " +
                        "Novidades da 2.9.9: quem baixa só o executável passou a receber atualização — " +
                        "sem origem configurada e sem update.json ao lado do exe, o app consulta a release " +
                        "oficial, e a assinatura RSA do manifesto agora vai junto da release (antes faltava, " +

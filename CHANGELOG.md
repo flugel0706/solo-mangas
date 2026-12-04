@@ -4,6 +4,34 @@ Todas as mudanças relevantes do Solo Mangás são registradas aqui.
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/)
 e o projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [2.10.0] — 2026-12-04
+
+### Adicionado
+- **Capítulos novos nos favoritos**: varredura em segundo plano (três consultas em
+  paralelo), selo na barra lateral, na obra e no capítulo, aviso opcional do Windows
+  e botão de verificação manual. A primeira varredura só grava a linha de base.
+- **Coleções**: listas pessoais independentes dos favoritos, criadas pelo botão ▦ na
+  obra ou na linha do favorito, com renomear, excluir e entrada no backup.
+- **Filtros e ordenação** em Favoritos (*com novidade*, *em andamento*, *não lidas*)
+  e em Histórico (*hoje*, *7 dias*, *30 dias*).
+- Seção **Biblioteca** nas Configurações: verificar ao iniciar, avisar no Windows e
+  intervalo da verificação.
+- `SOLO_DATA_DIR` para apontar o `store.json` para outra pasta.
+
+### Alterado
+- O tema **Call of Duty** deu lugar ao **Azul marinho**: arte noturna de fundo, azul
+  profundo, acento azul-claro e painéis translúcidos. Quem tinha "cod" salvo cai no
+  tema novo em vez de voltar ao padrão.
+- A película sobre o papel de parede passou a ser derivada do fundo do tema, com
+  força por tema, em vez de cores fixas por nome de tema.
+
+### Corrigido
+- Timeout de uma fonte não aborta mais a varredura inteira.
+- Varredura com todas as fontes falhando não marca a data e não adia a próxima tentativa.
+- Resultado de cada obra é gravado durante a varredura; cancelar preserva o que já foi verificado.
+- O ícone da bandeja não é recriado se a varredura terminar depois do fechamento.
+- `--selftest` recusa rodar sobre o `store.json` real sem `SOLO_DATA_DIR`.
+
 ## [2.9.2] — 2026-11-20
 
 ### Adicionado

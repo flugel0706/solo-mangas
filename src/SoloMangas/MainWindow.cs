@@ -70,8 +70,8 @@ namespace SoloMangasNative
             _root.ColumnDefinitions.Add(_sidebarCol = new ColumnDefinition { Width = new GridLength(252) });
             _root.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
 
-            // Papel de parede do tema Call of Duty: imagem real por baixo de
-            // tudo, com película escura para manter a leitura confortável.
+            // Papel de parede do tema: imagem real por baixo de tudo, com
+            // película escura para manter a leitura confortável.
             if (Theme.HasWallpaper && Theme.Wallpaper != null)
             {
                 var wallpaper = new Image
@@ -86,50 +86,28 @@ namespace SoloMangasNative
                 _root.Children.Add(wallpaper);
 
                 // A película escurece mais a esquerda (onde ficam os textos) e
-                // deixa o assunto do papel de parede aparecer à direita.
+                // deixa o assunto do papel de parede aparecer à direita. A cor vem
+                // do fundo do tema; a força é por tema — o Natal já era escuro, e
+                // o azul-marinho precisa de película mais leve para a arte aparecer.
+                var film = Theme.IsNatal
+                    ? new byte[] { 0xC2, 0x82, 0x4E, 0x8E }
+                    : new byte[] { 0xA2, 0x5C, 0x36, 0x68 };
                 var shade = new LinearGradientBrush
                 {
                     StartPoint = new Point(0, 0),
                     EndPoint = new Point(1, 1),
-                    GradientStops = Theme.IsNatal
-                        ? new GradientStopCollection
-                        {
-                            new GradientStop(Color.FromArgb(0xC2, 0x0A, 0x02, 0x04), 0),
-                            new GradientStop(Color.FromArgb(0x82, 0x10, 0x03, 0x07), 0.34),
-                            new GradientStop(Color.FromArgb(0x4E, 0x14, 0x04, 0x09), 0.68),
-                            new GradientStop(Color.FromArgb(0x8E, 0x06, 0x01, 0x03), 1),
-                        }
-                        : new GradientStopCollection
-                        {
-                            new GradientStop(Color.FromArgb(0xE0, 0x05, 0x08, 0x05), 0),
-                            new GradientStop(Color.FromArgb(0xA2, 0x06, 0x0A, 0x06), 0.32),
-                            new GradientStop(Color.FromArgb(0x7A, 0x07, 0x0B, 0x07), 0.66),
-                            new GradientStop(Color.FromArgb(0xAC, 0x03, 0x05, 0x03), 1),
-                        },
+                    GradientStops = new GradientStopCollection
+                    {
+                        new GradientStop(Theme.Shade(film[0]), 0),
+                        new GradientStop(Theme.Shade(film[1]), 0.32),
+                        new GradientStop(Theme.Shade(film[2]), 0.66),
+                        new GradientStop(Theme.Shade(film[3]), 1),
+                    },
                 };
                 shade.Freeze();
                 var dim = new Border { Background = shade, IsHitTestVisible = false };
                 Grid.SetColumnSpan(dim, 2);
                 _root.Children.Add(dim);
-
-                // Linhas finas de "visor" por cima do fundo, só no tema CoD.
-                if (Theme.Id == Theme.Cod)
-                {
-                    var scan = new DrawingBrush
-                    {
-                        TileMode = TileMode.Tile,
-                        Viewport = new Rect(0, 0, 4, 4),
-                        ViewportUnits = BrushMappingMode.Absolute,
-                        Drawing = new GeometryDrawing(
-                            null,
-                            new Pen(new SolidColorBrush(Color.FromArgb(0x14, 0xFF, 0xFF, 0xFF)), 1),
-                            new LineGeometry(new Point(0, 0.5), new Point(4, 0.5))),
-                    };
-                    scan.Freeze();
-                    var scanlines = new Rectangle { Fill = scan, IsHitTestVisible = false };
-                    Grid.SetColumnSpan(scanlines, 2);
-                    _root.Children.Add(scanlines);
-                }
             }
 
             // Halo de acento suave no canto superior esquerdo: dá profundidade ao tema.

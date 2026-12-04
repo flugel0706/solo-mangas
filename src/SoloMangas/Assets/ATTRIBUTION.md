@@ -1,16 +1,17 @@
-# Imagem de fundo do tema Call of Duty
+# Imagem de fundo do tema Azul marinho
 
-Arquivo: `cod-theme.jpg`
+Arquivo: `marinho-theme.jpg`
 
-- Obra: *Soldier Silhouetted in Afghanistan* (MOD 45155488)
-- Autor: UK Ministry of Defence
-- Licença: Open Government Licence v1.0 (OGL v1.0)
-- Origem: Wikimedia Commons
-  https://commons.wikimedia.org/wiki/File:Soldier_Silhouetted_in_Afghanistan_MOD_45155488.jpg
+- Obra: arte noturna em azul-marinho
+- Autor: gerada pelo operador com o Google Flow, a partir do prompt do projeto
+- Licença: uso próprio
 
-A imagem é usada como papel de parede do tema "Call of Duty" no Solo Mangás 2.8.
-A licença permite uso comercial e não comercial com atribuição. Esta atribuição
-também aparece em Configurações > Sobre, dentro do aplicativo.
+A imagem é recortada em 16:9 e usada como papel de parede do tema "Azul marinho"
+a partir do Solo Mangás 2.10.0. O crédito aparece em Configurações > Sobre.
+
+Enquanto o arquivo não existir, o tema funciona sem papel de parede: o fundo é
+o azul-marinho sólido da paleta. A entrada no `.csproj` é condicional, então a
+compilação não depende da imagem estar presente.
 
 # Imagem de fundo do tema Natal vermelho
 

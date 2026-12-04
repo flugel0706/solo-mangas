@@ -117,7 +117,7 @@ namespace SoloMangasNative
         public bool RequireHttps { get; set; }
         /// <summary>Base da API do Mangeek. Vazio usa o padrao http://geekstations.com.br/api/v2/pt.</summary>
         public string ApiBase { get; set; } = string.Empty;
-        /// <summary>Tema visual: "natal" (Natal vermelho, padrão da 2.9.6), "cod" (Call of Duty) ou "sangue".</summary>
+        /// <summary>Tema visual: "natal" (Natal vermelho, padrão da 2.9.6), "marinho" (Azul marinho) ou "sangue".</summary>
         public string Theme { get; set; } = "natal";
         /// <summary>Neve caindo na janela quando o tema Natal vermelho esta ativo.</summary>
         public bool NatalSnow { get; set; } = true;

@@ -10,18 +10,22 @@ namespace SoloMangasNative
 {
     /// <summary>
     /// Temas visuais do Solo Mangás. O tema "sangue" é o visual clássico
-    /// (preto profundo + vermelho vivo). O tema "cod" é inspirado em jogos de
-    /// guerra modernos: carvão/oliva, dourado e um papel de parede real.
-    /// Todos os pincéis são recriados em <see cref="Init"/> antes da janela abrir.
+    /// (preto profundo + vermelho vivo). O tema "marinho" é azul-marinho com
+    /// papel de parede real e acento azul. O "natal" é vermelho profundo,
+    /// dourado e neve. Todos os pincéis são recriados em <see cref="Init"/>
+    /// antes da janela abrir.
     /// </summary>
     public static class Theme
     {
         public const string Sangue = "sangue";
-        public const string Cod = "cod";
+        public const string Marinho = "marinho";
         public const string Natal = "natal";
 
+        /// <summary>Tema removido na 2.10: quem tinha "cod" salvo passa para o marinho.</summary>
+        private const string LegacyCod = "cod";
+
         /// <summary>Temas na ordem em que o botao de Configuracoes alterna.</summary>
-        public static readonly string[] Order = { Sangue, Cod, Natal };
+        public static readonly string[] Order = { Sangue, Marinho, Natal };
 
         private sealed class Palette
         {
@@ -43,15 +47,15 @@ namespace SoloMangasNative
         // ---------------- Estado do tema ----------------
         public static string Id { get; private set; } = Sangue;
         public static string Name { get; private set; } = "Sangue & aço";
-        public static bool HasWallpaper => Id == Cod || Id == Natal;
+        public static bool HasWallpaper => Id == Marinho || Id == Natal;
         public static bool IsNatal => Id == Natal;
         public static ImageSource Wallpaper { get; private set; }
         public static string WallpaperCredit =>
             Id == Natal
                 ? "Foto de fundo: Christmas tree at Breslauer Platz, Berlim — CC0 (Wikimedia Commons)."
-                : "Foto de fundo: UK Ministry of Defence — Soldier Silhouetted in Afghanistan (OGL v1.0).";
+                : "Imagem de fundo: arte noturna em azul-marinho, fornecida pelo operador.";
 
-        /// <summary>Rotulo do proximo tema da roda (Sangue -> CoD -> Natal -> Sangue).</summary>
+        /// <summary>Rotulo do proximo tema da roda (Sangue -> Marinho -> Natal -> Sangue).</summary>
         public static string Next(string current)
         {
             var i = Array.FindIndex(Order, id => string.Equals(id, current, StringComparison.OrdinalIgnoreCase));
@@ -60,7 +64,7 @@ namespace SoloMangasNative
 
         public static string LabelOf(string id)
         {
-            if (string.Equals(id, Cod, StringComparison.OrdinalIgnoreCase)) return "Call of Duty";
+            if (string.Equals(id, Marinho, StringComparison.OrdinalIgnoreCase)) return "Azul marinho";
             if (string.Equals(id, Natal, StringComparison.OrdinalIgnoreCase)) return "Natal vermelho";
             return "Sangue & aço";
         }
@@ -125,7 +129,7 @@ namespace SoloMangasNative
         // ------------------------------------------------------------------
         private static void ApplyPalette(string id)
         {
-            var p = string.Equals(id, Cod, StringComparison.OrdinalIgnoreCase) ? CodPalette()
+            var p = string.Equals(id, Marinho, StringComparison.OrdinalIgnoreCase) ? MarinhoPalette()
                   : string.Equals(id, Natal, StringComparison.OrdinalIgnoreCase) ? NatalPalette()
                   : SanguePalette();
             Id = p.Id;
@@ -166,7 +170,12 @@ namespace SoloMangasNative
             ToastError = Frozen(p.ToastErrorBg);
             Header = Frozen(p.Header);
 
-            Grad = Gradient(p.Accent2, p.AccentDeep, true);
+            // O azul-marinho usa a gradiente escura (acento -> fundo) porque o texto
+            // do botao primario e branco; do azul claro ao escuro o contraste
+            // desabaria no comeco da gradiente.
+            Grad = Id == Marinho
+                ? Gradient(p.Accent, p.AccentDeep, true)
+                : Gradient(p.Accent2, p.AccentDeep, true);
             GradPanel = Gradient(p.GradPanelTop, p.GradPanelBottom, false);
             GradEdge = Gradient(Alpha(0xBB, p.Accent), Alpha(0x00, p.Accent), true);
             SkeletonGrad = Gradient(p.SkeletonTop, p.SkeletonBottom, true);
@@ -223,45 +232,45 @@ namespace SoloMangasNative
             DisplayFont = "Segoe UI Variable Display, Segoe UI Semibold, Segoe UI",
         };
 
-        private static Palette CodPalette() => new Palette
+        private static Palette MarinhoPalette() => new Palette
         {
-            Id = Cod,
-            Label = "Call of Duty",
-            Bg = Color.FromRgb(0x07, 0x0A, 0x07),
+            Id = Marinho,
+            Label = "Azul marinho",
+            Bg = Color.FromRgb(0x08, 0x10, 0x1D),
             // Painéis translúcidos: o papel de parede aparece por trás sem
             // comprometer a leitura (o MainWindow aplica uma película escura).
-            Panel = Color.FromArgb(0xDC, 0x12, 0x1B, 0x13),
-            Panel2 = Color.FromArgb(0xE8, 0x1A, 0x24, 0x19),
-            Panel3 = Color.FromArgb(0xF2, 0x23, 0x2F, 0x20),
-            Border = Color.FromRgb(0x46, 0x5C, 0x39),
-            Text = Color.FromRgb(0xF3, 0xF6, 0xEC),
-            Muted = Color.FromRgb(0xA9, 0xB7, 0x9C),
-            Accent = Color.FromRgb(0xD6, 0xA6, 0x2F),
-            Accent2 = Color.FromRgb(0xF2, 0xC7, 0x5B),
-            AccentDeep = Color.FromRgb(0x6A, 0x4D, 0x10),
-            Ember = Color.FromRgb(0xE0, 0x8A, 0x3C),
-            Good = Color.FromRgb(0x7C, 0xD9, 0xA8),
-            Gold = Color.FromRgb(0xEA, 0xC8, 0x69),
-            HoverPrimary = Color.FromRgb(0xA9, 0x7F, 0x1E),
-            HoverGhost = Color.FromRgb(0x1E, 0x2A, 0x18),
-            HoverSoft = Color.FromRgb(0x4B, 0x3A, 0x13),
-            HoverDanger = Color.FromRgb(0x4E, 0x24, 0x18),
-            HoverIcon = Color.FromRgb(0x2A, 0x3A, 0x22),
-            HoverChip = Color.FromRgb(0x34, 0x46, 0x2A),
-            HoverLink = Color.FromRgb(0x20, 0x2C, 0x19),
-            HoverPill = Color.FromRgb(0x2A, 0x3A, 0x22),
-            SidebarTop = Color.FromArgb(0xDD, 0x0E, 0x15, 0x0F),
-            SidebarBottom = Color.FromArgb(0xF2, 0x08, 0x0C, 0x08),
-            Glow1 = Color.FromArgb(0x3C, 0xD6, 0xA6, 0x2F),
-            Glow2 = Color.FromArgb(0x24, 0x5E, 0x7A, 0x4B),
-            ToastBg = Color.FromArgb(0xF4, 0x13, 0x1B, 0x12),
-            ToastErrorBg = Color.FromArgb(0xF4, 0x2A, 0x15, 0x10),
-            Header = Color.FromArgb(0xE6, 0x0A, 0x0F, 0x0A),
-            GradPanelTop = Color.FromRgb(0x23, 0x2F, 0x1E),
-            GradPanelBottom = Color.FromRgb(0x0A, 0x0F, 0x09),
-            SkeletonTop = Color.FromRgb(0x1A, 0x24, 0x17),
-            SkeletonBottom = Color.FromRgb(0x2A, 0x39, 0x21),
-            DisplayFont = "Bahnschrift SemiBold Condensed, Bahnschrift, Segoe UI Semibold, Segoe UI",
+            Panel = Color.FromArgb(0xC8, 0x11, 0x1D, 0x33),
+            Panel2 = Color.FromArgb(0xD8, 0x17, 0x25, 0x40),
+            Panel3 = Color.FromArgb(0xEC, 0x1E, 0x2E, 0x4D),
+            Border = Color.FromRgb(0x2A, 0x3D, 0x5F),
+            Text = Color.FromRgb(0xEC, 0xF2, 0xFC),
+            Muted = Color.FromRgb(0x93, 0xA6, 0xC4),
+            Accent = Color.FromRgb(0x2F, 0x6B, 0xD9),
+            Accent2 = Color.FromRgb(0x7F, 0xB2, 0xFF),
+            AccentDeep = Color.FromRgb(0x15, 0x33, 0x70),
+            Ember = Color.FromRgb(0xE8, 0x9B, 0x4A),
+            Good = Color.FromRgb(0x5A, 0xD6, 0xA6),
+            Gold = Color.FromRgb(0xE6, 0xC4, 0x7A),
+            HoverPrimary = Color.FromRgb(0x24, 0x55, 0xAE),
+            HoverGhost = Color.FromRgb(0x16, 0x22, 0x3A),
+            HoverSoft = Color.FromRgb(0x1E, 0x3B, 0x70),
+            HoverDanger = Color.FromRgb(0x4A, 0x1E, 0x22),
+            HoverIcon = Color.FromRgb(0x1E, 0x2C, 0x46),
+            HoverChip = Color.FromRgb(0x22, 0x33, 0x52),
+            HoverLink = Color.FromRgb(0x14, 0x20, 0x36),
+            HoverPill = Color.FromRgb(0x1E, 0x2C, 0x46),
+            SidebarTop = Color.FromArgb(0xDD, 0x0A, 0x12, 0x22),
+            SidebarBottom = Color.FromArgb(0xF2, 0x05, 0x09, 0x12),
+            Glow1 = Color.FromArgb(0x3C, 0x2F, 0x6B, 0xD9),
+            Glow2 = Color.FromArgb(0x24, 0x3A, 0x7E, 0xB8),
+            ToastBg = Color.FromArgb(0xF4, 0x0D, 0x16, 0x27),
+            ToastErrorBg = Color.FromArgb(0xF4, 0x2A, 0x14, 0x18),
+            Header = Color.FromArgb(0xE6, 0x07, 0x0C, 0x17),
+            GradPanelTop = Color.FromRgb(0x1A, 0x28, 0x42),
+            GradPanelBottom = Color.FromRgb(0x07, 0x0C, 0x16),
+            SkeletonTop = Color.FromRgb(0x12, 0x1C, 0x2E),
+            SkeletonBottom = Color.FromRgb(0x1E, 0x2D, 0x48),
+            DisplayFont = "Segoe UI Variable Display, Segoe UI Semibold, Segoe UI",
         };
 
         private static Palette NatalPalette() => new Palette
@@ -308,8 +317,19 @@ namespace SoloMangasNative
         // ------------------------------------------------------------------
         public static void Init(Application app)
         {
-            var saved = LocalStore.Instance.Settings.Theme;
-            ApplyPalette(string.Equals(saved, Cod, StringComparison.OrdinalIgnoreCase) ? Cod
+            var saved = LocalStore.Instance.Settings.Theme ?? string.Empty;
+
+            // Quem tinha o tema "cod" salvo cai no marinho em vez de voltar ao
+            // padrao: a escolha do usuario continua valendo, so mudou de nome.
+            // Grava o valor novo para o botao de tema seguir a roda certa.
+            if (string.Equals(saved, LegacyCod, StringComparison.OrdinalIgnoreCase))
+            {
+                saved = Marinho;
+                LocalStore.Instance.Settings.Theme = Marinho;
+                LocalStore.Instance.SaveSoon();
+            }
+
+            ApplyPalette(string.Equals(saved, Marinho, StringComparison.OrdinalIgnoreCase) ? Marinho
                        : string.Equals(saved, Natal, StringComparison.OrdinalIgnoreCase) ? Natal
                        : Sangue);
             Wallpaper = HasWallpaper ? TryLoadWallpaper() : null;
@@ -335,9 +355,7 @@ namespace SoloMangasNative
             textBase.Setters.Add(new Setter(TextOptions.TextFormattingModeProperty, TextFormattingMode.Ideal));
             app.Resources[typeof(TextBlock)] = textBase;
 
-            app.Resources["PrimaryButton"] = ButtonStyle(Grad,
-                Id == Cod ? new SolidColorBrush(Color.FromRgb(0x1B, 0x15, 0x06)) : Brushes.White,
-                _hoverPrimary, null, 11);
+            app.Resources["PrimaryButton"] = ButtonStyle(Grad, Brushes.White, _hoverPrimary, null, 11);
             app.Resources["GhostButton"] = ButtonStyle(Brushes.Transparent, Text, _hoverGhost, Line, 11);
             app.Resources["SoftButton"] = ButtonStyle(AccentSoft, Accent2, _hoverSoft, AccentLine, 11);
             app.Resources["DangerButton"] = ButtonStyle(DangerSoft, Accent2, _hoverDanger, AccentLine, 11);
@@ -378,7 +396,7 @@ namespace SoloMangasNative
         {
             try
             {
-                var file = Id == Natal ? "Assets/natal-theme.jpg" : "Assets/cod-theme.jpg";
+                var file = Id == Natal ? "Assets/natal-theme.jpg" : "Assets/marinho-theme.jpg";
                 var bmp = new BitmapImage();
                 bmp.BeginInit();
                 bmp.UriSource = new Uri("pack://application:,,,/" + file, UriKind.Absolute);
@@ -643,7 +661,7 @@ namespace SoloMangasNative
         private static ControlTemplate ScrollBarTemplate()
         {
             // Template em XAML: Track exige Thumb/RepeatButtons como propriedades.
-            // As cores acompanham o tema atual (vermelho no sangue, dourado no CoD).
+            // As cores acompanham o tema atual (vermelho no sangue, azul no marinho).
             var xaml = @"
 <ControlTemplate xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation'
                  xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml'
@@ -683,7 +701,7 @@ namespace SoloMangasNative
     </Trigger>
   </ControlTemplate.Triggers>
 </ControlTemplate>";
-            var track = Id == Cod ? "#4A4430" : Id == Natal ? "#5A1A22" : "#4A1B26";
+            var track = Id == Marinho ? "#24365A" : Id == Natal ? "#5A1A22" : "#4A1B26";
             xaml = xaml.Replace("__TB__", track)
                        .Replace("__HOVER__", Hex(AccentColor))
                        .Replace("__DRAG__", Hex(Accent2Color));

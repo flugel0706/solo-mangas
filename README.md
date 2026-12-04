@@ -46,10 +46,10 @@ O hash e o tamanho de cada versão ficam na release e no `update.json`.
 ## Recursos
 
 ### Aparência
-- Três temas: **Call of Duty** (padrão da 2.8), **Sangue & aço** (visual clássico) e
+- Três temas: **Azul marinho** (novo na 2.10), **Sangue & aço** (visual clássico) e
   **Natal vermelho** (novo na 2.9.6).
-- O tema Call of Duty usa uma foto real de fundo (UK MOD, OGL v1.0), paleta de
-  carvão/oliva com dourado, tipografia Bahnschrift e painéis translúcidos.
+- O tema Azul marinho usa arte noturna de fundo, paleta de azul profundo com acento
+  azul-claro e painéis translúcidos — a arte aparece por trás da interface.
 - O tema Natal vermelho usa uma foto real de inverno (Wikimedia Commons, CC0),
   paleta de vinho/carmim com dourado, tipografia Georgia e neve animada por cima
   da interface — a neve some sozinha dentro do leitor. Pode ser desligada em

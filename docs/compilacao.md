@@ -81,7 +81,7 @@ Get-FileHash .\dist\SoloMangas.exe -Algorithm SHA256
 Duas verificações rodam sem abrir janela e sem tocar no `store.json` real:
 
 ```powershell
-# 1) estado local: favoritos, novidades, coleções, backup
+# 1) estado local: favoritos, novidades, coleções, universos, backup
 dotnet run --project tests\StoreTests\StoreTests.csproj -c Release
 
 # 2) montagem das telas (grava %TEMP%\solo-selftest.txt e sai com 0 ou 1)
@@ -90,9 +90,9 @@ $env:SOLO_DATA_DIR = "$env:TEMP\solo-selftest-data"
 Get-Content "$env:TEMP\solo-selftest.txt"
 ```
 
-O `StoreTests` compila `LocalStore.cs` e `Models.cs` direto do fonte; o
-`SOLO_DATA_DIR` aponta o store para uma pasta temporária, então os testes nunca
-mexem nos seus dados.
+O `StoreTests` compila `LocalStore.cs`, `Models.cs` e `Universes.cs` direto do
+fonte; o `SOLO_DATA_DIR` aponta o store para uma pasta temporária, então os testes
+nunca mexem nos seus dados.
 
 ### Lista manual
 

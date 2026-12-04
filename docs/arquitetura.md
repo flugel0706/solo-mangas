@@ -80,7 +80,10 @@ por 2,5 minutos.
 - `SaveSoon()` agenda a gravação (debounce) para não escrever a cada evento de
   rolagem; `Flush()` força a gravação antes de backups.
 - Leitura tolerante: JSON corrompido não derruba o app; volta ao estado padrão.
-- Estrutura: `Settings`, `Favorites`, `History`, `Searches`, `Read`, `Positions`.
+- Estrutura: `Settings`, `Favorites`, `History`, `Searches`, `Read`, `Positions`,
+  `Collections`. Cada `Collection` é uma lista simples ou um universo
+  (`IsUniverse`), e cada item guarda só a referência `Source:Id` da obra mais os
+  campos de universo: `Relation`, as quatro posições de ordem e `Note`.
 
 ## Atualizações (`UpdateService`)
 
@@ -105,6 +108,7 @@ por 2,5 minutos.
 | `Pages/ReaderPage.cs` | Leitor, zoom, modos, painel de capítulos |
 | `Pages/FavoritesPage.cs` | Lista de favoritos |
 | `Pages/HistoryPage.cs` | Histórico e retomada |
+| `Pages/CollectionsPage.cs` | Universos e coleções: lista, página da franquia, diálogos |
 | `Pages/LoginPage.cs` | Login Google da Mangeek e sessão |
 | `Pages/SettingsPage.cs` | Preferências, dados, cache, atualizações |
 | `Sources/*.cs` | Um adaptador por fonte |
@@ -112,6 +116,7 @@ por 2,5 minutos.
 | `Models.cs` | Modelos normalizados e interfaces de página |
 | `ImageLoader.cs` | Download, decodificação, cache e limpeza |
 | `LocalStore.cs` | Estado local e gravação agendada |
+| `Universes.cs` | Relações entre obras e as quatro ordens de leitura (sem WPF) |
 | `UpdateService.cs` | Manifesto, download, hash e troca do exe |
 | `UpdateWindow.cs` | UI de atualização |
 | `MangaCard.cs` | Card de obra com capa assíncrona |

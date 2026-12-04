@@ -99,7 +99,8 @@ obra continua alternando na hora, sem alterar a preferência salva.
 ## Biblioteca
 
 - **Favoritos** — coração na página da obra. Lista em **Favoritos** na barra lateral.
-- **Coleções** — listas pessoais, independentes dos favoritos. Veja abaixo.
+- **Universos e coleções** — franquias com obras relacionadas e ordens de leitura, e
+  listas pessoais independentes dos favoritos. Veja abaixo.
 - **Histórico** — últimas obras lidas, com capítulo e posição.
 - **Continuar lendo** — retoma a obra de onde parou.
 - O progresso é gravado por obra e por capítulo.
@@ -120,18 +121,61 @@ conta como novidade. Abrir a obra marca a lista como vista. O botão
 
 O intervalo e os avisos ficam em **Configurações → Biblioteca**.
 
-### Coleções
+### Universos e coleções
 
-Listas como "Quero ler", "Lidas em 2026" ou "Manhwas coreanos". A mesma obra pode
-estar em várias coleções e não precisa estar nos favoritos.
+A entrada **◈ Universos** na barra lateral guarda dois tipos de conjunto:
 
-1. **▦ Coleções** na barra lateral mostra todas, com contagem e capas.
-2. Na página da obra, **▦ Coleção** abre o menu: marque em cada lista ou crie uma nova ali.
-3. Nas linhas de Favoritos, o botão **▦** faz o mesmo.
-4. Para remover, clique de novo no item do menu (é uma marcação) ou use ✕ dentro da coleção.
+- **Universo** — uma franquia: as obras ficam ligadas por relação e ganham quatro
+  ordens de leitura.
+- **Lista** — um agrupamento simples, como "Quero ler" ou "Manhwas coreanos".
 
-Excluir uma coleção não apaga favoritos nem histórico. Coleções entram no backup e
-são mescladas por nome ao restaurar.
+A mesma obra pode estar em quantos universos e listas quiser, e não precisa estar nos
+favoritos. Nada é copiado: o conjunto guarda só a referência `fonte:id`, então
+capítulos, progresso, lidos, favoritos e histórico continuam sendo os mesmos.
+
+**Criar**
+
+1. **◈ Universos** na barra lateral, depois **＋ Novo**.
+2. Escolha o tipo, dê um nome e, se quiser, uma descrição e um banner.
+3. **＋ Adicionar obras** busca nos favoritos e no histórico, com busca por título.
+4. Na página da obra, **▦ Coleção** marca e desmarca em cada conjunto, e cria um novo
+   ali mesmo. Nas linhas de Favoritos, o botão **▦** faz o mesmo.
+
+**Página da franquia**
+
+Banner (ou a capa da obra principal, quando não há banner), nome, descrição e a lista
+das obras com número, capa, fonte, relação e anotação.
+
+**Relações** — escolhidas por você; o app não infere nada:
+
+| Relação | Sentido |
+|---|---|
+| Principal | A obra de entrada do universo |
+| Sequência | Continua os acontecimentos da anterior |
+| Prequel | Acontece antes da obra principal |
+| Spin-off | Deriva de outra obra, com outro foco |
+| História paralela | Corre no mesmo tempo de outra obra |
+| História alternativa | Reconta a mesma história por outro caminho |
+| Adaptação | Versão em outro formato, ou adaptada de outra obra |
+| Extra | Volume extra, oneshot ou brinde |
+
+Marcar **Principal** também define a obra principal, destacada com **★**. Só uma pode
+ser principal por vez, e trocar a relação limpa o selo. O destaque não força a obra
+para o topo — a ordem cronológica pode começar numa prequel.
+
+**Quatro ordens de leitura**
+
+Lançamento, cronológica, recomendada e personalizada são independentes: cada obra
+guarda uma posição em cada uma. Os chips no topo trocam a ordem ativa e a escolha fica
+salva; **↑ ↓** movem a obra na ordem que está na tela. O diálogo **✎** edita a relação,
+as quatro posições e uma anotação livre. Obra nova entra no fim de todas as ordens.
+
+Conjunto vindo de uma versão anterior ganha 1..n pela data de inserção na primeira vez
+que for aberto.
+
+**Editar e excluir** — **✎** no card ou na página muda nome, tipo, descrição e banner.
+Excluir um conjunto não apaga favoritos, histórico nem progresso. Universos e coleções
+entram no backup e são mesclados por nome ao restaurar.
 
 ### Filtros
 
@@ -173,13 +217,13 @@ são mescladas por nome ao restaurar.
 | `%LOCALAPPDATA%\SoloMangas\cache\img` | Cache de imagens |
 
 A variável de ambiente `SOLO_DATA_DIR` aponta o `store.json` para outra pasta, útil
-para levar favoritos e coleções num pendrive junto com o executável.
+para levar favoritos, universos e coleções num pendrive junto com o executável.
 
 O backup em **Configurações → Backup dos dados** copia o `store.json` para o
 arquivo escolhido. Para restaurar, use **Configurações → Restaurar backup** e
-escolha o JSON: o app mescla favoritos, histórico, lidos, posições e pesquisas,
-sem apagar o que já existe nem duplicar entradas. Também é possível fechar o app
-e copiar o backup de volta para `%APPDATA%\SoloMangas\store.json`.
+escolha o JSON: o app mescla favoritos, histórico, lidos, posições, pesquisas,
+universos e coleções, sem apagar o que já existe nem duplicar entradas. Também é
+possível fechar o app e copiar o backup de volta para `%APPDATA%\SoloMangas\store.json`.
 
 ## Solução de problemas
 

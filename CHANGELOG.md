@@ -4,6 +4,28 @@ Todas as mudanças relevantes do Solo Mangás são registradas aqui.
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/)
 e o projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [2.11.0] — 2026-12-04
+
+### Adicionado
+- **Universos e Coleções**: obras de uma mesma franquia ligadas por relação — principal,
+  sequência, prequel, spin-off, paralela, alternativa, adaptação e extra.
+- **Página da franquia** com banner, descrição, obra principal destacada e a lista
+  completa das obras relacionadas.
+- **Quatro ordens de leitura independentes** (lançamento, cronológica, recomendada e
+  personalizada), com troca por chips, ↑ ↓ para ajustar e posição própria por obra.
+- **Gerenciamento completo**: criar universo ou lista, editar nome/descrição/banner,
+  adicionar obras dos favoritos e do histórico, remover, definir principal e anotar.
+- **Cartão do universo na página da obra**, com atalho para a franquia.
+
+### Alterado
+- A entrada ▦ Coleções da barra lateral virou **◈ Universos**; a tela ganhou os filtros
+  *Tudo*, *Universos* e *Listas*.
+- O menu de coleção da obra cria universo ou lista e abre o diálogo completo.
+- Listas criadas na 2.10 continuam funcionando como listas simples.
+
+### Compatibilidade
+- O `store.json` só cresceu; store antigo abre com os padrões e o backup continua válido.
+
 ## [2.10.0] — 2026-12-04
 
 ### Adicionado

@@ -87,6 +87,10 @@ O hash e o tamanho de cada versão ficam na release e no `update.json`.
 - **Capítulos novos**: o app consulta os favoritos em segundo plano e marca o que
   saiu depois da última visita — selo na barra lateral, na obra e no capítulo, com
   aviso opcional do Windows.
+- **Universos**: obras de uma mesma franquia ligadas por relação (principal, sequência,
+  prequel, spin-off, paralela, alternativa, adaptação, extra), com página da franquia,
+  banner e quatro ordens de leitura — lançamento, cronológica, recomendada e personalizada.
+  As obras continuam sendo as mesmas da biblioteca.
 - **Coleções**: listas pessoais independentes dos favoritos, criadas pelo botão ▦
   na obra ou na linha do favorito, e incluídas no backup.
 - Filtros e ordenação em Favoritos (*com novidade*, *em andamento*, *não lidas*) e

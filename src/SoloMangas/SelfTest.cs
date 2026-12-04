@@ -57,6 +57,7 @@ namespace SoloMangasNative
 
             // Dados minimos: sem isso as telas caem no estado vazio e a montagem
             // das linhas (que e onde estao as mudancas) nunca roda.
+            string createdUniverseId = null;
             try
             {
                 if (LocalStore.Instance.Favorites.Count == 0)
@@ -77,6 +78,28 @@ namespace SoloMangasNative
                         Id = "blue-lock",
                         Title = "Blue Lock",
                     });
+                }
+
+                // Universo de teste: exercita relacoes, obra principal e as quatro
+                // ordens. Some no fim do teste, para nao sujar a pasta de dados.
+                if (!LocalStore.Instance.Collections.Any(c => c.IsUniverse))
+                {
+                    var universe = LocalStore.Instance.CreateCollection(
+                        "Universo de teste", true, "Criado pelo autoteste.", string.Empty);
+
+                    var main = new Manga { Source = "mangalivre", Id = "blue-lock", Title = "Blue Lock" };
+                    var side = new Manga
+                    {
+                        Source = "mangalivre",
+                        Id = "blue-lock-episode-nagi",
+                        Title = "Blue Lock: Episode Nagi",
+                    };
+                    LocalStore.Instance.ToggleInCollection(universe.Id, main);
+                    LocalStore.Instance.ToggleInCollection(universe.Id, side);
+                    LocalStore.Instance.SetItemRelation(universe.Id, main.Source, main.Id, Relations.Main);
+                    LocalStore.Instance.SetItemRelation(universe.Id, side.Source, side.Id, Relations.SpinOff);
+                    LocalStore.Instance.SetCollectionOrder(universe.Id, UniverseOrder.Chrono);
+                    createdUniverseId = universe.Id;
                 }
             }
             catch (Exception ex)
@@ -106,9 +129,20 @@ namespace SoloMangasNative
                     : "inexistente";
                 Layout(new CollectionPage(host, id));
             });
+            Check("CollectionPage universo", () =>
+            {
+                var id = LocalStore.Instance.Collections.FirstOrDefault(c => c.IsUniverse)?.Id ?? "nao-existe";
+                Layout(new CollectionPage(host, id));
+            });
             Check("CollectionPage inexistente", () => Layout(new CollectionPage(host, "nao-existe")));
             Check("SettingsPage", () => Layout(new SettingsPage(host)));
             Check("MangaPage", () => Layout(new MangaPage(host, "mangalivre", "blue-lock", false)));
+
+            if (createdUniverseId != null)
+            {
+                try { LocalStore.Instance.DeleteCollection(createdUniverseId); }
+                catch { }
+            }
 
             return Finish(report, failures);
         }

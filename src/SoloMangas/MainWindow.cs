@@ -209,7 +209,7 @@ namespace SoloMangasNative
             AddNav("home", "⌂", "Início");
             AddNav("search", "⌕", "Buscar");
             AddNav("favorites", "♥", "Favoritos");
-            AddNav("collections", "▦", "Coleções");
+            AddNav("collections", "◈", "Universos");
             AddNav("history", "↺", "Histórico");
 
             var navScroll = new ScrollViewer

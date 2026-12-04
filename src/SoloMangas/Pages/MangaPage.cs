@@ -348,6 +348,22 @@ namespace SoloMangasNative
                 });
             }
 
+            // Universo: a obra nao sai da biblioteca, mas ganha um atalho para a
+            // pagina da franquia, onde estao as relacionadas e a ordem de leitura.
+            var universes = LocalStore.Instance.CollectionsOf(_manga.Source, _manga.Id)
+                .Where(c => c.IsUniverse)
+                .ToList();
+            if (universes.Count > 0)
+            {
+                var panel = new StackPanel { Margin = new Thickness(0, 0, 0, 16), MaxWidth = 780 };
+                foreach (var u in universes)
+                {
+                    var universe = u;
+                    panel.Children.Add(BuildUniversePanel(universe));
+                }
+                _info.Children.Add(panel);
+            }
+
             var actions = new WrapPanel();
             var history = LocalStore.Instance.GetHistory(_manga.Source, _manga.Id);
             var resume = history == null ? null : _chapters.FirstOrDefault(c => c.Id == history.ChapterId);
@@ -397,7 +413,7 @@ namespace SoloMangasNative
                 inCollections.Count > 0 ? "▦  Em " + inCollections.Count + " coleção" : "▦  Coleção",
                 "GhostButton");
             collectionBtn.Margin = new Thickness(0, 0, 10, 8);
-            collectionBtn.ToolTip = "Guardar esta obra em uma lista pessoal";
+            collectionBtn.ToolTip = "Guardar esta obra em uma coleção ou universo";
             collectionBtn.Click += (_, _) => ShowCollectionMenu(collectionBtn);
             actions.Children.Add(collectionBtn);
 
@@ -628,6 +644,79 @@ namespace SoloMangasNative
             _host.ShowReader(_manga, _chapters, chapter);
         }
 
+        /// <summary>Cartao compacto do universo ao qual a obra pertence.</summary>
+        private Border BuildUniversePanel(Collection universe)
+        {
+            var box = new Border
+            {
+                Background = Theme.Panel2,
+                BorderBrush = Theme.AccentLine,
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(12),
+                Padding = new Thickness(14, 11, 14, 11),
+                Margin = new Thickness(0, 0, 0, 8),
+                Cursor = Cursors.Hand,
+                ToolTip = "Abrir o universo " + universe.Name,
+            };
+
+            var grid = new Grid();
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+            var texts = new StackPanel();
+            texts.Children.Add(new TextBlock
+            {
+                Text = "◈  UNIVERSO",
+                FontSize = 9.5,
+                FontWeight = FontWeights.Bold,
+                Foreground = Theme.Accent2,
+            });
+            texts.Children.Add(new TextBlock
+            {
+                Text = universe.Name,
+                FontSize = 15.5,
+                FontWeight = FontWeights.SemiBold,
+                Foreground = Theme.Text,
+                TextWrapping = TextWrapping.Wrap,
+                Margin = new Thickness(0, 2, 0, 0),
+            });
+
+            var info = universe.Items.Count + (universe.Items.Count == 1 ? " obra" : " obras");
+            var main = universe.Items.FirstOrDefault(i =>
+                string.Equals(i.Key, universe.MainKey, StringComparison.OrdinalIgnoreCase));
+            if (main != null) info += " · principal: " + main.Title;
+            info += " · ordem " + UniverseOrder.Label(universe.Order).ToLowerInvariant();
+            texts.Children.Add(new TextBlock
+            {
+                Text = info,
+                FontSize = 11.5,
+                Foreground = Theme.Muted,
+                TextWrapping = TextWrapping.Wrap,
+                MaxWidth = 560,
+                HorizontalAlignment = HorizontalAlignment.Left,
+                Margin = new Thickness(0, 4, 0, 0),
+            });
+            Grid.SetColumn(texts, 0);
+            grid.Children.Add(texts);
+
+            var open = Theme.Btn("Ver universo  →", "SoftButton");
+            open.VerticalAlignment = VerticalAlignment.Center;
+            open.Margin = new Thickness(12, 0, 0, 0);
+            open.Click += (_, _) => _host.ShowCollection(universe.Id);
+            Grid.SetColumn(open, 1);
+            grid.Children.Add(open);
+
+            box.Child = grid;
+            box.MouseEnter += (_, _) => box.Background = Theme.Panel3;
+            box.MouseLeave += (_, _) => box.Background = Theme.Panel2;
+            box.MouseLeftButtonUp += (_, e) =>
+            {
+                if (e.OriginalSource is DependencyObject d && Ui.FindAncestor<Button>(d) != null) return;
+                _host.ShowCollection(universe.Id);
+            };
+            return box;
+        }
+
         /// <summary>
         /// Menu de colecoes da obra: marca e desmarca em cada lista e permite criar
         /// uma nova sem sair da pagina.
@@ -667,13 +756,15 @@ namespace SoloMangasNative
             }
 
             menu.Items.Add(new Separator());
-            var create = new MenuItem { Header = "Nova coleção…" };
+            var create = new MenuItem { Header = "Nova coleção ou universo…" };
             create.Click += (_, _) =>
             {
-                var name = CollectionNameDialog.Ask(Window.GetWindow(this), "Nova coleção", string.Empty);
-                if (name == null) return;
-                var created = LocalStore.Instance.CreateCollection(name);
+                var data = CollectionEditDialog.Ask(Window.GetWindow(this), "Novo universo ou coleção", new CollectionEditDialog.Data());
+                if (data == null) return;
+                var created = LocalStore.Instance.CreateCollection(data.Name, data.IsUniverse, data.Description, data.Banner);
                 LocalStore.Instance.ToggleInCollection(created.Id, _manga);
+                if (created.IsUniverse)
+                    LocalStore.Instance.SetItemRelation(created.Id, _manga.Source, _manga.Id, Relations.Main);
                 _host.Toast("Guardada em \"" + created.Name + "\".");
                 RenderInfo();
             };

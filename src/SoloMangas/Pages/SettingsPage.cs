@@ -508,6 +508,10 @@ namespace SoloMangasNative
                        "Temas: Sangue & aço (visual clássico, preto e vermelho), Azul marinho (arte noturna de fundo, " +
                        "azul profundo e acento azul-claro) e Natal vermelho (foto de inverno, vermelho profundo e neve), " +
                        "trocáveis em Configurações > Aparência.\n" +
+                       "Novidades da 2.11.0: universos e coleções — obras de uma mesma franquia ficam ligadas " +
+                       "por relação (principal, sequência, prequel, spin-off, paralela, alternativa, adaptação) " +
+                       "e ordenadas por lançamento, cronologia, recomendação ou ordem própria, com página da " +
+                       "franquia e banner. As obras continuam as mesmas da biblioteca. " +
                        "Novidades da 2.10.0: o app verifica os favoritos em segundo plano e avisa quando sai capítulo " +
                        "novo — selo na barra lateral, na obra e nos capítulos, com aviso opcional do Windows; " +
                        "coleções pessoais independentes dos favoritos, com backup; filtros e ordenação em Favoritos " +

@@ -489,12 +489,12 @@ namespace SoloMangasNative
             }
 
             menu.Items.Add(new Separator());
-            var create = new MenuItem { Header = "Nova coleção…" };
+            var create = new MenuItem { Header = "Nova coleção ou universo…" };
             create.Click += (_, _) =>
             {
-                var name = CollectionNameDialog.Ask(Window.GetWindow(this), "Nova coleção", string.Empty);
-                if (name == null) return;
-                var created = LocalStore.Instance.CreateCollection(name);
+                var data = CollectionEditDialog.Ask(Window.GetWindow(this), "Novo universo ou coleção", new CollectionEditDialog.Data());
+                if (data == null) return;
+                var created = LocalStore.Instance.CreateCollection(data.Name, data.IsUniverse, data.Description, data.Banner);
                 LocalStore.Instance.ToggleInCollection(created.Id, new Manga
                 {
                     Source = entry.Source,

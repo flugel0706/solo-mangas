@@ -34,6 +34,31 @@ Cada fonte aparece assim que responde. Dá para desligar em Configurações.
 Abra a obra em **Continuar lendo** na tela inicial ou no **Histórico**. A posição
 é salva por capítulo e restaurada ao reabrir.
 
+**O que é um universo?**
+É uma franquia: um conjunto de obras que pertencem ao mesmo mundo, ligadas por
+relação (principal, sequência, prequel, spin-off, paralela, alternativa, adaptação
+e extra) e organizadas em quatro ordens de leitura — lançamento, cronológica,
+recomendada e personalizada. Fica em **◈ Universos** na barra lateral. Uma **lista**
+é só um agrupamento, sem relações nem ordens.
+
+**Universo cria uma cópia da obra?**
+Não. O conjunto guarda apenas a referência `fonte:id`, a mesma usada por favoritos
+e histórico. Capítulos, progresso, lidos, favoritos e histórico continuam únicos —
+a mesma obra pode estar em vários universos e listas ao mesmo tempo.
+
+**Qual a diferença entre ordem cronológica e de lançamento?**
+Lançamento é a data em que cada obra foi publicada; cronológica é quando os
+acontecimentos dela se passam dentro da história. Uma prequel lançada depois entra
+antes na cronologia. As duas são colunas independentes, e **↑ ↓** só mexe na ordem
+que está na tela.
+
+**Como faço backup?**
+**Configurações → Backup dos dados** exporta o `store.json`. Para restaurar, use
+**Configurações → Restaurar backup**: o app importa favoritos, histórico,
+capítulos lidos, posições, pesquisas, universos e coleções e mescla com o que já
+existe, sem apagar nem duplicar. Também dá para fechar o app e copiar o JSON de
+volta para `%APPDATA%\SoloMangas\store.json`.
+
 **Como atualizo o app?**
 O próprio app verifica, baixa, confere o SHA-256 e troca o executável. Use
 **Configurações → Verificar atualizações**. Também é possível baixar o novo
@@ -50,13 +75,6 @@ capítulos novos e imagens novas precisam de internet.
 
 **Funciona em Linux, macOS ou Windows ARM?**
 Não. O app é WPF, Windows x64.
-
-**Como faço backup?**
-**Configurações → Backup dos dados** exporta o `store.json`. Para restaurar, use
-**Configurações → Restaurar backup**: o app importa favoritos, histórico,
-capítulos lidos, posições e pesquisas e mescla com o que já existe, sem apagar
-nem duplicar. Também dá para fechar o app e copiar o JSON de volta para
-`%APPDATA%\SoloMangas\store.json`.
 
 **Como troco o tema?**
 Em **Configurações → Aparência**, o botão do tema alterna entre **Sangue & aço**,

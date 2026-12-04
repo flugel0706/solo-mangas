@@ -61,7 +61,7 @@ namespace SoloMangasNative
         [JsonIgnore] public string Key => Source + "\u0001" + Query.ToLowerInvariant();
     }
 
-    /// <summary>Obra guardada dentro de uma colecao.</summary>
+    /// <summary>Obra guardada dentro de uma colecao ou universo.</summary>
     public sealed class CollectionItem
     {
         public string Source { get; set; } = string.Empty;
@@ -71,16 +71,47 @@ namespace SoloMangasNative
         public bool Adult { get; set; }
         public DateTime Added { get; set; } = DateTime.Now;
 
+        /// <summary>Relacao com o universo (ver <see cref="Relations"/>). Vazio = sem relacao.</summary>
+        public string Relation { get; set; } = string.Empty;
+
+        // Posicao em cada ordem de leitura. Zero = ainda nao definida: a obra cai
+        // para o fim da lista, ordenada pela data em que entrou no conjunto.
+        public int ReleaseOrder { get; set; }
+        public int ChronoOrder { get; set; }
+        public int ReadingOrder { get; set; }
+        public int CustomOrder { get; set; }
+
+        /// <summary>Anotacao livre do usuario sobre esta obra dentro do conjunto.</summary>
+        public string Note { get; set; } = string.Empty;
+
         [JsonIgnore] public string Key => Source + ":" + Id;
     }
 
-    /// <summary>Lista pessoal de obras. Nao depende do favorito: a mesma obra pode estar em varias.</summary>
+    /// <summary>
+    /// Conjunto de obras do usuario. Com <see cref="IsUniverse"/> falso e uma lista
+    /// simples (como na 2.10); com verdadeiro e um universo/franquia, que ganha
+    /// relacoes entre as obras e as quatro ordens de leitura.
+    /// </summary>
     public sealed class Collection
     {
         public string Id { get; set; } = Guid.NewGuid().ToString("N");
         public string Name { get; set; } = "Nova colecao";
         public DateTime Created { get; set; } = DateTime.Now;
         public List<CollectionItem> Items { get; set; } = new List<CollectionItem>();
+
+        public bool IsUniverse { get; set; }
+
+        /// <summary>Descricao curta do universo, mostrada na pagina da franquia.</summary>
+        public string Description { get; set; } = string.Empty;
+
+        /// <summary>Endereco da imagem de banner. Vazio = usa a capa da obra principal.</summary>
+        public string Banner { get; set; } = string.Empty;
+
+        /// <summary>Chave "Source:Id" da obra principal. Vazio = nenhuma definida.</summary>
+        public string MainKey { get; set; } = string.Empty;
+
+        /// <summary>Ordem de leitura ativa (ver <see cref="UniverseOrder"/>).</summary>
+        public string Order { get; set; } = UniverseOrder.Release;
 
         [JsonIgnore] public string Key => Id;
     }
@@ -220,7 +251,8 @@ namespace SoloMangasNative
 
         /// <summary>
         /// Conserta colecoes vindas de um store antigo ou editado a mao: id repetido,
-        /// nome em branco ou lista nula quebrariam a tela de colecoes.
+        /// nome em branco ou lista nula quebrariam a tela de colecoes. Tambem normaliza
+        /// os campos novos (universo, ordem, relacao) para o padrao da 2.11.
         /// </summary>
         private void NormalizeCollections()
         {
@@ -235,8 +267,41 @@ namespace SoloMangasNative
                     c.Id = Guid.NewGuid().ToString("N");
                 seen.Add(c.Id);
                 c.Name = CleanName(c.Name);
+
+                c.Description = CleanText(c.Description, 400);
+                c.Banner = CleanText(c.Banner, 600);
+                c.Order = UniverseOrder.Normalize(c.Order);
+
+                foreach (var i in c.Items)
+                {
+                    i.Relation = Relations.Normalize(i.Relation);
+                    i.Note = CleanText(i.Note, 300);
+                    if (i.ReleaseOrder < 0) i.ReleaseOrder = 0;
+                    if (i.ChronoOrder < 0) i.ChronoOrder = 0;
+                    if (i.ReadingOrder < 0) i.ReadingOrder = 0;
+                    if (i.CustomOrder < 0) i.CustomOrder = 0;
+                }
+
+                // A obra principal precisa existir de verdade; senao o selo aponta
+                // para o nada e a pagina do universo abre sem destaque.
+                if (!string.IsNullOrWhiteSpace(c.MainKey) &&
+                    !c.Items.Any(i => SameKey(i.Key, c.MainKey)))
+                    c.MainKey = string.Empty;
+
+                // Store editado a mao pode ter varias obras "principal". A chave
+                // manda: promove a primeira quando nao ha chave e limpa as extras.
+                var mains = c.Items.Where(i => i.Relation == Relations.Main).ToList();
+                if (mains.Count > 0)
+                {
+                    if (string.IsNullOrWhiteSpace(c.MainKey)) c.MainKey = mains[0].Key;
+                    foreach (var extra in mains)
+                        if (!SameKey(extra.Key, c.MainKey)) extra.Relation = string.Empty;
+                }
             }
         }
+
+        private static bool SameKey(string a, string b) =>
+            string.Equals(a ?? string.Empty, b ?? string.Empty, StringComparison.OrdinalIgnoreCase);
 
         /// <summary>
         /// Conserta textos que versões antigas gravaram com a codificação trocada
@@ -513,9 +578,21 @@ namespace SoloMangasNative
 
         public Collection CreateCollection(string name)
         {
+            return CreateCollection(name, false, string.Empty, string.Empty);
+        }
+
+        public Collection CreateCollection(string name, bool isUniverse, string description, string banner)
+        {
             lock (_gate)
             {
-                var created = new Collection { Name = CleanName(name), Created = DateTime.Now };
+                var created = new Collection
+                {
+                    Name = CleanName(name),
+                    Created = DateTime.Now,
+                    IsUniverse = isUniverse,
+                    Description = CleanText(description, 400),
+                    Banner = CleanText(banner, 600),
+                };
                 _state.Collections.Add(created);
                 SaveSoon();
                 return created;
@@ -530,6 +607,171 @@ namespace SoloMangasNative
                 if (hit == null) return;
                 hit.Name = CleanName(name);
                 SaveSoon();
+            }
+        }
+
+        /// <summary>Nome, descricao, tipo e banner de uma vez. Usado pelo dialogo de edicao.</summary>
+        public void UpdateCollection(string id, string name, string description, bool isUniverse, string banner)
+        {
+            lock (_gate)
+            {
+                var hit = _state.Collections.FirstOrDefault(c => c.Id == id);
+                if (hit == null) return;
+
+                hit.Name = CleanName(name);
+                hit.Description = CleanText(description, 400);
+                hit.Banner = CleanText(banner, 600);
+
+                if (hit.IsUniverse != isUniverse)
+                {
+                    hit.IsUniverse = isUniverse;
+                    // Uma lista simples nao tem obra principal nem relacoes; os
+                    // campos ficam limpos para a interface nao mostrar selo solto.
+                    if (!isUniverse)
+                    {
+                        hit.MainKey = string.Empty;
+                        foreach (var i in hit.Items) i.Relation = string.Empty;
+                    }
+                }
+                SaveSoon();
+            }
+        }
+
+        public void SetCollectionOrder(string id, string order)
+        {
+            lock (_gate)
+            {
+                var hit = _state.Collections.FirstOrDefault(c => c.Id == id);
+                if (hit == null) return;
+                hit.Order = UniverseOrder.Normalize(order);
+                SaveSoon();
+            }
+        }
+
+        /// <summary>Define (ou limpa, com chave vazia) a obra principal do universo.</summary>
+        public void SetMainWork(string id, string source, string workId)
+        {
+            lock (_gate)
+            {
+                var hit = _state.Collections.FirstOrDefault(c => c.Id == id);
+                if (hit == null) return;
+
+                var key = (source ?? string.Empty) + ":" + (workId ?? string.Empty);
+                if (!hit.Items.Any(i => SameKey(i.Key, key)))
+                {
+                    hit.MainKey = string.Empty;
+                }
+                else
+                {
+                    hit.MainKey = SameKey(hit.MainKey, key) ? string.Empty : key;
+                }
+
+                // A relacao "principal" acompanha a chave, senao o selo e a chave
+                // contam historias diferentes na mesma tela.
+                foreach (var item in hit.Items)
+                {
+                    if (item.Relation != Relations.Main) continue;
+                    if (!SameKey(item.Key, hit.MainKey)) item.Relation = string.Empty;
+                }
+
+                SaveSoon();
+            }
+        }
+
+        /// <summary>
+        /// Relacao de uma obra dentro do universo. Marcar "principal" tambem define a
+        /// obra principal; trocar para outra relacao limpa o selo se era ela.
+        /// </summary>
+        public void SetItemRelation(string collectionId, string source, string workId, string relation)
+        {
+            lock (_gate)
+            {
+                var hit = _state.Collections.FirstOrDefault(c => c.Id == collectionId);
+                if (hit == null) return;
+
+                var item = hit.Items.FirstOrDefault(i =>
+                    i.Source.Equals(source, StringComparison.OrdinalIgnoreCase) && i.Id == workId);
+                if (item == null) return;
+
+                item.Relation = Relations.Normalize(relation);
+                if (item.Relation == Relations.Main)
+                {
+                    // So uma obra principal: a anterior perde o rotulo.
+                    foreach (var other in hit.Items)
+                        if (!ReferenceEquals(other, item) && other.Relation == Relations.Main)
+                            other.Relation = string.Empty;
+                    hit.MainKey = item.Key;
+                }
+                else if (SameKey(hit.MainKey, item.Key))
+                {
+                    hit.MainKey = string.Empty;
+                }
+
+                SaveSoon();
+            }
+        }
+
+        public void SetItemNote(string collectionId, string source, string workId, string note)
+        {
+            lock (_gate)
+            {
+                var hit = _state.Collections.FirstOrDefault(c => c.Id == collectionId);
+                if (hit == null) return;
+                var item = hit.Items.FirstOrDefault(i =>
+                    i.Source.Equals(source, StringComparison.OrdinalIgnoreCase) && i.Id == workId);
+                if (item == null) return;
+                item.Note = CleanText(note, 300);
+                SaveSoon();
+            }
+        }
+
+        /// <summary>Grava as quatro posicoes de uma obra de uma vez (dialogo de edicao).</summary>
+        public void SetItemOrders(string collectionId, string source, string workId,
+            int release, int chrono, int reading, int custom)
+        {
+            lock (_gate)
+            {
+                var hit = _state.Collections.FirstOrDefault(c => c.Id == collectionId);
+                if (hit == null) return;
+                var item = hit.Items.FirstOrDefault(i =>
+                    i.Source.Equals(source, StringComparison.OrdinalIgnoreCase) && i.Id == workId);
+                if (item == null) return;
+
+                item.ReleaseOrder = Math.Max(0, release);
+                item.ChronoOrder = Math.Max(0, chrono);
+                item.ReadingOrder = Math.Max(0, reading);
+                item.CustomOrder = Math.Max(0, custom);
+                SaveSoon();
+            }
+        }
+
+        /// <summary>
+        /// Move a obra uma casa para cima (-1) ou para baixo (+1) na ordem ativa,
+        /// renumerando 1..n. Mexer na cronologica nao altera a de lancamento.
+        /// </summary>
+        public bool MoveItem(string collectionId, string source, string workId, string order, int delta)
+        {
+            lock (_gate)
+            {
+                var hit = _state.Collections.FirstOrDefault(c => c.Id == collectionId);
+                if (hit == null) return false;
+
+                UniverseOrder.Ensure(hit);
+                var sorted = UniverseOrder.Sort(hit, order);
+                var index = sorted.FindIndex(i =>
+                    i.Source.Equals(source, StringComparison.OrdinalIgnoreCase) && i.Id == workId);
+                var target = index + delta;
+                if (index < 0 || target < 0 || target >= sorted.Count) return false;
+
+                var moved = sorted[index];
+                sorted.RemoveAt(index);
+                sorted.Insert(target, moved);
+
+                for (var n = 0; n < sorted.Count; n++)
+                    UniverseOrder.SetValue(sorted[n], order, n + 1);
+
+                SaveSoon();
+                return true;
             }
         }
 
@@ -566,10 +808,14 @@ namespace SoloMangasNative
                 if (existing != null)
                 {
                     hit.Items.Remove(existing);
+                    if (SameKey(hit.MainKey, existing.Key)) ClearMain(hit);
                     SaveSoon();
                     return false;
                 }
 
+                // A obra nova entra no fim de todas as ordens. Assim ela nao rouba
+                // a posicao de ninguem e o usuario so precisa mover se quiser.
+                UniverseOrder.Ensure(hit);
                 hit.Items.Add(new CollectionItem
                 {
                     Source = manga.Source,
@@ -578,11 +824,20 @@ namespace SoloMangasNative
                     Cover = manga.Cover,
                     Adult = manga.Adult,
                     Added = DateTime.Now,
+                    ReleaseOrder = NextOrder(hit, UniverseOrder.Release),
+                    ChronoOrder = NextOrder(hit, UniverseOrder.Chrono),
+                    ReadingOrder = NextOrder(hit, UniverseOrder.Reading),
+                    CustomOrder = NextOrder(hit, UniverseOrder.Custom),
                 });
                 SaveSoon();
                 return true;
             }
         }
+
+        private static int NextOrder(Collection collection, string order) =>
+            collection.Items.Count == 0
+                ? 1
+                : collection.Items.Max(i => UniverseOrder.ValueOf(i, order)) + 1;
 
         public void RemoveFromCollection(string collectionId, string source, string id)
         {
@@ -590,10 +845,22 @@ namespace SoloMangasNative
             {
                 var hit = _state.Collections.FirstOrDefault(c => c.Id == collectionId);
                 if (hit == null) return;
+
+                var key = (source ?? string.Empty) + ":" + (id ?? string.Empty);
                 hit.Items.RemoveAll(i =>
                     i.Source.Equals(source, StringComparison.OrdinalIgnoreCase) && i.Id == id);
+                if (SameKey(hit.MainKey, key)) ClearMain(hit);
+
                 SaveSoon();
             }
+        }
+
+        /// <summary>Limpa a obra principal e o rotulo "principal" que sobrou nas obras.</summary>
+        private static void ClearMain(Collection collection)
+        {
+            collection.MainKey = string.Empty;
+            foreach (var item in collection.Items)
+                if (item.Relation == Relations.Main) item.Relation = string.Empty;
         }
 
         /// <summary>Colecoes em que a obra esta, na ordem do nome.</summary>
@@ -612,6 +879,14 @@ namespace SoloMangasNative
             var text = Regex.Replace((name ?? string.Empty).Trim(), @"\s+", " ");
             if (text.Length == 0) return "Colecao";
             return text.Length <= 60 ? text : text.Substring(0, 60).TrimEnd();
+        }
+
+        /// <summary>Texto livre (descricao, anotacao, banner): preserva quebras de linha e corta no limite.</summary>
+        private static string CleanText(string text, int max)
+        {
+            var value = (text ?? string.Empty).Replace("\r\n", "\n").Trim();
+            if (value.Length == 0) return string.Empty;
+            return value.Length <= max ? value : value.Substring(0, max).TrimEnd();
         }
 
         // ---------------- Lidos ----------------
@@ -965,7 +1240,8 @@ namespace SoloMangasNative
                             // Mescla por nome: importar duas vezes nao duplica a colecao.
                             var target = _state.Collections.FirstOrDefault(c =>
                                 c.Name.Equals(name, StringComparison.CurrentCultureIgnoreCase));
-                            if (target == null)
+                            var isNew = target == null;
+                            if (isNew)
                             {
                                 target = new Collection
                                 {
@@ -974,6 +1250,23 @@ namespace SoloMangasNative
                                 };
                                 _state.Collections.Add(target);
                             }
+
+                            // Campos de universo: o backup so acrescenta, nunca
+                            // rebaixa um universo a lista nem apaga a descricao local.
+                            if (Bool(el, "IsUniverse")) target.IsUniverse = true;
+                            var importedDesc = CleanText(Text(el, "Description"), 400);
+                            if (importedDesc.Length > 0 && target.Description.Length == 0)
+                                target.Description = importedDesc;
+                            var importedBanner = CleanText(Text(el, "Banner"), 600);
+                            if (importedBanner.Length > 0 && target.Banner.Length == 0)
+                                target.Banner = importedBanner;
+
+                            // A ordem ativa e preferencia de tela: so entra quando a
+                            // colecao e nova, para nao trocar a escolha do usuario.
+                            var importedOrder = Text(el, "Order");
+                            if (isNew && UniverseOrder.IsValid(importedOrder))
+                                target.Order = UniverseOrder.Normalize(importedOrder);
+                            var importedMain = Text(el, "MainKey");
 
                             if (!el.TryGetProperty("Items", out var items) || items.ValueKind != JsonValueKind.Array)
                                 continue;
@@ -1001,9 +1294,21 @@ namespace SoloMangasNative
                                     Cover = Text(it, "Cover"),
                                     Adult = Bool(it, "Adult"),
                                     Added = Date(it, "Added") ?? DateTime.Now,
+                                    Relation = Relations.Normalize(Text(it, "Relation")),
+                                    ReleaseOrder = (int)Number(it, "ReleaseOrder"),
+                                    ChronoOrder = (int)Number(it, "ChronoOrder"),
+                                    ReadingOrder = (int)Number(it, "ReadingOrder"),
+                                    CustomOrder = (int)Number(it, "CustomOrder"),
+                                    Note = CleanText(Text(it, "Note"), 300),
                                 });
                                 result.Collections++;
                             }
+
+                            // A principal so vale se a obra entrou nesta importacao
+                            // (ou ja estava na colecao); senao o selo aponta para o nada.
+                            if (!string.IsNullOrWhiteSpace(importedMain) &&
+                                target.Items.Any(i => SameKey(i.Key, importedMain)))
+                                target.MainKey = importedMain;
                         }
                     }
 

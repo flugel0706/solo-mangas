@@ -18,6 +18,7 @@
     <Compile Include="Program.cs" />
     <Compile Include="..\..\src\SoloMangas\LocalStore.cs" Link="LocalStore.cs" />
     <Compile Include="..\..\src\SoloMangas\Models.cs" Link="Models.cs" />
+    <Compile Include="..\..\src\SoloMangas\Universes.cs" Link="Universes.cs" />
   </ItemGroup>
 
 </Project>

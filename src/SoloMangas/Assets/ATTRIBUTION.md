@@ -2,16 +2,16 @@
 
 Arquivo: `marinho-theme.jpg`
 
-- Obra: arte noturna em azul-marinho
+- Obra: marina à noite com farol e lanterna âmbar
 - Autor: gerada pelo operador com o Google Flow, a partir do prompt do projeto
 - Licença: uso próprio
+- Original: 1376x768 PNG; recortado em 16:9 e convertido para JPEG (qualidade 92)
 
-A imagem é recortada em 16:9 e usada como papel de parede do tema "Azul marinho"
-a partir do Solo Mangás 2.10.0. O crédito aparece em Configurações > Sobre.
+A imagem é usada como papel de parede do tema "Azul marinho" a partir do Solo
+Mangás 2.10.0. O crédito aparece em Configurações > Sobre.
 
-Enquanto o arquivo não existir, o tema funciona sem papel de parede: o fundo é
-o azul-marinho sólido da paleta. A entrada no `.csproj` é condicional, então a
-compilação não depende da imagem estar presente.
+O tema funciona sem ela: a entrada no `.csproj` é condicional, então a compilação
+não depende do arquivo e o fundo cai no azul-marinho sólido da paleta.
 
 # Imagem de fundo do tema Natal vermelho
 

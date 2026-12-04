@@ -97,9 +97,45 @@ obra continua alternando na hora, sem alterar a preferência salva.
 ## Biblioteca
 
 - **Favoritos** — coração na página da obra. Lista em **Favoritos** na barra lateral.
+- **Coleções** — listas pessoais, independentes dos favoritos. Veja abaixo.
 - **Histórico** — últimas obras lidas, com capítulo e posição.
 - **Continuar lendo** — retoma a obra de onde parou.
 - O progresso é gravado por obra e por capítulo.
+
+### Capítulos novos
+
+O app consulta os favoritos em segundo plano e mostra o que saiu depois da sua
+última visita:
+
+- a barra lateral mostra o total em **♥ Favoritos · 13 novos**;
+- a linha do favorito ganha o selo **13 capítulos novos**;
+- dentro da obra, os capítulos lançados depois da última visita aparecem como **NOVO**;
+- um balão da bandeja avisa quando a varredura encontra novidade.
+
+A primeira consulta de uma obra só grava a linha de base — o que já existia não
+conta como novidade. Abrir a obra marca a lista como vista. O botão
+**↻ Verificar novidades** em Favoritos consulta tudo na hora.
+
+O intervalo e os avisos ficam em **Configurações → Biblioteca**.
+
+### Coleções
+
+Listas como "Quero ler", "Lidas em 2026" ou "Manhwas coreanos". A mesma obra pode
+estar em várias coleções e não precisa estar nos favoritos.
+
+1. **▦ Coleções** na barra lateral mostra todas, com contagem e capas.
+2. Na página da obra, **▦ Coleção** abre o menu: marque em cada lista ou crie uma nova ali.
+3. Nas linhas de Favoritos, o botão **▦** faz o mesmo.
+4. Para remover, clique de novo no item do menu (é uma marcação) ou use ✕ dentro da coleção.
+
+Excluir uma coleção não apaga favoritos nem histórico. Coleções entram no backup e
+são mescladas por nome ao restaurar.
+
+### Filtros
+
+- **Favoritos**: *Todos*, *Com novidade*, *Em andamento* e *Não lidas*, com contagem em cada chip.
+  A ordem alterna entre recentes, A–Z e mais novidades.
+- **Histórico**: *Tudo*, *Hoje*, *7 dias* e *30 dias*, com ordem recentes ou A–Z.
 
 ## Configurações
 
@@ -121,6 +157,9 @@ obra continua alternando na hora, sem alterar a preferência salva.
 | Verificar atualizações | Abre a janela de atualização |
 | Verificar ao iniciar | Consulta a origem em segundo plano ao abrir |
 | Origem das atualizações | URL, pasta ou manifesto local |
+| Verificar novidades ao iniciar | Consulta os favoritos em segundo plano ao abrir |
+| Avisar no Windows | Balão da bandeja quando aparece capítulo novo |
+| Intervalo da verificação | 1, 3, 6, 12 ou 24 horas entre varreduras automáticas |
 | Fontes | Ativa/desativa fontes individuais |
 
 ## Dados e backup
@@ -130,6 +169,9 @@ obra continua alternando na hora, sem alterar a preferência salva.
 | `%APPDATA%\SoloMangas\store.json` | Estado completo (favoritos, histórico, buscas, posições, configurações) |
 | `%APPDATA%\MangeekPC\session.json` | Token e dados da conta Mangeek |
 | `%LOCALAPPDATA%\SoloMangas\cache\img` | Cache de imagens |
+
+A variável de ambiente `SOLO_DATA_DIR` aponta o `store.json` para outra pasta, útil
+para levar favoritos e coleções num pendrive junto com o executável.
 
 O backup em **Configurações → Backup dos dados** copia o `store.json` para o
 arquivo escolhido. Para restaurar, use **Configurações → Restaurar backup** e

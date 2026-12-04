@@ -13,7 +13,14 @@ namespace SoloMangasNative
     {
         private readonly MainWindow _host;
         private readonly StackPanel _list;
+        private readonly WrapPanel _chips;
         private readonly TextBlock _subtitle;
+        private readonly Button _sortBtn;
+
+        /// <summary>Filtro por recencia: all, today, week, month.</summary>
+        private string _filter = "all";
+        /// <summary>0 recentes, 1 A-Z.</summary>
+        private int _sort;
 
         public HistoryPage(MainWindow host)
         {
@@ -34,6 +41,23 @@ namespace SoloMangasNative
             DockPanel.SetDock(titles, Dock.Left);
             head.Children.Add(titles);
 
+            var tools = new StackPanel
+            {
+                Orientation = Orientation.Horizontal,
+                VerticalAlignment = VerticalAlignment.Center,
+            };
+
+            _sortBtn = Theme.Btn("Ordem: recentes", "GhostButton");
+            _sortBtn.Margin = new Thickness(0, 0, 8, 0);
+            _sortBtn.ToolTip = "Alternar entre a leitura mais recente e a ordem alfabética";
+            _sortBtn.Click += (_, _) =>
+            {
+                _sort = (_sort + 1) % 2;
+                _sortBtn.Content = _sort == 1 ? "Ordem: A–Z" : "Ordem: recentes";
+                Render();
+            };
+            tools.Children.Add(_sortBtn);
+
             var clear = Theme.Btn("Limpar tudo", "DangerButton");
             clear.HorizontalAlignment = HorizontalAlignment.Right;
             clear.VerticalAlignment = VerticalAlignment.Center;
@@ -46,8 +70,10 @@ namespace SoloMangasNative
                 _host.Toast("Histórico limpo.");
                 Render();
             };
-            DockPanel.SetDock(clear, Dock.Right);
-            head.Children.Add(clear);
+            tools.Children.Add(clear);
+
+            DockPanel.SetDock(tools, Dock.Right);
+            head.Children.Add(tools);
             root.Children.Add(head);
 
             root.Children.Add(new Border
@@ -56,7 +82,8 @@ namespace SoloMangasNative
                 Margin = new Thickness(0, 16, 0, 0),
                 Background = new LinearGradientBrush(Theme.AccentColor, Colors.Transparent, new Point(0, 0), new Point(1, 0)),
             });
-            root.Children.Add(new Border { Height = 16 });
+            _chips = new WrapPanel { Margin = new Thickness(0, 14, 0, 12) };
+            root.Children.Add(_chips);
 
             _list = new StackPanel();
             root.Children.Add(_list);
@@ -70,11 +97,13 @@ namespace SoloMangasNative
         private void Render()
         {
             _list.Children.Clear();
-            var entries = LocalStore.Instance.History
+            var all = LocalStore.Instance.History
                 .Where(h => SourceRegistry.Instance.Has(h.Source))
                 .ToList();
-            if (entries.Count == 0)
+
+            if (all.Count == 0)
             {
+                _chips.Children.Clear();
                 _subtitle.Text = "Nada lido ainda";
                 var box = new StackPanel { Margin = new Thickness(0, 24, 0, 0), HorizontalAlignment = HorizontalAlignment.Left };
                 box.Children.Add(new TextBlock
@@ -99,9 +128,40 @@ namespace SoloMangasNative
                 return;
             }
 
+            var today = DateTime.Today;
+            BuildChips(
+                all.Count(h => h.Updated.Date == today),
+                all.Count(h => h.Updated.Date >= today.AddDays(-7)),
+                all.Count(h => h.Updated.Date >= today.AddDays(-30)),
+                all.Count);
+
+            var entries = all;
+            switch (_filter)
+            {
+                case "today":
+                    entries = all.Where(h => h.Updated.Date == today).ToList();
+                    break;
+                case "week":
+                    entries = all.Where(h => h.Updated.Date >= today.AddDays(-7)).ToList();
+                    break;
+                case "month":
+                    entries = all.Where(h => h.Updated.Date >= today.AddDays(-30)).ToList();
+                    break;
+            }
+
+            if (_sort == 1)
+                entries = entries.OrderBy(h => h.MangaTitle, StringComparer.CurrentCultureIgnoreCase).ToList();
+
             var sources = entries.Select(e => e.Source).Distinct(StringComparer.OrdinalIgnoreCase).Count();
             var withChapter = entries.Count(e => !string.IsNullOrWhiteSpace(e.ChapterId));
-            _subtitle.Text = entries.Count + " obra(s) · " + withChapter + " em andamento · " + sources + " fonte(s)";
+            _subtitle.Text = (entries.Count == all.Count ? all.Count + " obra(s)" : entries.Count + " de " + all.Count + " obra(s)") +
+                             " · " + withChapter + " em andamento · " + sources + " fonte(s)";
+
+            if (entries.Count == 0)
+            {
+                _list.Children.Add(Ui.Empty("Nada neste filtro."));
+                return;
+            }
 
             var lastBucket = string.Empty;
             foreach (var h in entries)
@@ -293,6 +353,26 @@ namespace SoloMangasNative
                 Foreground = Theme.Accent2,
             },
         };
+
+        private void BuildChips(int today, int week, int month, int total)
+        {
+            _chips.Children.Clear();
+            AddChip("Tudo  ·  " + total, "all");
+            AddChip("Hoje  ·  " + today, "today");
+            AddChip("7 dias  ·  " + week, "week");
+            AddChip("30 dias  ·  " + month, "month");
+        }
+
+        private void AddChip(string text, string key)
+        {
+            var chip = Ui.Chip(text, () =>
+            {
+                _filter = key;
+                Render();
+            }, _filter == key);
+            chip.Margin = new Thickness(0, 0, 8, 8);
+            _chips.Children.Add(chip);
+        }
 
         /// <summary>Agrupa o histórico por recência para facilitar a retomada.</summary>
         private static string Bucket(DateTime when)

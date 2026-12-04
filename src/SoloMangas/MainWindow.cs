@@ -231,6 +231,7 @@ namespace SoloMangasNative
             AddNav("home", "⌂", "Início");
             AddNav("search", "⌕", "Buscar");
             AddNav("favorites", "♥", "Favoritos");
+            AddNav("collections", "▦", "Coleções");
             AddNav("history", "↺", "Histórico");
 
             var navScroll = new ScrollViewer
@@ -361,7 +362,9 @@ namespace SoloMangasNative
             {
                 ShowHome();
                 ImageLoader.TrimDiskCacheAsync();
+                UpdateLibraryBadges();
                 _ = CheckUpdatesOnStartupAsync();
+                _ = CheckLibraryOnStartupAsync();
             };
             SourceInitialized += (_, _) => ApplyDarkTitleBar();
             PreviewKeyDown += OnWindowKeyDown;
@@ -373,6 +376,7 @@ namespace SoloMangasNative
             {
                 SaveWindowGeometry();
                 LocalStore.Instance.Flush();
+                Notify.Shutdown();
             };
         }
 
@@ -580,6 +584,7 @@ namespace SoloMangasNative
                     case "home": ShowHome(); break;
                     case "search": ShowCatalog(); break;
                     case "favorites": ShowFavorites(); break;
+                    case "collections": ShowCollections(); break;
                     case "history": ShowHistory(); break;
                 }
             };
@@ -990,6 +995,28 @@ namespace SoloMangasNative
             Navigate(page, "history", resetStack: true);
         }
 
+        public void ShowCollections()
+        {
+            var page = new CollectionsPage(this);
+            Navigate(page, "collections", resetStack: true);
+        }
+
+        public void ShowCollection(string id)
+        {
+            var page = new CollectionPage(this, id);
+            Navigate(page, "collections", resetStack: false);
+        }
+
+        /// <summary>Mostra na barra lateral quantos capitulos novos os favoritos tem.</summary>
+        public void UpdateLibraryBadges()
+        {
+            if (!_navButtons.TryGetValue("favorites", out var button)) return;
+            var count = LocalStore.Instance.UnseenCount;
+            button.Content = count > 0
+                ? "♥   Favoritos  ·  " + count + " novo" + (count == 1 ? string.Empty : "s")
+                : "♥   Favoritos";
+        }
+
         public void ShowSettings()
         {
             var page = new SettingsPage(this);
@@ -1034,6 +1061,37 @@ namespace SoloMangasNative
             {
                 // verificação automática é discreta: usuário pode checar manualmente
                 Log.Write("update: falhou " + ex.Message);
+            }
+        }
+
+        /// <summary>
+        /// Varredura silenciosa dos favoritos ao abrir o app. Roda depois da tela
+        /// pintar, respeita o intervalo configurado e nunca interrompe o uso: se
+        /// uma fonte falhar, ela fica de fora e as outras seguem.
+        /// </summary>
+        private async Task CheckLibraryOnStartupAsync()
+        {
+            if (!LibraryScanner.IsDue()) return;
+
+            await Task.Delay(2600);
+
+            if (LibraryScanner.IsRunning) return;
+
+            try
+            {
+                var progress = new Progress<LibraryScanProgress>(_ => { });
+                var result = await LibraryScanner.ScanAsync(progress, CancellationToken.None);
+                if (result.Canceled) return;
+
+                UpdateLibraryBadges();
+                Log.Write("library: inicio — " + result.Summary);
+
+                if (result.NewChapters > 0)
+                    Notify.NewChapters(result.NewChapters, result.Summary);
+            }
+            catch (Exception ex)
+            {
+                Log.Write("library: falhou " + ex.Message);
             }
         }
 

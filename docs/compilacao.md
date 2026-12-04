@@ -76,12 +76,30 @@ Get-FileHash .\dist\SoloMangas.exe -Algorithm SHA256
 .\dist\SoloMangas.exe
 ```
 
-O app não tem suíte de testes automatizados. A validação de uma mudança é:
+### Testes automatizados
 
-- [ ] `dotnet build -c Release` sem erros.
+Duas verificações rodam sem abrir janela e sem tocar no `store.json` real:
+
+```powershell
+# 1) estado local: favoritos, novidades, coleções, backup
+dotnet run --project tests\StoreTests\StoreTests.csproj -c Release
+
+# 2) montagem das telas (grava %TEMP%\solo-selftest.txt e sai com 0 ou 1)
+$env:SOLO_DATA_DIR = "$env:TEMP\solo-selftest-data"
+.\dist\SoloMangas.exe --selftest
+Get-Content "$env:TEMP\solo-selftest.txt"
+```
+
+O `StoreTests` compila `LocalStore.cs` e `Models.cs` direto do fonte; o
+`SOLO_DATA_DIR` aponta o store para uma pasta temporária, então os testes nunca
+mexem nos seus dados.
+
+### Lista manual
+
+- [ ] `dotnet build -c Release` sem erros nem avisos.
 - [ ] `dotnet publish` gera `SoloMangas.exe` único.
 - [ ] `FileVersion` correta.
-- [ ] janela abre com o título `Solo Mangás 2.9.2`.
+- [ ] janela abre com o título da versão atual.
 - [ ] catálogo, busca, obra, leitor e capítulos funcionam na fonte alterada.
 - [ ] favoritos, histórico e posição de leitura persistem após fechar e abrir.
 - [ ] modo +18 liga/desliga as fontes adultas.

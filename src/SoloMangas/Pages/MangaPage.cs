@@ -43,6 +43,10 @@ namespace SoloMangasNative
         private Button _showMore;
         private string _resumeChapterId = string.Empty;
 
+        /// <summary>Ultimo capitulo que o usuario ja tinha visto; base do selo NOVO desta visita.</summary>
+        private string _newSinceId = string.Empty;
+        private readonly HashSet<string> _newChapters = new HashSet<string>(StringComparer.Ordinal);
+
         public string PageSource => _source.Key;
 
         public MangaPage(MainWindow host, string source, string id, bool adult, string openChapterId = null)
@@ -219,11 +223,26 @@ namespace SoloMangasNative
             var hist = LocalStore.Instance.GetHistory(_manga.Source, _manga.Id);
             _resumeChapterId = hist != null && _chapters.Any(c => c.Id == hist.ChapterId) ? hist.ChapterId : string.Empty;
 
+            // Guarda o ponto de corte antes de limpar o contador: os capitulos que
+            // eram novidade continuam marcados nesta visita, e a proxima ja abre limpa.
+            var favorite = LocalStore.Instance.GetFavorite(_manga.Source, _manga.Id);
+            if (favorite != null && favorite.NewChapters > 0 && !string.IsNullOrEmpty(favorite.KnownChapterId))
+            {
+                _newSinceId = favorite.KnownChapterId;
+                BuildNewSet();
+            }
+
             RenderInfo();
             RenderChapters();
             _status.Foreground = Theme.Muted;
             _status.Text = chapterError == null ? string.Empty : "Não foi possível carregar os capítulos: " + chapterError;
             if (chapterError != null) _host.Toast("Capítulos indisponíveis nesta fonte agora.", true);
+
+            if (favorite != null && _chapters.Count > 0)
+            {
+                LocalStore.Instance.MarkFavoriteSeen(_manga.Source, _manga.Id, _chapters);
+                _host.UpdateLibraryBadges();
+            }
 
             if (!string.IsNullOrEmpty(_openChapterId))
             {
@@ -372,6 +391,15 @@ namespace SoloMangasNative
                 _host.Toast(nowFav ? "Adicionado aos favoritos." : "Removido dos favoritos.");
             };
             actions.Children.Add(_favBtn);
+
+            var inCollections = LocalStore.Instance.CollectionsOf(_manga.Source, _manga.Id);
+            var collectionBtn = Theme.Btn(
+                inCollections.Count > 0 ? "▦  Em " + inCollections.Count + " coleção" : "▦  Coleção",
+                "GhostButton");
+            collectionBtn.Margin = new Thickness(0, 0, 10, 8);
+            collectionBtn.ToolTip = "Guardar esta obra em uma lista pessoal";
+            collectionBtn.Click += (_, _) => ShowCollectionMenu(collectionBtn);
+            actions.Children.Add(collectionBtn);
 
             if (!string.IsNullOrWhiteSpace(_manga.Url))
             {
@@ -572,17 +600,86 @@ namespace SoloMangasNative
         {
             var read = LocalStore.Instance.IsRead(_manga.Source, chapter.Id);
             var current = !string.IsNullOrEmpty(_resumeChapterId) && chapter.Id == _resumeChapterId;
-            b.Content = (read ? "✓  " : "") + chapter.Title;
-            b.Background = current ? Theme.AccentSoft : (read ? Theme.Panel : Theme.Panel2);
-            b.Foreground = current ? Theme.Accent2 : (read ? Theme.Muted : Theme.Text);
-            b.BorderBrush = current ? Theme.AccentLine : Theme.Line;
-            b.FontWeight = current ? FontWeights.SemiBold : FontWeights.Normal;
+            var isNew = _newChapters.Contains(chapter.Id);
+
+            b.Content = (read ? "✓  " : "") + chapter.Title + (isNew ? "   NOVO" : string.Empty);
+            b.Background = isNew ? Theme.AccentSoft : (current ? Theme.AccentSoft : (read ? Theme.Panel : Theme.Panel2));
+            b.Foreground = isNew || current ? Theme.Accent2 : (read ? Theme.Muted : Theme.Text);
+            b.BorderBrush = isNew || current ? Theme.AccentLine : Theme.Line;
+            b.FontWeight = isNew || current ? FontWeights.SemiBold : FontWeights.Normal;
+            if (isNew) b.ToolTip = "Lançado depois da sua última visita";
+        }
+
+        /// <summary>Marca quais capitulos vieram depois do ultimo que o usuario viu.</summary>
+        private void BuildNewSet()
+        {
+            _newChapters.Clear();
+            if (string.IsNullOrEmpty(_newSinceId)) return;
+            var known = _chapters.FindIndex(c => string.Equals(c.Id, _newSinceId, StringComparison.Ordinal));
+            if (known < 0) return;
+            for (var i = known + 1; i < _chapters.Count; i++) _newChapters.Add(_chapters[i].Id);
         }
 
         private void OpenChapter(Chapter chapter)
         {
             if (_manga == null) return;
             _host.ShowReader(_manga, _chapters, chapter);
+        }
+
+        /// <summary>
+        /// Menu de colecoes da obra: marca e desmarca em cada lista e permite criar
+        /// uma nova sem sair da pagina.
+        /// </summary>
+        private void ShowCollectionMenu(Button anchor)
+        {
+            if (_manga == null) return;
+
+            var menu = new ContextMenu();
+            var collections = LocalStore.Instance.Collections;
+
+            if (collections.Count == 0)
+            {
+                menu.Items.Add(new MenuItem { Header = "Nenhuma coleção ainda", IsEnabled = false });
+            }
+            else
+            {
+                foreach (var c in collections)
+                {
+                    var collection = c;
+                    var item = new MenuItem
+                    {
+                        Header = collection.Name,
+                        IsCheckable = true,
+                        IsChecked = LocalStore.Instance.IsInCollection(collection.Id, _manga.Source, _manga.Id),
+                    };
+                    item.Click += (_, _) =>
+                    {
+                        var added = LocalStore.Instance.ToggleInCollection(collection.Id, _manga);
+                        _host.Toast(added
+                            ? "Guardada em \"" + collection.Name + "\"."
+                            : "Removida de \"" + collection.Name + "\".");
+                        RenderInfo();
+                    };
+                    menu.Items.Add(item);
+                }
+            }
+
+            menu.Items.Add(new Separator());
+            var create = new MenuItem { Header = "Nova coleção…" };
+            create.Click += (_, _) =>
+            {
+                var name = CollectionNameDialog.Ask(Window.GetWindow(this), "Nova coleção", string.Empty);
+                if (name == null) return;
+                var created = LocalStore.Instance.CreateCollection(name);
+                LocalStore.Instance.ToggleInCollection(created.Id, _manga);
+                _host.Toast("Guardada em \"" + created.Name + "\".");
+                RenderInfo();
+            };
+            menu.Items.Add(create);
+
+            menu.PlacementTarget = anchor;
+            menu.Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom;
+            menu.IsOpen = true;
         }
 
         private static bool IsSafeWebUrl(string url, out Uri uri)

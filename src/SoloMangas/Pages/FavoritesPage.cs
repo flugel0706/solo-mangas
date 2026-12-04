@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -8,14 +9,21 @@ using System.Windows.Media;
 
 namespace SoloMangasNative
 {
-    /// <summary>Favoritos salvos no computador, com retomada de leitura por obra.</summary>
+    /// <summary>Favoritos salvos no computador, com filtros, novidades e retomada de leitura.</summary>
     public sealed class FavoritesPage : UserControl, IRefreshable
     {
         private readonly MainWindow _host;
         private readonly StackPanel _list;
+        private readonly WrapPanel _chips;
         private readonly TextBlock _subtitle;
         private readonly TextBlock _stats;
-        private bool _recentFirst = true;
+        private readonly Button _sortBtn;
+        private Button _verifyBtn;
+
+        /// <summary>Filtro atual: all, news, reading, unread.</summary>
+        private string _filter = "all";
+        /// <summary>Ordenacao: 0 recentes, 1 A-Z, 2 novidades.</summary>
+        private int _sort;
 
         public FavoritesPage(MainWindow host)
         {
@@ -36,17 +44,30 @@ namespace SoloMangasNative
             DockPanel.SetDock(titles, Dock.Left);
             head.Children.Add(titles);
 
-            var sortBtn = Theme.Btn("Ordem: recentes", "GhostButton");
-            sortBtn.VerticalAlignment = VerticalAlignment.Center;
-            sortBtn.ToolTip = "Alternar entre os favoritados mais recentes e a ordem alfabética";
-            sortBtn.Click += (_, _) =>
+            var tools = new StackPanel
             {
-                _recentFirst = !_recentFirst;
-                sortBtn.Content = _recentFirst ? "Ordem: recentes" : "Ordem: A–Z";
+                Orientation = Orientation.Horizontal,
+                VerticalAlignment = VerticalAlignment.Center,
+            };
+
+            _verifyBtn = Theme.Btn("↻  Verificar novidades", "GhostButton");
+            _verifyBtn.Margin = new Thickness(0, 0, 8, 0);
+            _verifyBtn.ToolTip = "Consulta todas as fontes agora e conta o que saiu depois da sua última visita";
+            _verifyBtn.Click += (_, _) => VerifyNews();
+            tools.Children.Add(_verifyBtn);
+
+            _sortBtn = Theme.Btn("Ordem: recentes", "GhostButton");
+            _sortBtn.ToolTip = "Alternar entre favoritados recentes, ordem alfabética e mais novidades";
+            _sortBtn.Click += (_, _) =>
+            {
+                _sort = (_sort + 1) % 3;
+                _sortBtn.Content = SortLabel();
                 Render();
             };
-            DockPanel.SetDock(sortBtn, Dock.Right);
-            head.Children.Add(sortBtn);
+            tools.Children.Add(_sortBtn);
+
+            DockPanel.SetDock(tools, Dock.Right);
+            head.Children.Add(tools);
             root.Children.Add(head);
 
             root.Children.Add(new Border
@@ -60,9 +81,12 @@ namespace SoloMangasNative
             {
                 FontSize = 12.5,
                 Foreground = Theme.Muted,
-                Margin = new Thickness(2, 16, 0, 10),
+                Margin = new Thickness(2, 16, 0, 0),
             };
             root.Children.Add(_stats);
+
+            _chips = new WrapPanel { Margin = new Thickness(0, 10, 0, 12) };
+            root.Children.Add(_chips);
 
             _list = new StackPanel();
             root.Children.Add(_list);
@@ -73,44 +97,124 @@ namespace SoloMangasNative
 
         public void Refresh() => Render();
 
+        private string SortLabel()
+        {
+            switch (_sort)
+            {
+                case 1: return "Ordem: A–Z";
+                case 2: return "Ordem: novidades";
+                default: return "Ordem: recentes";
+            }
+        }
+
+        private void VerifyNews()
+        {
+            if (LibraryScanner.IsRunning) return;
+            _ = RunScanAsync();
+        }
+
+        private async System.Threading.Tasks.Task RunScanAsync()
+        {
+            _verifyBtn.IsEnabled = false;
+            _verifyBtn.Content = "Verificando…";
+            try
+            {
+                var progress = new Progress<LibraryScanProgress>(p =>
+                {
+                    _subtitle.Text = p.Total == 0
+                        ? "Verificando…"
+                        : "Verificando " + p.Done + "/" + p.Total + " · " + p.Current;
+                });
+
+                var result = await LibraryScanner.ScanAsync(progress, CancellationToken.None);
+                _host.UpdateLibraryBadges();
+                _host.Toast(result.Summary, result.Failed > 0 && result.NewChapters == 0);
+                if (result.NewChapters > 0)
+                    Notify.NewChapters(result.NewChapters, result.Summary);
+            }
+            catch (Exception ex)
+            {
+                _host.Toast(ex.Message, true);
+            }
+            finally
+            {
+                _verifyBtn.IsEnabled = true;
+                _verifyBtn.Content = "↻  Verificar novidades";
+                Render();
+            }
+        }
+
+        private void BuildChips(int newsCount, int readingCount, int unreadCount, int total)
+        {
+            _chips.Children.Clear();
+            AddChip("Todos  ·  " + total, "all");
+            AddChip("Com novidade  ·  " + newsCount, "news");
+            AddChip("Em andamento  ·  " + readingCount, "reading");
+            AddChip("Não lidas  ·  " + unreadCount, "unread");
+        }
+
+        private void AddChip(string text, string key)
+        {
+            var active = _filter == key;
+            var chip = Ui.Chip(text, () =>
+            {
+                _filter = key;
+                Render();
+            }, active);
+            chip.Margin = new Thickness(0, 0, 8, 8);
+            _chips.Children.Add(chip);
+        }
+
         private void Render()
         {
             _list.Children.Clear();
-            var favs = LocalStore.Instance.Favorites
+
+            var all = LocalStore.Instance.Favorites
                 .Where(f => SourceRegistry.Instance.Has(f.Source))
                 .ToList();
-            if (!_recentFirst)
-                favs = favs.OrderBy(f => f.Title, StringComparer.CurrentCultureIgnoreCase).ToList();
 
-            var withHistory = favs.Count(f => LocalStore.Instance.GetHistory(f.Source, f.Id) != null);
+            var newsCount = all.Count(f => f.NewChapters > 0);
+            var readingCount = all.Count(f => LocalStore.Instance.GetHistory(f.Source, f.Id) != null);
+            var unreadCount = all.Count - readingCount;
+            BuildChips(newsCount, readingCount, unreadCount, all.Count);
+
+            var favs = all;
+            switch (_filter)
+            {
+                case "news":
+                    favs = all.Where(f => f.NewChapters > 0).ToList();
+                    break;
+                case "reading":
+                    favs = all.Where(f => LocalStore.Instance.GetHistory(f.Source, f.Id) != null).ToList();
+                    break;
+                case "unread":
+                    favs = all.Where(f => LocalStore.Instance.GetHistory(f.Source, f.Id) == null).ToList();
+                    break;
+            }
+
+            if (_sort == 1)
+                favs = favs.OrderBy(f => f.Title, StringComparer.CurrentCultureIgnoreCase).ToList();
+            else if (_sort == 2)
+                favs = favs.OrderByDescending(f => f.NewChapters).ThenByDescending(f => f.LastScan).ToList();
+
             var sources = favs.Select(f => f.Source).Distinct(StringComparer.OrdinalIgnoreCase).Count();
-            _stats.Text = favs.Count + " obra(s) · " + withHistory + " com leitura em andamento · " + sources + " fonte(s)";
-            _subtitle.Text = favs.Count == 0
+            _stats.Text = (favs.Count == all.Count ? all.Count + " obra(s)" : favs.Count + " de " + all.Count + " obra(s)") +
+                          " · " + newsCount + " com novidade · " + readingCount + " em andamento · " +
+                          sources + " fonte(s)";
+
+            _subtitle.Text = all.Count == 0
                 ? "Suas obras salvas, de todas as fontes"
                 : "Toque em uma obra para abrir; use Continuar para retomar de onde parou.";
 
+            if (all.Count == 0)
+            {
+                _list.Children.Add(EmptyState());
+                return;
+            }
+
             if (favs.Count == 0)
             {
-                var box = new StackPanel { Margin = new Thickness(0, 30, 0, 0), HorizontalAlignment = HorizontalAlignment.Left };
-                box.Children.Add(new TextBlock
-                {
-                    Text = "Nenhuma obra favoritada ainda.",
-                    FontSize = 16,
-                    FontWeight = FontWeights.SemiBold,
-                    Foreground = Theme.Text,
-                });
-                box.Children.Add(new TextBlock
-                {
-                    Text = "Abra uma obra e toque em ♡ Favoritar para guardá-la aqui.",
-                    FontSize = 13,
-                    Foreground = Theme.Muted,
-                    Margin = new Thickness(0, 6, 0, 14),
-                });
-                var browse = Theme.Btn("Explorar catálogo", "PrimaryButton");
-                browse.HorizontalAlignment = HorizontalAlignment.Left;
-                browse.Click += (_, _) => _host.ShowCatalog();
-                box.Children.Add(browse);
-                _list.Children.Add(box);
+                _list.Children.Add(Ui.Empty("Nenhuma obra neste filtro."));
                 return;
             }
 
@@ -121,19 +225,45 @@ namespace SoloMangasNative
             }
         }
 
+        private FrameworkElement EmptyState()
+        {
+            var box = new StackPanel { Margin = new Thickness(0, 30, 0, 0), HorizontalAlignment = HorizontalAlignment.Left };
+            box.Children.Add(new TextBlock
+            {
+                Text = "Nenhuma obra favoritada ainda.",
+                FontSize = 16,
+                FontWeight = FontWeights.SemiBold,
+                Foreground = Theme.Text,
+            });
+            box.Children.Add(new TextBlock
+            {
+                Text = "Abra uma obra e toque em ♡ Favoritar para guardá-la aqui.",
+                FontSize = 13,
+                Foreground = Theme.Muted,
+                Margin = new Thickness(0, 6, 0, 14),
+            });
+            var browse = Theme.Btn("Explorar catálogo", "PrimaryButton");
+            browse.HorizontalAlignment = HorizontalAlignment.Left;
+            browse.Click += (_, _) => _host.ShowCatalog();
+            box.Children.Add(browse);
+            return box;
+        }
+
         private Border BuildRow(FavEntry entry)
         {
             var hist = LocalStore.Instance.GetHistory(entry.Source, entry.Id);
             var row = new Border
             {
                 Background = Theme.Panel,
-                BorderBrush = Theme.Line,
+                BorderBrush = entry.NewChapters > 0 ? Theme.AccentLine : Theme.Line,
                 BorderThickness = new Thickness(1),
                 CornerRadius = new CornerRadius(13),
                 Padding = new Thickness(10),
                 Margin = new Thickness(0, 0, 0, 10),
                 Cursor = Cursors.Hand,
-                ToolTip = "Abrir " + entry.Title,
+                ToolTip = string.IsNullOrEmpty(entry.ScanError)
+                    ? "Abrir " + entry.Title
+                    : "Abrir " + entry.Title + "\nÚltima verificação falhou: " + entry.ScanError,
             };
 
             var grid = new Grid();
@@ -175,7 +305,9 @@ namespace SoloMangasNative
                     _ = ImageLoader.LoadAsync(entry.Cover, 160, MangaCard.RefererFor(entry.Source))
                         .ContinueWith(t =>
                         {
-                            if (t.Result != null) Dispatcher.BeginInvoke(new Action(() => img.Source = t.Result));
+                            if (t.Status != System.Threading.Tasks.TaskStatus.RanToCompletion || t.Result == null) return;
+                            var bitmap = t.Result;
+                            Dispatcher.BeginInvoke(new Action(() => img.Source = bitmap));
                         });
                 }
             }
@@ -197,6 +329,10 @@ namespace SoloMangasNative
             var badges = new WrapPanel { Margin = new Thickness(0, 5, 0, 0) };
             badges.Children.Add(Badge(SourceRegistry.Instance.NameOf(entry.Source), Theme.Accent2, Theme.AccentSoft));
             if (entry.Adult) badges.Children.Add(Badge("+18", Theme.Accent2, Theme.DangerSoft));
+            if (entry.NewChapters > 0)
+                badges.Children.Add(Badge(
+                    entry.NewChapters == 1 ? "1 capítulo novo" : entry.NewChapters + " capítulos novos",
+                    Theme.Accent2, Theme.AccentSoft));
             badges.Children.Add(new TextBlock
             {
                 Text = "favoritado em " + entry.Added.ToString("dd/MM/yyyy"),
@@ -275,12 +411,19 @@ namespace SoloMangasNative
             open.Click += (_, _) => _host.ShowManga(entry.Source, entry.Id, entry.Adult);
             actions.Children.Add(open);
 
+            var collect = Theme.Btn("▦", "IconButton");
+            collect.Margin = new Thickness(0, 0, 8, 0);
+            collect.ToolTip = "Guardar em uma coleção";
+            collect.Click += (_, _) => ShowCollectionMenu(collect, entry);
+            actions.Children.Add(collect);
+
             var remove = Theme.Btn("✕", "IconButton");
             remove.ToolTip = "Remover dos favoritos";
             remove.Click += (_, _) =>
             {
                 LocalStore.Instance.RemoveFavorite(entry.Source, entry.Id);
                 _host.Toast("Removido dos favoritos.");
+                _host.UpdateLibraryBadges();
                 Render();
             };
             actions.Children.Add(remove);
@@ -289,13 +432,81 @@ namespace SoloMangasNative
 
             row.Child = grid;
             row.MouseEnter += (_, _) => { row.Background = Theme.Panel2; row.BorderBrush = Theme.AccentLine; };
-            row.MouseLeave += (_, _) => { row.Background = Theme.Panel; row.BorderBrush = Theme.Line; };
+            row.MouseLeave += (_, _) =>
+            {
+                row.Background = Theme.Panel;
+                row.BorderBrush = entry.NewChapters > 0 ? Theme.AccentLine : Theme.Line;
+            };
             row.MouseLeftButtonUp += (_, e) =>
             {
                 if (e.OriginalSource is DependencyObject d && Ui.FindAncestor<Button>(d) != null) return;
                 _host.ShowManga(entry.Source, entry.Id, entry.Adult);
             };
             return row;
+        }
+
+        /// <summary>Menu de colecoes para uma obra do favorito.</summary>
+        private void ShowCollectionMenu(Button anchor, FavEntry entry)
+        {
+            var menu = new ContextMenu();
+            var collections = LocalStore.Instance.Collections;
+
+            if (collections.Count == 0)
+                menu.Items.Add(new MenuItem { Header = "Nenhuma coleção ainda", IsEnabled = false });
+            else
+            {
+                foreach (var c in collections)
+                {
+                    var collection = c;
+                    var item = new MenuItem
+                    {
+                        Header = collection.Name,
+                        IsCheckable = true,
+                        IsChecked = LocalStore.Instance.IsInCollection(collection.Id, entry.Source, entry.Id),
+                    };
+                    item.Click += (_, _) =>
+                    {
+                        var manga = new Manga
+                        {
+                            Source = entry.Source,
+                            Id = entry.Id,
+                            Title = entry.Title,
+                            Cover = entry.Cover,
+                            Url = entry.Url,
+                            Adult = entry.Adult,
+                        };
+                        var added = LocalStore.Instance.ToggleInCollection(collection.Id, manga);
+                        _host.Toast(added
+                            ? "Guardada em \"" + collection.Name + "\"."
+                            : "Removida de \"" + collection.Name + "\".");
+                    };
+                    menu.Items.Add(item);
+                }
+            }
+
+            menu.Items.Add(new Separator());
+            var create = new MenuItem { Header = "Nova coleção…" };
+            create.Click += (_, _) =>
+            {
+                var name = CollectionNameDialog.Ask(Window.GetWindow(this), "Nova coleção", string.Empty);
+                if (name == null) return;
+                var created = LocalStore.Instance.CreateCollection(name);
+                LocalStore.Instance.ToggleInCollection(created.Id, new Manga
+                {
+                    Source = entry.Source,
+                    Id = entry.Id,
+                    Title = entry.Title,
+                    Cover = entry.Cover,
+                    Url = entry.Url,
+                    Adult = entry.Adult,
+                });
+                _host.Toast("Guardada em \"" + created.Name + "\".");
+            };
+            menu.Items.Add(create);
+
+            menu.PlacementTarget = anchor;
+            menu.Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom;
+            menu.IsOpen = true;
         }
 
         private static Border Badge(string text, Brush fg, Brush bg) => new Border

@@ -1,0 +1,7 @@
+2.10.0 — biblioteca: novidades nos favoritos e coleções
+
+• O app avisa quando seus favoritos ganham capítulo novo: selo na barra lateral, na obra e nos capítulos, com aviso do Windows opcional
+• Coleções: listas pessoais independentes dos favoritos, criadas pelo botão ▦ na obra ou na linha do favorito
+• Favoritos e Histórico ganharam filtros e ordenação
+• Nova seção Biblioteca nas Configurações: verificar ao iniciar, avisar no Windows e intervalo da verificação
+• Nada muda nas fontes: as 14 continuam iguais, com tema Natal, neve e login Mangeek

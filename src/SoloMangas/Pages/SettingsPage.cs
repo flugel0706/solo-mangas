@@ -241,6 +241,54 @@ namespace SoloMangasNative
             chapterOrderRow.Actions.Children.Add(chapterOrderBtn);
             root.Children.Add(chapterOrderRow.Box);
 
+            root.Children.Add(Ui.Section("Biblioteca"));
+
+            var libraryRow = new Row("Verificar novidades ao iniciar",
+                "Consulta os favoritos em segundo plano e mostra na barra lateral quantos capítulos saíram.");
+            var libraryBtn = Theme.Btn(LocalStore.Instance.Settings.CheckLibraryOnStartup ? "Ativado" : "Desativado",
+                LocalStore.Instance.Settings.CheckLibraryOnStartup ? "SoftButton" : "GhostButton");
+            libraryBtn.Click += (_, _) =>
+            {
+                var s = LocalStore.Instance.Settings;
+                s.CheckLibraryOnStartup = !s.CheckLibraryOnStartup;
+                LocalStore.Instance.Save();
+                var on = s.CheckLibraryOnStartup;
+                libraryBtn.Content = on ? "Ativado" : "Desativado";
+                libraryBtn.Style = (Style)Application.Current.Resources[on ? "SoftButton" : "GhostButton"];
+            };
+            libraryRow.Actions.Children.Add(libraryBtn);
+            root.Children.Add(libraryRow.Box);
+
+            var notifyRow = new Row("Avisar no Windows",
+                "Mostra um aviso da bandeja quando a verificação encontra capítulos novos. " +
+                "Desligado, a novidade aparece só dentro do app.");
+            var notifyBtn = Theme.Btn(LocalStore.Instance.Settings.NotifyNewChapters ? "Ativado" : "Desativado",
+                LocalStore.Instance.Settings.NotifyNewChapters ? "SoftButton" : "GhostButton");
+            notifyBtn.Click += (_, _) =>
+            {
+                var s = LocalStore.Instance.Settings;
+                s.NotifyNewChapters = !s.NotifyNewChapters;
+                LocalStore.Instance.Save();
+                var on = s.NotifyNewChapters;
+                notifyBtn.Content = on ? "Ativado" : "Desativado";
+                notifyBtn.Style = (Style)Application.Current.Resources[on ? "SoftButton" : "GhostButton"];
+            };
+            notifyRow.Actions.Children.Add(notifyBtn);
+            root.Children.Add(notifyRow.Box);
+
+            var scanRow = new Row("Intervalo da verificação",
+                "De quanto em quanto tempo o app consulta os favoritos sozinho ao abrir.");
+            var scanBtn = Theme.Btn(ScanIntervalLabel(), "GhostButton");
+            scanBtn.Click += (_, _) =>
+            {
+                var s = LocalStore.Instance.Settings;
+                s.LibraryScanHours = NextScanInterval(s.LibraryScanHours);
+                LocalStore.Instance.Save();
+                scanBtn.Content = ScanIntervalLabel();
+            };
+            scanRow.Actions.Children.Add(scanBtn);
+            root.Children.Add(scanRow.Box);
+
             root.Children.Add(Ui.Section("Dados"));
 
             var dataRow = new Row("Pasta de dados", LocalStore.Instance.DataDir);
@@ -343,7 +391,7 @@ namespace SoloMangasNative
                     favRow.Subtitle.Text = LocalStore.Instance.Favorites.Count + " obra(s) salva(s).";
                     _host.Toast("Backup importado: " + result.Favorites + " favorito(s), " +
                         result.History + " no histórico, " + result.Read + " lido(s), " +
-                        result.Positions + " posição(ões).", false);
+                        result.Positions + " posição(ões), " + result.Collections + " item(ns) em coleções.", false);
                 }
                 catch (Exception ex)
                 {
@@ -708,6 +756,23 @@ namespace SoloMangasNative
 
         private static string ChapterOrderLabel() =>
             LocalStore.Instance.Settings.ChapterOrderDesc ? "Último → 1º" : "1º → último";
+
+        private static readonly int[] ScanIntervals = { 1, 3, 6, 12, 24 };
+
+        private static string ScanIntervalLabel()
+        {
+            var hours = LocalStore.Instance.Settings.LibraryScanHours;
+            if (hours <= 1) return "A cada 1 hora";
+            if (hours >= 24) return "Uma vez por dia";
+            return "A cada " + hours + " horas";
+        }
+
+        private static int NextScanInterval(int current)
+        {
+            var index = Array.IndexOf(ScanIntervals, current);
+            if (index < 0) index = Array.IndexOf(ScanIntervals, 6);
+            return ScanIntervals[(index + 1) % ScanIntervals.Length];
+        }
 
     }
 }

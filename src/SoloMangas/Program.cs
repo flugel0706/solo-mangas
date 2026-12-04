@@ -70,6 +70,15 @@ namespace SoloMangasNative
             Theme.Init(app);
             SourceRegistry.Instance.Session.Load();
 
+            // Monta as telas sem abrir janela. Usado pelo script de verificacao
+            // para garantir que nenhuma pagina quebra na construcao.
+            if (args != null && Array.Exists(args,
+                    a => string.Equals(a, "--selftest", StringComparison.OrdinalIgnoreCase)))
+            {
+                Environment.ExitCode = SelfTest.Run();
+                return;
+            }
+
             var window = new MainWindow();
             app.MainWindow = window;
             window.Show();

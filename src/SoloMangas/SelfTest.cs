@@ -1,0 +1,118 @@
+using System;
+using System.IO;
+using System.Text;
+using System.Windows;
+using System.Windows.Controls;
+
+namespace SoloMangasNative
+{
+    /// <summary>
+    /// Monta as telas sem abrir janela, para provar que nenhuma quebra na
+    /// construcao. Chamado com "--selftest" pelo script de verificacao; o
+    /// resultado vai para um arquivo porque o app e WinExe e nao tem console.
+    /// </summary>
+    internal static class SelfTest
+    {
+        public static int Run()
+        {
+            var report = new StringBuilder();
+            var failures = 0;
+
+            void Check(string name, Action build)
+            {
+                try
+                {
+                    build();
+                    report.AppendLine("PASS  " + name);
+                }
+                catch (Exception ex)
+                {
+                    failures++;
+                    report.AppendLine("FALHA " + name + " - " + ex.GetType().Name + ": " + ex.Message);
+                    report.AppendLine("      " + (ex.StackTrace ?? string.Empty).Split('\n')[0].Trim());
+                }
+            }
+
+            void Layout(FrameworkElement element)
+            {
+                element.Measure(new Size(1280, 900));
+                element.Arrange(new Rect(0, 0, 1280, 900));
+                element.UpdateLayout();
+            }
+
+            // Dados minimos: sem isso as telas caem no estado vazio e a montagem
+            // das linhas (que e onde estao as mudancas) nunca roda.
+            try
+            {
+                if (LocalStore.Instance.Favorites.Count == 0)
+                {
+                    LocalStore.Instance.ToggleFavorite(new Manga
+                    {
+                        Source = "mangalivre",
+                        Id = "blue-lock",
+                        Title = "Blue Lock",
+                    });
+                }
+                if (LocalStore.Instance.Collections.Count == 0)
+                {
+                    var created = LocalStore.Instance.CreateCollection("Teste");
+                    LocalStore.Instance.ToggleInCollection(created.Id, new Manga
+                    {
+                        Source = "mangalivre",
+                        Id = "blue-lock",
+                        Title = "Blue Lock",
+                    });
+                }
+            }
+            catch (Exception ex)
+            {
+                failures++;
+                report.AppendLine("FALHA preparar dados - " + ex.Message);
+            }
+
+            MainWindow host = null;
+            Check("MainWindow", () => { host = new MainWindow(); });
+
+            if (host == null)
+            {
+                report.AppendLine("sem host: as telas nao podem ser testadas");
+                return Finish(report, failures + 1);
+            }
+
+            Check("HomePage", () => Layout(new HomePage(host)));
+            Check("CatalogPage", () => Layout(new CatalogPage(host, null, null)));
+            Check("FavoritesPage", () => Layout(new FavoritesPage(host)));
+            Check("HistoryPage", () => Layout(new HistoryPage(host)));
+            Check("CollectionsPage", () => Layout(new CollectionsPage(host)));
+            Check("CollectionPage", () =>
+            {
+                var id = LocalStore.Instance.Collections.Count > 0
+                    ? LocalStore.Instance.Collections[0].Id
+                    : "inexistente";
+                Layout(new CollectionPage(host, id));
+            });
+            Check("CollectionPage inexistente", () => Layout(new CollectionPage(host, "nao-existe")));
+            Check("SettingsPage", () => Layout(new SettingsPage(host)));
+            Check("MangaPage", () => Layout(new MangaPage(host, "mangalivre", "blue-lock", false)));
+
+            return Finish(report, failures);
+        }
+
+        private static int Finish(StringBuilder report, int failures)
+        {
+            report.AppendLine();
+            report.AppendLine(failures == 0 ? "TODAS AS TELAS MONTARAM" : failures + " TELA(S) FALHARAM");
+
+            try
+            {
+                var path = Path.Combine(Path.GetTempPath(), "solo-selftest.txt");
+                File.WriteAllText(path, report.ToString(), new UTF8Encoding(false));
+            }
+            catch
+            {
+            }
+
+            return failures == 0 ? 0 : 1;
+        }
+    }
+}

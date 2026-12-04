@@ -29,7 +29,7 @@ A versão pronta fica na página de **[Releases](releases/latest)**.
 
 | Edição | Arquivo | Tamanho | Requisito |
 |---|---|---|---|
-| Windows x64 | `Solo-Mangas-2.9.9.exe` | ~83 MB | Windows 10/11 x64 - nada para instalar |
+| Windows x64 | `Solo-Mangas-2.10.0.exe` | ~84 MB | Windows 10/11 x64 - nada para instalar |
 | Android | `Solo-Mangas-1.0.2-android.apk` | ~2 MB | Android 7.0+ — instalação manual |
 
 > O executável é autocontido: não precisa de .NET nem de runtime para instalar. O WebView2 usado só na janela de login já vem com o Windows 10/11 (via Edge); sem ele, o login continua funcionando pelo modo link. O APK é universal, assinado e não depende do Play Store.
@@ -37,7 +37,7 @@ A versão pronta fica na página de **[Releases](releases/latest)**.
 **Verificar o hash (PowerShell):**
 
 ```powershell
-Get-FileHash .\Solo-Mangas-2.9.9.exe -Algorithm SHA256
+Get-FileHash .\Solo-Mangas-2.10.0.exe -Algorithm SHA256
 Get-FileHash .\Solo-Mangas-1.0.2-android.apk -Algorithm SHA256
 ```
 
@@ -84,9 +84,16 @@ O hash e o tamanho de cada versão ficam na release e no `update.json`.
 
 ### Biblioteca
 - Favoritos, histórico e posição de leitura por obra.
+- **Capítulos novos**: o app consulta os favoritos em segundo plano e marca o que
+  saiu depois da última visita — selo na barra lateral, na obra e no capítulo, com
+  aviso opcional do Windows.
+- **Coleções**: listas pessoais independentes dos favoritos, criadas pelo botão ▦
+  na obra ou na linha do favorito, e incluídas no backup.
+- Filtros e ordenação em Favoritos (*com novidade*, *em andamento*, *não lidas*) e
+  em Histórico (*hoje*, *7 dias*, *30 dias*).
 - Continuação de onde parou, inclusive entre capítulos.
 - Backup dos dados em JSON e restauração pelo próprio app (**Importar backup**),
-  com mescla de favoritos, histórico, lidos, posições e pesquisas.
+  com mescla de favoritos, histórico, lidos, posições, pesquisas e coleções.
 - Ordem inicial dos capítulos configurável (último → 1º ou 1º → último).
 - Modo +18 global com fontes adultas separadas.
 

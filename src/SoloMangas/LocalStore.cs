@@ -21,6 +21,18 @@ namespace SoloMangasNative
         public bool Adult { get; set; }
         public DateTime Added { get; set; } = DateTime.Now;
 
+        /// <summary>Ultimo capitulo que o usuario ja viu na lista. Base da contagem de novidades.</summary>
+        public string KnownChapterId { get; set; } = string.Empty;
+        public string KnownChapterTitle { get; set; } = string.Empty;
+        /// <summary>Capitulo mais novo devolvido pela fonte na ultima varredura.</summary>
+        public string NewestChapterId { get; set; } = string.Empty;
+        public string NewestChapterTitle { get; set; } = string.Empty;
+        /// <summary>Capitulos lancados depois do ultimo que o usuario viu.</summary>
+        public int NewChapters { get; set; }
+        public DateTime LastScan { get; set; }
+        /// <summary>Motivo da ultima varredura nao ter concluido. Vazio quando deu certo.</summary>
+        public string ScanError { get; set; } = string.Empty;
+
         [JsonIgnore] public string Key => Source + ":" + Id;
     }
 
@@ -47,6 +59,30 @@ namespace SoloMangasNative
         public DateTime Used { get; set; } = DateTime.Now;
 
         [JsonIgnore] public string Key => Source + "\u0001" + Query.ToLowerInvariant();
+    }
+
+    /// <summary>Obra guardada dentro de uma colecao.</summary>
+    public sealed class CollectionItem
+    {
+        public string Source { get; set; } = string.Empty;
+        public string Id { get; set; } = string.Empty;
+        public string Title { get; set; } = string.Empty;
+        public string Cover { get; set; } = string.Empty;
+        public bool Adult { get; set; }
+        public DateTime Added { get; set; } = DateTime.Now;
+
+        [JsonIgnore] public string Key => Source + ":" + Id;
+    }
+
+    /// <summary>Lista pessoal de obras. Nao depende do favorito: a mesma obra pode estar em varias.</summary>
+    public sealed class Collection
+    {
+        public string Id { get; set; } = Guid.NewGuid().ToString("N");
+        public string Name { get; set; } = "Nova colecao";
+        public DateTime Created { get; set; } = DateTime.Now;
+        public List<CollectionItem> Items { get; set; } = new List<CollectionItem>();
+
+        [JsonIgnore] public string Key => Id;
     }
 
     public sealed class AppSettings
@@ -85,6 +121,14 @@ namespace SoloMangasNative
         public string Theme { get; set; } = "natal";
         /// <summary>Neve caindo na janela quando o tema Natal vermelho esta ativo.</summary>
         public bool NatalSnow { get; set; } = true;
+        /// <summary>Varre os favoritos atras de capitulos novos ao abrir o app.</summary>
+        public bool CheckLibraryOnStartup { get; set; } = true;
+        /// <summary>Avisa no Windows quando a varredura encontra capitulos novos.</summary>
+        public bool NotifyNewChapters { get; set; } = true;
+        /// <summary>Intervalo minimo, em horas, entre varreduras automaticas da biblioteca.</summary>
+        public int LibraryScanHours { get; set; } = 6;
+        /// <summary>Momento da ultima varredura completa da biblioteca.</summary>
+        public DateTime LastLibraryScan { get; set; }
     }
 
     /// <summary>Resumo do que foi importado de um backup.</summary>
@@ -95,8 +139,9 @@ namespace SoloMangasNative
         public int Read { get; set; }
         public int Positions { get; set; }
         public int Searches { get; set; }
+        public int Collections { get; set; }
         public int Skipped { get; set; }
-        public int Total => Favorites + History + Read + Positions + Searches;
+        public int Total => Favorites + History + Read + Positions + Searches + Collections;
     }
 
     /// <summary>Estado local: favoritos, historico, lidos, posicoes e configuracoes.</summary>
@@ -110,6 +155,7 @@ namespace SoloMangasNative
             public List<FavEntry> Favorites { get; set; } = new List<FavEntry>();
             public List<HistoryEntry> History { get; set; } = new List<HistoryEntry>();
             public List<SearchEntry> Searches { get; set; } = new List<SearchEntry>();
+            public List<Collection> Collections { get; set; } = new List<Collection>();
             public List<string> Read { get; set; } = new List<string>();
             public Dictionary<string, double> Positions { get; set; } = new Dictionary<string, double>();
         }
@@ -125,9 +171,20 @@ namespace SoloMangasNative
         private HashSet<string> _readSet = new HashSet<string>(StringComparer.Ordinal);
         private int _savePending;
 
-        public string DataDir { get; } = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-            "SoloMangas");
+        /// <summary>
+        /// Pasta do store.json. SOLO_DATA_DIR permite apontar para outra pasta,
+        /// usado pelos testes e por quem quer o app portatil em um pendrive.
+        /// </summary>
+        public string DataDir { get; } = ResolveDataDir();
+
+        private static string ResolveDataDir()
+        {
+            var custom = Environment.GetEnvironmentVariable("SOLO_DATA_DIR");
+            if (!string.IsNullOrWhiteSpace(custom)) return Path.GetFullPath(custom.Trim());
+            return Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+                "SoloMangas");
+        }
 
         public string StoreFile => Path.Combine(DataDir, "store.json");
 
@@ -147,8 +204,10 @@ namespace SoloMangasNative
                     _state.Favorites ??= new List<FavEntry>();
                     _state.History ??= new List<HistoryEntry>();
                     _state.Searches ??= new List<SearchEntry>();
+                    _state.Collections ??= new List<Collection>();
                     _state.Read ??= new List<string>();
                     _state.Positions ??= new Dictionary<string, double>();
+                    NormalizeCollections();
                     RepairLegacyText();
                     _readSet = new HashSet<string>(_state.Read, StringComparer.Ordinal);
                 }
@@ -156,6 +215,26 @@ namespace SoloMangasNative
                 {
                     // estado corrompido: segue com o padrao, sem derrubar o app
                 }
+            }
+        }
+
+        /// <summary>
+        /// Conserta colecoes vindas de um store antigo ou editado a mao: id repetido,
+        /// nome em branco ou lista nula quebrariam a tela de colecoes.
+        /// </summary>
+        private void NormalizeCollections()
+        {
+            _state.Collections.RemoveAll(c => c == null);
+            var seen = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var c in _state.Collections)
+            {
+                c.Items ??= new List<CollectionItem>();
+                c.Items.RemoveAll(i =>
+                    i == null || string.IsNullOrWhiteSpace(i.Source) || string.IsNullOrWhiteSpace(i.Id));
+                if (string.IsNullOrWhiteSpace(c.Id) || seen.Contains(c.Id))
+                    c.Id = Guid.NewGuid().ToString("N");
+                seen.Add(c.Id);
+                c.Name = CleanName(c.Name);
             }
         }
 
@@ -322,6 +401,208 @@ namespace SoloMangasNative
                     f.Source.Equals(source, StringComparison.OrdinalIgnoreCase) && f.Id == id);
                 SaveSoon();
             }
+        }
+
+        /// <summary>Total de capitulos novos somando todos os favoritos.</summary>
+        public int UnseenCount
+        {
+            get { lock (_gate) return _state.Favorites.Sum(f => f.NewChapters); }
+        }
+
+        public FavEntry GetFavorite(string source, string id)
+        {
+            lock (_gate)
+                return _state.Favorites.FirstOrDefault(f =>
+                    f.Source.Equals(source, StringComparison.OrdinalIgnoreCase) && f.Id == id);
+        }
+
+        /// <summary>
+        /// Resultado de uma varredura numa obra. A primeira varredura apenas grava a
+        /// linha de base; a partir dela, novidade e o que saiu depois do capitulo visto.
+        /// </summary>
+        public void SetFavoriteScan(string source, string id, List<Chapter> chapters, string error)
+        {
+            lock (_gate)
+            {
+                var fav = _state.Favorites.FirstOrDefault(f =>
+                    f.Source.Equals(source, StringComparison.OrdinalIgnoreCase) && f.Id == id);
+                if (fav == null) return;
+
+                fav.LastScan = DateTime.Now;
+                fav.ScanError = error ?? string.Empty;
+                if (chapters == null || chapters.Count == 0) return;
+
+                var list = ChapterOrder.Ascending(chapters);
+                var newest = list[list.Count - 1];
+                fav.NewestChapterId = newest.Id;
+                fav.NewestChapterTitle = newest.Title;
+
+                if (string.IsNullOrEmpty(fav.KnownChapterId))
+                {
+                    fav.KnownChapterId = newest.Id;
+                    fav.KnownChapterTitle = newest.Title;
+                    fav.NewChapters = 0;
+                    return;
+                }
+
+                var index = list.FindIndex(c => string.Equals(c.Id, fav.KnownChapterId, StringComparison.Ordinal));
+                if (index < 0)
+                {
+                    // A fonte renumerou ou trocou os ids: recalibra sem alarme falso.
+                    fav.KnownChapterId = newest.Id;
+                    fav.KnownChapterTitle = newest.Title;
+                    fav.NewChapters = 0;
+                    return;
+                }
+
+                fav.NewChapters = Math.Max(0, list.Count - 1 - index);
+            }
+        }
+
+        /// <summary>
+        /// Marca a lista de capitulos como vista: o usuario abriu a obra, entao o que
+        /// existe hoje deixa de contar como novidade a partir de agora.
+        /// </summary>
+        public void MarkFavoriteSeen(string source, string id, IEnumerable<Chapter> chapters)
+        {
+            lock (_gate)
+            {
+                var fav = _state.Favorites.FirstOrDefault(f =>
+                    f.Source.Equals(source, StringComparison.OrdinalIgnoreCase) && f.Id == id);
+                if (fav == null) return;
+
+                var list = ChapterOrder.Ascending(chapters);
+                if (list.Count == 0) return;
+                var newest = list[list.Count - 1];
+                if (fav.KnownChapterId == newest.Id && fav.NewChapters == 0) return;
+
+                fav.KnownChapterId = newest.Id;
+                fav.KnownChapterTitle = newest.Title;
+                fav.NewestChapterId = newest.Id;
+                fav.NewestChapterTitle = newest.Title;
+                fav.NewChapters = 0;
+                SaveSoon();
+            }
+        }
+
+        // ---------------- Colecoes ----------------
+        public IReadOnlyList<Collection> Collections
+        {
+            get
+            {
+                lock (_gate)
+                    return _state.Collections
+                        .OrderBy(c => c.Name, StringComparer.CurrentCultureIgnoreCase)
+                        .ToList();
+            }
+        }
+
+        public Collection GetCollection(string id)
+        {
+            lock (_gate) return _state.Collections.FirstOrDefault(c => c.Id == id);
+        }
+
+        public Collection CreateCollection(string name)
+        {
+            lock (_gate)
+            {
+                var created = new Collection { Name = CleanName(name), Created = DateTime.Now };
+                _state.Collections.Add(created);
+                SaveSoon();
+                return created;
+            }
+        }
+
+        public void RenameCollection(string id, string name)
+        {
+            lock (_gate)
+            {
+                var hit = _state.Collections.FirstOrDefault(c => c.Id == id);
+                if (hit == null) return;
+                hit.Name = CleanName(name);
+                SaveSoon();
+            }
+        }
+
+        public void DeleteCollection(string id)
+        {
+            lock (_gate)
+            {
+                _state.Collections.RemoveAll(c => c.Id == id);
+                SaveSoon();
+            }
+        }
+
+        public bool IsInCollection(string collectionId, string source, string id)
+        {
+            lock (_gate)
+            {
+                var hit = _state.Collections.FirstOrDefault(c => c.Id == collectionId);
+                return hit != null && hit.Items.Any(i =>
+                    i.Source.Equals(source, StringComparison.OrdinalIgnoreCase) && i.Id == id);
+            }
+        }
+
+        /// <summary>Adiciona ou remove a obra da colecao. Devolve true quando adicionou.</summary>
+        public bool ToggleInCollection(string collectionId, Manga manga)
+        {
+            if (manga == null) return false;
+            lock (_gate)
+            {
+                var hit = _state.Collections.FirstOrDefault(c => c.Id == collectionId);
+                if (hit == null) return false;
+
+                var existing = hit.Items.FirstOrDefault(i =>
+                    i.Source.Equals(manga.Source, StringComparison.OrdinalIgnoreCase) && i.Id == manga.Id);
+                if (existing != null)
+                {
+                    hit.Items.Remove(existing);
+                    SaveSoon();
+                    return false;
+                }
+
+                hit.Items.Add(new CollectionItem
+                {
+                    Source = manga.Source,
+                    Id = manga.Id,
+                    Title = manga.Title,
+                    Cover = manga.Cover,
+                    Adult = manga.Adult,
+                    Added = DateTime.Now,
+                });
+                SaveSoon();
+                return true;
+            }
+        }
+
+        public void RemoveFromCollection(string collectionId, string source, string id)
+        {
+            lock (_gate)
+            {
+                var hit = _state.Collections.FirstOrDefault(c => c.Id == collectionId);
+                if (hit == null) return;
+                hit.Items.RemoveAll(i =>
+                    i.Source.Equals(source, StringComparison.OrdinalIgnoreCase) && i.Id == id);
+                SaveSoon();
+            }
+        }
+
+        /// <summary>Colecoes em que a obra esta, na ordem do nome.</summary>
+        public IReadOnlyList<Collection> CollectionsOf(string source, string id)
+        {
+            lock (_gate)
+                return _state.Collections
+                    .Where(c => c.Items.Any(i =>
+                        i.Source.Equals(source, StringComparison.OrdinalIgnoreCase) && i.Id == id))
+                    .OrderBy(c => c.Name, StringComparer.CurrentCultureIgnoreCase)
+                    .ToList();
+        }
+
+        private static string CleanName(string name)
+        {
+            var text = Regex.Replace((name ?? string.Empty).Trim(), @"\s+", " ");
+            if (text.Length == 0) return "Colecao";
+            return text.Length <= 60 ? text : text.Substring(0, 60).TrimEnd();
         }
 
         // ---------------- Lidos ----------------
@@ -497,6 +778,7 @@ namespace SoloMangasNative
                 LimitArray(root, "History", 5000);
                 LimitArray(root, "Read", 20000);
                 LimitArray(root, "Searches", 2000);
+                LimitArray(root, "Collections", 200);
                 LimitObject(root, "Positions", 20000);
 
                 var result = new ImportResult();
@@ -650,6 +932,70 @@ namespace SoloMangasNative
                         }
                         if (_state.Searches.Count > 200)
                             _state.Searches = _state.Searches.OrderByDescending(s => s.Used).Take(150).ToList();
+                    }
+
+                    // -------- colecoes --------
+                    if (root.TryGetProperty("Collections", out var cols) && cols.ValueKind == JsonValueKind.Array)
+                    {
+                        foreach (var el in cols.EnumerateArray())
+                        {
+                            if (el.ValueKind != JsonValueKind.Object)
+                            {
+                                result.Skipped++;
+                                continue;
+                            }
+
+                            var rawName = Text(el, "Name");
+                            if (string.IsNullOrWhiteSpace(rawName))
+                            {
+                                result.Skipped++;
+                                continue;
+                            }
+                            var name = CleanName(rawName);
+
+                            // Mescla por nome: importar duas vezes nao duplica a colecao.
+                            var target = _state.Collections.FirstOrDefault(c =>
+                                c.Name.Equals(name, StringComparison.CurrentCultureIgnoreCase));
+                            if (target == null)
+                            {
+                                target = new Collection
+                                {
+                                    Name = name,
+                                    Created = Date(el, "Created") ?? DateTime.Now,
+                                };
+                                _state.Collections.Add(target);
+                            }
+
+                            if (!el.TryGetProperty("Items", out var items) || items.ValueKind != JsonValueKind.Array)
+                                continue;
+
+                            foreach (var it in items.EnumerateArray())
+                            {
+                                var source = Text(it, "Source");
+                                var id = Text(it, "Id");
+                                if (string.IsNullOrWhiteSpace(source) || string.IsNullOrWhiteSpace(id))
+                                {
+                                    result.Skipped++;
+                                    continue;
+                                }
+                                if (target.Items.Any(i =>
+                                    i.Source.Equals(source, StringComparison.OrdinalIgnoreCase) && i.Id == id))
+                                {
+                                    result.Skipped++;
+                                    continue;
+                                }
+                                target.Items.Add(new CollectionItem
+                                {
+                                    Source = source,
+                                    Id = id,
+                                    Title = Text(it, "Title"),
+                                    Cover = Text(it, "Cover"),
+                                    Adult = Bool(it, "Adult"),
+                                    Added = Date(it, "Added") ?? DateTime.Now,
+                                });
+                                result.Collections++;
+                            }
+                        }
                     }
 
                     Save();

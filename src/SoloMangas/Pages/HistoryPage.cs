@@ -167,8 +167,11 @@ namespace SoloMangasNative
             foreach (var h in entries)
             {
                 var entry = h;
-                var bucket = Bucket(entry.Updated);
-                if (bucket != lastBucket)
+
+                // Em A-Z o agrupamento por periodo se repete a cada linha, entao o
+                // cabecalho so aparece quando a lista esta em ordem de recencia.
+                var bucket = _sort == 0 ? Bucket(entry.Updated) : string.Empty;
+                if (bucket.Length > 0 && bucket != lastBucket)
                 {
                     lastBucket = bucket;
                     _list.Children.Add(Ui.Section(bucket));

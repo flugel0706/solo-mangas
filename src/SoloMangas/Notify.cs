@@ -15,13 +15,14 @@ namespace SoloMangasNative
     {
         private static NotifyIcon _icon;
         private static bool _unavailable;
+        private static bool _shutdown;
 
         /// <summary>Falso quando o sistema recusou a bandeja nesta sessao.</summary>
         public static bool Available => !_unavailable;
 
         public static void NewChapters(int count, string summary)
         {
-            if (count <= 0) return;
+            if (count <= 0 || _shutdown) return;
             if (!LocalStore.Instance.Settings.NotifyNewChapters) return;
 
             try
@@ -47,6 +48,9 @@ namespace SoloMangasNative
         {
             try
             {
+                // Uma varredura pode terminar depois do fechamento; sem esta
+                // trava ela recriaria o icone na bandeja de um app que ja saiu.
+                _shutdown = true;
                 if (_icon == null) return;
                 _icon.Visible = false;
                 _icon.Dispose();
@@ -59,7 +63,7 @@ namespace SoloMangasNative
 
         private static NotifyIcon EnsureIcon()
         {
-            if (_unavailable) return null;
+            if (_unavailable || _shutdown) return null;
             if (_icon != null) return _icon;
 
             try

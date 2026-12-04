@@ -18,6 +18,21 @@ namespace SoloMangasNative
             var report = new StringBuilder();
             var failures = 0;
 
+            // O teste cria favorito e colecao para exercitar as linhas das telas.
+            // Sem SOLO_DATA_DIR isso cairia no store real do usuario.
+            var defaultDir = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SoloMangas");
+            if (string.Equals(
+                    Path.GetFullPath(LocalStore.Instance.DataDir).TrimEnd(Path.DirectorySeparatorChar),
+                    Path.GetFullPath(defaultDir).TrimEnd(Path.DirectorySeparatorChar),
+                    StringComparison.OrdinalIgnoreCase))
+            {
+                report.AppendLine("RECUSADO: --selftest escreve dados de teste.");
+                report.AppendLine("Aponte SOLO_DATA_DIR para uma pasta temporaria antes de rodar:");
+                report.AppendLine("  $env:SOLO_DATA_DIR = \"$env:TEMP\\solo-selftest-data\"");
+                return Finish(report, 1, "TESTE NAO EXECUTADO");
+            }
+
             void Check(string name, Action build)
             {
                 try
@@ -98,10 +113,12 @@ namespace SoloMangasNative
             return Finish(report, failures);
         }
 
-        private static int Finish(StringBuilder report, int failures)
+        private static int Finish(StringBuilder report, int failures, string footer = null)
         {
             report.AppendLine();
-            report.AppendLine(failures == 0 ? "TODAS AS TELAS MONTARAM" : failures + " TELA(S) FALHARAM");
+            report.AppendLine(footer ?? (failures == 0
+                ? "TODAS AS TELAS MONTARAM"
+                : failures + " TELA(S) FALHARAM"));
 
             try
             {

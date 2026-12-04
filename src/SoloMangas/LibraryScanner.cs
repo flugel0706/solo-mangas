@@ -105,12 +105,16 @@ namespace SoloMangasNative
                         if (chapters == null || chapters.Count == 0)
                             error = "A fonte não devolveu capítulos.";
                     }
-                    catch (OperationCanceledException)
+                    catch (OperationCanceledException) when (token.IsCancellationRequested)
                     {
+                        // Cancelamento pedido por nos: aborta o lote inteiro.
                         throw;
                     }
                     catch (Exception ex)
                     {
+                        // Timeout interno de uma fonte tambem chega aqui como
+                        // OperationCanceledException. Vira erro daquela obra, nao
+                        // do lote inteiro.
                         error = ex.Message;
                         Log.Write("library: " + fav.Source + ":" + fav.Id + " — " + ex.Message);
                     }
@@ -144,7 +148,14 @@ namespace SoloMangasNative
                     });
                 }).ConfigureAwait(false);
 
-                store.Settings.LastLibraryScan = DateTime.Now;
+                // Se nenhuma fonte respondeu, a varredura nao conta como feita:
+                // senao abrir o app sem internet empurraria a proxima tentativa
+                // por horas, mesmo com a rede de volta.
+                if (failed < targets.Count)
+                    store.Settings.LastLibraryScan = DateTime.Now;
+                else
+                    Log.Write("library: nenhuma fonte respondeu; a proxima abertura tenta de novo");
+
                 store.Save();
 
                 result.Checked = done;
@@ -159,6 +170,10 @@ namespace SoloMangasNative
             }
             catch (OperationCanceledException)
             {
+                // O que ja foi verificado fica gravado; cancelar nao joga o
+                // trabalho fora nem deixa o contador de novidades so na memoria.
+                try { LocalStore.Instance.Save(); } catch { }
+
                 var canceled = new LibraryScanResult { Canceled = true, Summary = "Verificação cancelada." };
                 Completed?.Invoke(canceled);
                 return canceled;

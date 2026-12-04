@@ -607,7 +607,9 @@ namespace SoloMangasNative
             b.Foreground = isNew || current ? Theme.Accent2 : (read ? Theme.Muted : Theme.Text);
             b.BorderBrush = isNew || current ? Theme.AccentLine : Theme.Line;
             b.FontWeight = isNew || current ? FontWeights.SemiBold : FontWeights.Normal;
-            if (isNew) b.ToolTip = "Lançado depois da sua última visita";
+            b.ToolTip = isNew
+                ? "Lançado depois da sua última visita"
+                : (string.IsNullOrWhiteSpace(chapter.Date) ? null : "Lançado em " + chapter.Date);
         }
 
         /// <summary>Marca quais capitulos vieram depois do ultimo que o usuario viu.</summary>

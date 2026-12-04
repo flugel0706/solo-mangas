@@ -1086,6 +1086,10 @@ namespace SoloMangasNative
                 UpdateLibraryBadges();
                 Log.Write("library: inicio — " + result.Summary);
 
+                // Se o usuario ja esta em Favoritos, a lista aberta ficaria com os
+                // contadores antigos ate navegar de novo.
+                if (_host.Content is FavoritesPage favorites) favorites.Refresh();
+
                 if (result.NewChapters > 0)
                     Notify.NewChapters(result.NewChapters, result.Summary);
             }

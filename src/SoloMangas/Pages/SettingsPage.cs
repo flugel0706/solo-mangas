@@ -305,7 +305,7 @@ namespace SoloMangasNative
             dataRow.Actions.Children.Add(openFolder);
             root.Children.Add(dataRow.Box);
 
-            var backupRow = new Row("Backup dos dados", "Exporta favoritos, histórico, posições e preferências em um arquivo .json.");
+            var backupRow = new Row("Backup dos dados", "Exporta favoritos, coleções, histórico, posições e preferências em um arquivo .json.");
             var backup = Theme.Btn("Exportar backup", "GhostButton");
             backup.Click += (_, _) =>
             {

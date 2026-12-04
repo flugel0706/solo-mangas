@@ -109,7 +109,11 @@ namespace SoloMangasNative
 
         private void VerifyNews()
         {
-            if (LibraryScanner.IsRunning) return;
+            if (LibraryScanner.IsRunning)
+            {
+                _host.Toast("A verificação já está em andamento.");
+                return;
+            }
             _ = RunScanAsync();
         }
 

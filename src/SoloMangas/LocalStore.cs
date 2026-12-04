@@ -430,7 +430,13 @@ namespace SoloMangasNative
 
                 fav.LastScan = DateTime.Now;
                 fav.ScanError = error ?? string.Empty;
-                if (chapters == null || chapters.Count == 0) return;
+                if (chapters == null || chapters.Count == 0)
+                {
+                    // Guarda pelo menos a data e o erro: se o app fechar no meio
+                    // da varredura, o resultado nao se perde.
+                    SaveSoon();
+                    return;
+                }
 
                 var list = ChapterOrder.Ascending(chapters);
                 var newest = list[list.Count - 1];
@@ -442,6 +448,7 @@ namespace SoloMangasNative
                     fav.KnownChapterId = newest.Id;
                     fav.KnownChapterTitle = newest.Title;
                     fav.NewChapters = 0;
+                    SaveSoon();
                     return;
                 }
 
@@ -452,10 +459,12 @@ namespace SoloMangasNative
                     fav.KnownChapterId = newest.Id;
                     fav.KnownChapterTitle = newest.Title;
                     fav.NewChapters = 0;
+                    SaveSoon();
                     return;
                 }
 
                 fav.NewChapters = Math.Max(0, list.Count - 1 - index);
+                SaveSoon();
             }
         }
 

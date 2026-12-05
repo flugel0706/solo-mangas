@@ -127,8 +127,12 @@ if (-not $tagExists) {
 }
 
 # ---------------------------------------------------------------- release
+$eapAnterior = $ErrorActionPreference
+$ErrorActionPreference = 'Continue'
 $null = gh release view $tag --repo $Repo 2>$null
-if ($LASTEXITCODE -eq 0) {
+$releaseExiste = ($LASTEXITCODE -eq 0)
+$ErrorActionPreference = $eapAnterior
+if ($releaseExiste) {
     Write-Host "==> Release $tag ja existe; assets preservados" -ForegroundColor Yellow
 } else {
     $title = "Solo Mang" + [char]0x00E1 + "s Android $Version"

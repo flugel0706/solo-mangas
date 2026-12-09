@@ -28,3 +28,6 @@ Desktop.ini
 
 # Local Netlify folder
 .netlify
+
+# Estado local do Cloudflare Pages (cache de deploy)
+.wrangler/

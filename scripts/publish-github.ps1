@@ -115,6 +115,16 @@ try {
         throw "A tag $Tag não corresponde à versão $version do csproj."
     }
 
+    # A landing page tem versao e links de download escritos a mao. Avisa se
+    # ela ainda anuncia outra versao, para o site ao vivo nao ficar para tras.
+    $indexPath = Join-Path $root 'site/index.html'
+    if (Test-Path -LiteralPath $indexPath) {
+        $indexHtml = Get-Content -LiteralPath $indexPath -Raw -Encoding UTF8
+        if ($indexHtml -notmatch [regex]::Escape($version)) {
+            Write-Warning "site\index.html nao menciona a versao $version; atualize a landing page antes do deploy."
+        }
+    }
+
     # ---------------------------------------------------------------- git
     # O git escreve progresso e avisos de CRLF em stderr; com
     # $ErrorActionPreference = 'Stop' isso vira erro terminante e derruba a
@@ -274,10 +284,19 @@ try {
         if ($LASTEXITCODE -ne 0) { throw 'Falha ao publicar o site (gh-pages).' }
     }
 
+    # O endereco divulgado agora e o Cloudflare Pages: publica o mesmo site\
+    # la tambem, para o dominio ao vivo nao ficar para tras.
+    $cloudflareScript = Join-Path $root 'scripts/publish-cloudflare.ps1'
+    if (Test-Path -LiteralPath $cloudflareScript) {
+        & $cloudflareScript
+        if ($LASTEXITCODE -ne 0) { throw 'Falha ao publicar o site (Cloudflare Pages).' }
+    }
+
     Write-Host ""
     Write-Host "Repositório: https://github.com/$login/$RepoName" -ForegroundColor Green
     Write-Host "Release:     https://github.com/$login/$RepoName/releases/tag/$Tag" -ForegroundColor Green
-    Write-Host "Site:        https://$login.github.io/$RepoName/" -ForegroundColor Green
+    Write-Host "Site:        https://solo-mangas.pages.dev" -ForegroundColor Green
+    Write-Host "Espelho:     https://$login.github.io/$RepoName/" -ForegroundColor Green
 }
 finally {
     Pop-Location

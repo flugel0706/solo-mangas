@@ -152,6 +152,15 @@ if (Test-Path -LiteralPath $siteScript) {
     if ($LASTEXITCODE -ne 0) { throw 'Falha ao publicar o site (gh-pages).' }
 }
 
+# O endereco divulgado agora e o Cloudflare Pages: publica o mesmo site\
+# la tambem, para o dominio ao vivo nao ficar para tras.
+$cloudflareScript = Join-Path $root 'scripts\publish-cloudflare.ps1'
+if (Test-Path -LiteralPath $cloudflareScript) {
+    & $cloudflareScript
+    if ($LASTEXITCODE -ne 0) { throw 'Falha ao publicar o site (Cloudflare Pages).' }
+}
+
 Write-Host ""
 Write-Host "Release: https://github.com/$Repo/releases/tag/$tag" -ForegroundColor Green
-Write-Host "Site:    https://flugel0706.github.io/solo-mangas/" -ForegroundColor Green
+Write-Host "Site:    https://solo-mangas.pages.dev" -ForegroundColor Green
+Write-Host "Espelho: https://flugel0706.github.io/solo-mangas/" -ForegroundColor Green

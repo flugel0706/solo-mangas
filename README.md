@@ -11,7 +11,7 @@
 [![x64](https://img.shields.io/badge/arquitetura-x64-64748b)](#requisitos)
 [![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-22c55e)](LICENSE)
 
-[Download](#download) · [Site](https://flugel0706.github.io/solo-mangas/) · [Recursos](#recursos) · [Fontes](#fontes) · [Atualizações](#atualizações-integradas) · [Compilar](#compilar-do-c%C3%B3digo-fonte) · [FAQ](docs/faq.md)
+[Download](#download) · [Site](https://solo-mangas.pages.dev/) · [Recursos](#recursos) · [Fontes](#fontes) · [Atualizações](#atualizações-integradas) · [Compilar](#compilar-do-c%C3%B3digo-fonte) · [FAQ](docs/faq.md)
 
 <img src="site/assets/screenshots/home.png" alt="Tela inicial do Solo Mangás com o tema Call of Duty" width="900">
 
@@ -240,7 +240,7 @@ solo-mangas/
 │  └─ Shared/                APIs Mangeek/Manhastro/Ler Mangá, HTTP, sessão e caminhos
 ├─ site/                     landing page (screenshots, update.json)
 ├─ docs/                     uso, fontes, atualizações, compilação, arquitetura e FAQ
-├─ scripts/                  build e publicação no GitHub
+├─ scripts/                  build e publicação (GitHub Releases, Pages e Cloudflare)
 └─ .github/workflows/        CI e release automática por tag
 ```
 

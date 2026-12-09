@@ -29,7 +29,7 @@ A versão pronta fica na página de **[Releases](releases/latest)**.
 
 | Edição | Arquivo | Tamanho | Requisito |
 |---|---|---|---|
-| Windows x64 | `Solo-Mangas-2.12.1.exe` | ~84 MB | Windows 10/11 x64 - nada para instalar |
+| Windows x64 | `Solo-Mangas-2.12.2.exe` | ~84 MB | Windows 10/11 x64 - nada para instalar |
 | Android | `Solo-Mangas-1.2.0-android.apk` | ~3,9 MB | Android 7.0+ — instalação manual |
 
 > O executável é autocontido: não precisa de .NET nem de runtime para instalar. O APK é universal, assinado e não depende do Play Store.
@@ -37,7 +37,7 @@ A versão pronta fica na página de **[Releases](releases/latest)**.
 **Verificar o hash (PowerShell):**
 
 ```powershell
-Get-FileHash .\Solo-Mangas-2.12.1.exe -Algorithm SHA256
+Get-FileHash .\Solo-Mangas-2.12.2.exe -Algorithm SHA256
 Get-FileHash .\Solo-Mangas-1.2.0-android.apk -Algorithm SHA256
 ```
 
@@ -126,6 +126,7 @@ O hash e o tamanho de cada versão ficam na release e no `update.json`.
 
 | Fonte | Catálogo | Busca | Gêneros | +18 | Login |
 |---|---|---|---|---|---|
+| **Mangeek** | API JSON assinada | sim | do site | sim | **sim (Google)** |
 | **Better Mangá** | API JSON aberta | sim | formatos | sim | não |
 | **Manhastro** | API pública | sim | 46 gêneros | sim | não |
 | **MangaDex** | API pública (PT-BR) | sim | traduzidos | sim | não |
@@ -140,10 +141,13 @@ O hash e o tamanho de cada versão ficam na release e no `update.json`.
 | **HQ Desejo** | catálogo próprio | sim | do site | só +18 | não |
 | **MangaDex +18** | API pública | sim | traduzidos | só +18 | não |
 
-O **Mangeek** e o **Suki Mangás** saíram do ar em 09/12/2026 e não aparecem mais
-no app. Quem tinha um deles salvo como última fonte cai automaticamente na
-primeira fonte visível. O código dos dois continua compilado, fora do registro;
-o fluxo de login só é montado quando alguma fonte declara `SupportsLogin`.
+O **Mangeek** voltou ao primeiro lugar na 2.12.2: a API responde em `http://` e
+exige a assinatura `nonce`+`md5` que o app original gera — sem ela, toda rota
+devolve 404, e foi por isso que a primeira medição de 09/12/2026 o deu como fora
+do ar. O **Suki Mangás**, não: não atende nem o catálogo desde 09/12/2026, e
+continua compilado, fora do registro. Quem tinha `suki` salvo como última fonte
+cai automaticamente na primeira fonte visível. O fluxo de login só é montado
+quando alguma fonte declara `SupportsLogin` — hoje só o Mangeek.
 
 Medição de catálogo em 09/12/2026 e detalhes de cada adaptador em
 **[docs/fontes.md](docs/fontes.md)**.
@@ -198,12 +202,12 @@ A partir da **2.9.3** o manifesto precisa ser servido por **HTTPS** e vir acompa
 
 A chave privada nunca vai para o repositório. Detalhes em **[docs/security-2.9.3.md](docs/security-2.9.3.md)**.
 
-## Login Mangeek (dormente)
+## Login Mangeek (ativo desde a 2.12.2)
 
-> O Mangeek saiu do ar em 09/12/2026 e não está mais no registro de fontes.
-> Nenhuma fonte declara `SupportsLogin`, então o botão **Conta** não é montado e
-> este fluxo só volta a existir se o servidor responder de novo e a fonte for
-> registrada. O código fica documentado porque é ele que descreve o OAuth do app.
+> O Mangeek voltou ao registro em 01 na 2.12.2, e é a única fonte que declara
+> `SupportsLogin` — é ele que monta o botão **Conta**. O que eu medi como "fora
+> do ar" era `https://` (porta 443 fechada) e a rota sem `nonce`: a API usa
+> `http://` e assinatura. Sem login, catálogo, busca, ficha e leitura funcionam.
 
 1. **Entrar com Google** abre a janela de login do próprio app (WebView2) na escolha de conta do Google.
 2. Ao escolher a conta, o Google redireciona para `https://geekstations.com.br/api/v1/oauth/google/callback?code=...`. Esse host não responde na porta 443, então a navegação é **cancelada antes de sair para a rede**: o app lê o `code` da própria URL e faz a troca por HTTP, direto no backend.

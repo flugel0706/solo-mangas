@@ -17,10 +17,15 @@
   -->
   <ItemGroup>
     <Compile Include="Program.cs" />
+    <Compile Include="..\SourceBench\LogStub.cs" Link="LogStub.cs" />
     <Compile Include="..\..\src\SoloMangas\ISource.cs" Link="ISource.cs" />
     <Compile Include="..\..\src\SoloMangas\Models.cs" Link="Models.cs" />
     <Compile Include="..\..\src\SoloMangas\Sources\BetterMangaSource.cs" Link="BetterMangaSource.cs" />
+    <Compile Include="..\..\src\SoloMangas\Sources\MangeekSource.cs" Link="MangeekSource.cs" />
     <Compile Include="..\..\src\Shared\HttpUtil.cs" Link="HttpUtil.cs" />
+    <Compile Include="..\..\src\Shared\MangeekApi.cs" Link="MangeekApi.cs" />
+    <Compile Include="..\..\src\Shared\SessionStore.cs" Link="SessionStore.cs" />
+    <Compile Include="..\..\src\Shared\AppPaths.cs" Link="AppPaths.cs" />
   </ItemGroup>
 
 </Project>

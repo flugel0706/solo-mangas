@@ -115,14 +115,14 @@ principal · sequência · prequel · spin-off · história paralela · alternat
 
 | Campo | Windows | Android |
 |---|---|---|
-| Versão | 2.12.1 | 1.3.0 (versionCode 8) |
-| Arquivo | `Solo-Mangas-2.12.1.exe` | `Solo-Mangas-1.3.0-android.apk` |
-| Tamanho | 83.900.421 bytes | 3.856.182 bytes |
-| SHA-256 | `ED9F5FC39FBD4F353A53B4EE820DB4F876DABD88F9C2515F6BB6D539EC9E26FD` | `40D7DEE2AA77BA99CF5280094CC78935BBFCA1B7FE51511F497015DED2AB78C0` |
+| Versão | 2.12.2 | 1.3.1 (versionCode 9) |
+| Arquivo | `Solo-Mangas-2.12.2.exe` | `Solo-Mangas-1.3.1-android.apk` |
+| Tamanho | 83.900.435 bytes | a medir — build da 1.3.1 em andamento |
+| SHA-256 | `273363125F5D4476E4DE849D57863AADDB0A8144FD22CC3B2FFF36547838C0E2` | a medir |
 | Requisitos | Windows 10/11, x64 | Android 7.0+, universal |
 | Origem | `site/update.json` | `site/update-android.json` |
 
-O manifesto de 2.12.1 tem **629 bytes** e a assinatura **344 bytes**; a verificação foi feita com a chave pública embutida em `UpdateService.cs` (`VerifyData` → `True`), sobre os bytes do `update.json` baixado de `solo-mangas.pages.dev`.
+O manifesto de 2.12.2 tem **924 bytes** e a assinatura **344 bytes**; a verificação foi feita com a chave pública embutida em `UpdateService.cs` (`VerifyData` → `True`), sobre os bytes do `update.json` baixado de `solo-mangas.pages.dev`.
 
 O APK 1.3.0 sai com as mesmas 13 fontes do PC: Better Mangá em 01, Mangeek e Suki fora do registro.
 
@@ -135,4 +135,7 @@ Campos confirmados em `src/SoloMangas/LocalStore.cs`: favoritos, histórico, bus
 - Número de usuários, downloads ou estrelas.
 - Tempo de abertura medido em máquina de terceiro.
 - "Funciona em todas as redes" — o próprio app documenta o bloqueio por DNS.
-- Que Mangeek ou Suki voltaram — os dois saíram do registro em 09/12/2026.
+- Que o Mangeek nunca saiu do ar sem prova: ele saiu na 2.12.0 por medição errada e voltou na 2.12.2, com o número da `/home` (126.249 B) e o do `SourceBench` (2.171 ms).
+- Que o Suki voltou — ele não atende nem o catálogo desde 09/12/2026.
+- Tempo estável para qualquer fonte: a seção 1 mostra a mesma fonte variando de 0,47 s a 7,6 s entre execuções.
+- Que o Android tem as 14 fontes sem dizer a versão — só a 1.3.1 tem; a 1.3.0 tinha 13 e a 1.2.0 listava 14 com outra ordem.

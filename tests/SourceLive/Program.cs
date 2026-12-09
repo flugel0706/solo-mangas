@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Linq;
 using System.Text.Json;
 using System.Threading.Tasks;
+using SoloMangas.Shared;
 using SoloMangasNative;
 
 /// <summary>
@@ -150,6 +151,24 @@ internal static class Program
 
             Exigir(vazios.Count == 0, "formato sem obra nos chips: " + string.Join(", ", vazios));
             return string.Join("  ", partes);
+        });
+
+        // 8. o Mangeek só responde em rota assinada: se a assinatura parar de
+        //    valer, o app inteiro perde a fonte — e foi exatamente esse erro
+        //    (testar rota sem nonce) que a tirou do registro na 2.12.0.
+        await Passo("Mangeek: catálogo e ficha assinados", async () =>
+        {
+            var mangeek = new MangeekSource(new MangeekApi(SessionStore.Instance));
+            var catalogo = await mangeek.CatalogAsync(new SourceQuery { Page = 1, Limit = 24 });
+            Exigir(catalogo.Items.Count > 0, "catálogo veio vazio");
+
+            var obra = catalogo.Items[0];
+            Exigir(!string.IsNullOrWhiteSpace(obra.Title), "obra sem título");
+
+            var capitulos = await mangeek.ChaptersAsync(obra.Id);
+            Exigir(capitulos.Count > 0, "ficha sem capítulos");
+
+            return catalogo.Items.Count + " obras | " + obra.Title + " | " + capitulos.Count + " capítulos";
         });
 
         Console.WriteLine();

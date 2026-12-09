@@ -49,6 +49,18 @@ namespace SoloMangasNative
         public static string Name { get; private set; } = "Sangue & aço";
         public static bool HasWallpaper => Id == Marinho || Id == Natal;
         public static bool IsNatal => Id == Natal;
+
+        /// <summary>
+        /// Movimento ligado? Vem da preferencia do proprio app, e nao do
+        /// ajuste do Windows: nesta maquina "Efeitos de animacao" esta
+        /// desligado nas Configuracoes, e herdar isso deixaria o app estatico
+        /// mesmo com o pedido explicito de fluidez. A chave em Configuracoes
+        /// desliga na hora. SOLO_MOTION=0/1 forca para testes.
+        /// </summary>
+        public static bool Motion { get; private set; } = true;
+
+        /// <summary>Liga ou desliga a animacao em tempo de execucao.</summary>
+        public static void SetMotion(bool on) => Motion = on;
         public static ImageSource Wallpaper { get; private set; }
         public static string WallpaperCredit =>
             Id == Natal
@@ -317,6 +329,13 @@ namespace SoloMangasNative
         // ------------------------------------------------------------------
         public static void Init(Application app)
         {
+            // Preferencia do app, com override de ambiente para as provas.
+            var movimento = LocalStore.Instance.Settings.Motion;
+            var forcar = Environment.GetEnvironmentVariable("SOLO_MOTION");
+            if (forcar == "0") movimento = false;
+            else if (forcar == "1") movimento = true;
+            Motion = movimento;
+
             var saved = LocalStore.Instance.Settings.Theme ?? string.Empty;
 
             // Quem tinha o tema "cod" salvo cai no marinho em vez de voltar ao

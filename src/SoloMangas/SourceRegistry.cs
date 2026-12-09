@@ -20,12 +20,11 @@ namespace SoloMangasNative
             SessionStore.Instance.Load();
             Mangeek = new MangeekApi(SessionStore.Instance);
 
-            _sources.Add(new MangeekSource(Mangeek));
+            _sources.Add(new BetterMangaSource());
             _sources.Add(new ManhastroSource(new ManhastroApi()));
             _sources.Add(new MangaDexSource());
             _sources.Add(new MangaFlixSource());
             _sources.Add(new MangaLivreSource());
-            _sources.Add(new SukiSource());
             _sources.Add(new GoMangasSource());
             _sources.Add(new RebMangaSource());
 
@@ -39,6 +38,17 @@ namespace SoloMangasNative
         }
 
         public IReadOnlyList<ISource> Sources => _sources;
+
+        /// <summary>
+        /// Chave da primeira fonte visível no modo atual. Usada como destino
+        /// quando a fonte salva não existe mais — o Mangeek e o Suki saíram do
+        /// ar em dezembro e não voltam a ser registrados.
+        /// </summary>
+        public string DefaultKey(bool adult)
+        {
+            var primeira = Enabled(adult).FirstOrDefault();
+            return primeira == null ? string.Empty : primeira.Key;
+        }
 
         /// <summary>Fontes visiveis para o modo atual (as +18 so entram com adult=true).</summary>
         public IReadOnlyList<ISource> Enabled(bool adult)

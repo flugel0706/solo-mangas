@@ -22,6 +22,7 @@ namespace SoloMangasNative
         private const int CoverDecode = 380;
         private const double CardWidth = 172;
         private const double CoverHeight = 224;
+        private const double EntradaOffset = 14;
 
         private readonly Image _img;
         private readonly Image _imgBack;
@@ -31,6 +32,7 @@ namespace SoloMangasNative
         private readonly TextBlock _title;
         private readonly ScaleTransform _scale = new ScaleTransform(1, 1);
         private readonly TranslateTransform _lift = new TranslateTransform(0, 0);
+        private readonly TranslateTransform _entrada = new TranslateTransform(0, 0);
         private readonly Border _heart;
         private readonly TextBlock _heartGlyph;
         private readonly Border _sheen;
@@ -59,7 +61,7 @@ namespace SoloMangasNative
             Padding = new Thickness(9);
             Cursor = Cursors.Hand;
             RenderTransformOrigin = new Point(0.5, 0.5);
-            RenderTransform = new TransformGroup { Children = { _scale, _lift } };
+            RenderTransform = new TransformGroup { Children = { _scale, _lift, _entrada } };
 
             var root = new StackPanel();
 
@@ -259,6 +261,44 @@ namespace SoloMangasNative
                 Dispatcher.BeginInvoke(new Action(EnsureCover), DispatcherPriority.Background);
         }
 
+        /// <summary>
+        /// Entrada em onda: o card aparece e sobe 14 px, com 22 ms de atraso por
+        /// posicao. O atraso para na decima segunda posicao — dali para frente o
+        /// card esperaria meio segundo sem que ninguem percebesse a onda.
+        /// </summary>
+        public void Entrada(int indice)
+        {
+            // Sem movimento o card nasce no lugar: o deslocamento inicial so
+            // existe para a animacao ter de onde subir.
+            if (!Theme.Motion) return;
+
+            var atraso = TimeSpan.FromMilliseconds(Math.Min(Math.Max(indice, 0), 11) * 22.0);
+            var duracao = TimeSpan.FromMilliseconds(260);
+
+            // Base em 0 antes da animacao: se o primeiro quadro renderizar antes
+            // de o relogio da animacao andar, o card nao pisca inteiro.
+            Opacity = 0;
+
+            // Keyframes, e nao BeginTime: com BeginTime a opacidade ficaria no
+            // valor base (1) durante o atraso, o card apareceria por um quadro e
+            // sumiria. Com o keyframe em 0 desde o inicio, ele nasce invisivel.
+            var aparece = new DoubleAnimationUsingKeyFrames();
+            aparece.KeyFrames.Add(new LinearDoubleKeyFrame(0, KeyTime.FromTimeSpan(TimeSpan.Zero)));
+            aparece.KeyFrames.Add(new LinearDoubleKeyFrame(0, KeyTime.FromTimeSpan(atraso)));
+            aparece.KeyFrames.Add(new EasingDoubleKeyFrame(1,
+                KeyTime.FromTimeSpan(atraso + duracao),
+                new CubicEase { EasingMode = EasingMode.EaseOut }));
+            BeginAnimation(OpacityProperty, aparece);
+
+            _entrada.Y = EntradaOffset;
+            _entrada.BeginAnimation(TranslateTransform.YProperty,
+                new DoubleAnimation(EntradaOffset, 0, duracao)
+                {
+                    BeginTime = atraso,
+                    EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
+                });
+        }
+
         private void SetHover(bool on)
         {
             _scale.BeginAnimation(ScaleTransform.ScaleXProperty,
@@ -371,6 +411,7 @@ namespace SoloMangasNative
             {
                 case "mangalivre": return "https://mangalivre.blog/";
                 case "mangaflix": return "https://mangaflix.net/";
+                case "bettermanga": return "https://bettermanga.net/";
                 case "suki": return "https://www.sukimangas.com/";
                 case "gomangas": return "https://gomangas.com/";
                 case "rebmanga": return "https://www.rebmanga.com/pt/";
@@ -516,7 +557,7 @@ namespace SoloMangasNative
         public void Add(Manga m, Action<Manga> onClick = null)
         {
             var gen = _generation;
-            AddCard(m, onClick ?? _onClick, gen);
+            AddCard(m, onClick ?? _onClick, gen, 0);
         }
 
         /// <summary>Acrescenta mais obras ao final (scroll infinito ou busca progressiva).</summary>
@@ -537,7 +578,7 @@ namespace SoloMangasNative
             for (var i = start; i < end; i++)
             {
                 if (gen != _generation) return;
-                AddCard(items[i], _onClick, gen);
+                AddCard(items[i], _onClick, gen, i - start);
             }
             if (end >= items.Count) return;
             Dispatcher.BeginInvoke(new Action(() =>
@@ -548,12 +589,13 @@ namespace SoloMangasNative
             }), DispatcherPriority.Background);
         }
 
-        private void AddCard(Manga m, Action<Manga> onClick, int gen)
+        private void AddCard(Manga m, Action<Manga> onClick, int gen, int indice)
         {
             if (gen != _generation || m == null) return;
             var card = new MangaCard(m, ShowSource, false);
             if (onClick != null) card.Clicked += mm => onClick(mm);
             Children.Add(card);
+            card.Entrada(indice);
         }
 
         /// <summary>Esqueleto de carregamento com o mesmo tamanho dos cards reais.</summary>

@@ -150,6 +150,24 @@ namespace SoloMangasNative
             snowRow.Actions.Children.Add(snowBtn);
             root.Children.Add(snowRow.Box);
 
+            var motionRow = new Row("Movimento",
+                "Entrada dos cards em onda e deslize curto ao trocar de página. " +
+                "Cada efeito dura menos de 300 ms e vale na hora, sem reiniciar.");
+            var motionBtn = Theme.Btn(LocalStore.Instance.Settings.Motion ? "Ligado" : "Desligado",
+                LocalStore.Instance.Settings.Motion ? "SoftButton" : "GhostButton");
+            motionBtn.Click += (_, _) =>
+            {
+                var on = !LocalStore.Instance.Settings.Motion;
+                LocalStore.Instance.Settings.Motion = on;
+                LocalStore.Instance.Save();
+                Theme.SetMotion(on);
+                motionBtn.Content = on ? "Ligado" : "Desligado";
+                motionBtn.Style = (Style)Application.Current.Resources[on ? "SoftButton" : "GhostButton"];
+                _host.Toast(on ? "Movimento ligado." : "Movimento desligado: o app fica estático.");
+            };
+            motionRow.Actions.Children.Add(motionBtn);
+            root.Children.Add(motionRow.Box);
+
             root.Children.Add(Ui.Section("Catálogo"));
 
             var adultRow = new Row("Conteúdo +18",

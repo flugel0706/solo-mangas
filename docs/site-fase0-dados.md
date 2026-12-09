@@ -1,36 +1,59 @@
 # Fase 0 — dados verificados para o site "Registro"
 
-Levantamento feito em 09/12/2026 a partir do código do app, dos releases e dos manifests.
-Nenhuma linha desta tabela foi estimada: cada uma aponta o arquivo de origem.
+Levantamento de 09/12/2026 a partir do código do app, da medição das fontes e dos manifests.
+Nenhuma linha desta tabela foi estimada: cada uma aponta o arquivo de origem ou a execução que a produziu.
 
-## 1. As 14 fontes
+## 1. As 13 fontes do app 2.12.0
 
-Ordem do `SourceRegistry.kt` (linhas 21–39): livres primeiro, +18 depois, igual ao app desktop.
+Ordem de `src/SoloMangas/SourceRegistry.cs` (linhas 23–37): livres primeiro, +18 depois.
+O registro do Android ainda é o da 1.2.0, com 14 fontes — a troca está no passo seguinte ao release.
 
-| # | Fonte | key | Tipo | Acesso | Estado em 09/12/2026 | Observação | Origem |
-|---|-------|-----|------|--------|----------------------|------------|--------|
-| 01 | Mangeek | `mangeek` | livre | conta Google opcional | ok | Única fonte com conta e sincronização. Sessão em `%APPDATA%\MangeekPC\session.json` | `docs/fontes.md` 33–41 |
-| 02 | Manhastro | `manhastro` | livre | público | ok | API JSON `api.manhastro.net`; escopo `/adulta` no modo +18; 46 gêneros com obra | `docs/fontes.md` 43–48 |
-| 03 | MangaDex | `mangadex` | livre | público | ok | Só capítulos em `pt-br`; UA de cliente; ≈230 ms entre requisições, 3 tentativas em 429/5xx | `docs/fontes.md` 50–59 |
-| 04 | MangaFlix | `mangaflix` | livre | público | ok | Catálogo SSR + API pública; categorias adultas ocultas até ligar +18 | `docs/fontes.md` 61–67 |
-| 05 | MangaLivre | `mangalivre` | livre | público | ok | WordPress; capítulos pelo REST `slimeread`, 30 por requisição | `docs/fontes.md` 69–75 |
-| 06 | Suki Mangás | `suki` | livre | público, sem login | catálogo ok · páginas fora | O site removeu as URLs de página do JSON e passou a servir por endpoint de sessão com URLs cifradas | `docs/releases/android-1.2.0.md:22` |
-| 07 | GoMangas | `gomangas` | livre | público | ok | SSR Next.js; variantes `m750`/`m1080`, teto de 1080 px | `docs/fontes.md` 87–97 |
-| 08 | RebManga | `rebmanga` | livre | público | ok | Tema MangaVerse; nonce público; a sinopse do site é texto de SEO e o app não a usa | `sources/RebMangaSource.kt` 32–40 |
-| 09 | Hanami Heaven | `hanami` | +18 | público | DNS filtrado nesta rede | Madara/WordPress; `ric.openbld.net` → `127.0.0.1` | `sources/HanamiSource.kt` 8–12 |
-| 10 | HQ Brasa | `hqbrasa` | +18 | público | ok | `hqbrasa.com`; imagens em CDN próprio | `docs/fontes.md` 104 |
-| 11 | Melhor Hentai | `melhorhentai` | +18 | público | ok | One-shot: todas as páginas na própria página | `docs/fontes.md` 105 |
-| 12 | Tia Manhwa | `tiamanhwa` | +18 | público | DNS filtrado nesta rede | Madara/WordPress; paginação tinha 19 repetidas em 47 — dedupe ativo | `v2.9.8.md` verificação |
-| 13 | HQ Desejo | `hqdesexo` | +18 | público | DNS filtrado nesta rede | História única, sempre 1 capítulo; pranchas em `static.hqdesexo.com` | `sources/HQDesejoSource.kt` 7–15 |
-| 14 | MangaDex +18 | `mangadex18` | +18 | público | ok | Mesmo adaptador do MangaDex com escopo adulto | `docs/fontes.md` 59 |
+| # | Fonte | Chave | Tipo | Acesso | Catálogo | Estado | Observação | Origem |
+|---|-------|-------|------|--------|----------|--------|------------|--------|
+| 01 | Better Mangá | `bettermanga` | livre | API JSON aberta | 2,1 s | ok | 27 obras na página; 85 capítulos e 9 páginas na obra aberta. Catálogo completo: 1.024 obras | `SourceBench` 09/12 · `SourceLive` 7/7 |
+| 02 | Manhastro | `manhastro` | livre | API JSON | 6,6 s | ok | 100 obras; 46 gêneros com obra; 0,58 s quando a janela de limite da API está livre | `SourceBench` 09/12 |
+| 03 | MangaDex | `mangadex` | livre | API JSON + TLS próprio | 2,5 s | ok | Só `pt-br`; 28 obras, 4 capítulos, 18 páginas | `SourceBench` 09/12 |
+| 04 | MangaFlix | `mangaflix` | livre | HTML + API | 3,2 s | ok | 24 obras, 3.863 capítulos na ficha, 6 páginas | `SourceBench` 09/12 |
+| 05 | MangaLivre | `mangalivre` | livre | WordPress | 0,65 s | ok | 24 obras; capítulos em lotes de 30 | `SourceBench` 09/12 |
+| 06 | GoMangas | `gomangas` | livre | SSR (RSC) | 1,1 s | ok | 28 obras; variantes até 1080 px | `SourceBench` 09/12 |
+| 07 | RebManga | `rebmanga` | livre | WordPress | 14,5 s | lento | Ficha passou de 40 s e capítulos passaram de 40 s na mesma execução | `SourceBench` 09/12 |
+| 08 | Hanami Heaven | `hanami` | +18 | Madara/WordPress | 7,6 s | ok | 25 obras, 93 capítulos, 51 páginas; 1,9 s numa execução anterior do mesmo dia | `SourceBench` 09/12 |
+| 09 | HQ Brasa | `hqbrasa` | +18 | HTML + CDN | 1,7 s | ok | 24 obras, 61 páginas | `SourceBench` 09/12 |
+| 10 | Melhor Hentai | `melhorhentai` | +18 | HTML | 1,3 s | ok | 20 obras; one-shot com as páginas na própria página (46) | `SourceBench` 09/12 |
+| 11 | Tia Manhwa | `tiamanhwa` | +18 | Madara/WordPress | 0,47 s | ok | 22 obras, 40 capítulos, 21 páginas. A mais rápida do dia | `SourceBench` 09/12 |
+| 12 | HQ Desejo | `hqdesejo` | +18 | HTML + CDN | 0,68 s | ok | 27 obras, sempre 1 capítulo; 5 páginas | `SourceBench` 09/12 |
+| 13 | MangaDex +18 | `mangadex18` | +18 | API JSON + TLS próprio | 1,4 s | ok | Mesmo adaptador, escopo adulto: 28 obras, 45 capítulos, 19 páginas | `SourceBench --adulto` 09/12 |
 
-### De onde vem o "estado"
+**Agregado:** mediana **1,7 s** (1.722 ms), média **3,4 s** (3.358 ms), **4 de 13** acima de 3 s.
 
-- **Catálogo:** `docs/releases/v2.9.8.md`, seção Verificação — `all --deep` em 30/11/2026, **14/14 fontes respondendo**.
-- **Páginas do Suki:** `docs/releases/android-1.2.0.md` (04/12/2026) — o site tirou os links do JSON público.
-- **DNS das três +18:** a rede local devolve `127.0.0.1` para o domínio de imagem; não é falha do app. O site já documenta isso no FAQ.
+### Como o estado foi medido
 
-A tabela do site vai carregar a data **30/11/2026** como data da varredura e **04/12/2026** como data da mudança do Suki. Nada de "sempre atualizado".
+- Comando: `dotnet run --project tests\SourceBench -c Release -- --completo --adulto`.
+- Passos por fonte: catálogo → ficha → capítulos → páginas, com **40 s de limite por passo** e sem cache.
+- Saída bruta: `docs/medicao-fontes-2026-12-09.txt`.
+- O `--adulto` existe porque as fontes exclusivamente +18 recebem `Adult = true`; sem isso o adaptador busca a lista adulta e descarta tudo na saída, e o MangaDex +18 devolvia **0 obras** por erro do próprio medidor, não da fonte.
+
+### O tempo é do site, não do código
+
+Três execuções no mesmo dia, mesmo binário:
+
+| Fonte | Execução 1 | Execução 2 | Execução 3 |
+|---|---|---|---|
+| Manhastro | 6,1 s | 0,73 s | 6,6 s |
+| Hanami Heaven | 1,9 s | 6,3 s | 7,6 s |
+| MangaLivre (ficha) | 0,65 s | 13,1 s | 0,72 s |
+| RebManga | 13,7 s | 40 s (falhou) | 14,5 s |
+
+Por isso o site não promete tempo: mostra o valor de uma execução datada e, para o RebManga, a consequência visível — cronômetro a partir de 0,8 s e "Próxima fonte" a partir de 4 s.
+
+### Fontes removidas do registro em 09/12/2026
+
+| Fonte | O que aconteceu | Estado no app |
+|---|---|---|
+| Mangeek | `geekstation.com.br` não resolve no DNS; `geekstations.com.br` recusa conexão na porta 443 em 2,5 s | Fora do `SourceRegistry`; adaptador e `MangeekApi` continuam compilados |
+| Suki Mangás | Em 04/12/2026 o site cifrou as URLs de página; em 09/12/2026 três tentativas de 20 s sem resposta nem no catálogo | Fora do `SourceRegistry`; adaptador compilado |
+
+`SourceRegistry.DefaultKey` devolve a primeira fonte visível do modo atual, então quem tinha `mangeek` ou `suki` salvo cai no Better Mangá sem perder favoritos nem histórico.
 
 ## 2. Universos — exemplo real da captura
 
@@ -44,12 +67,12 @@ Fonte: `site/assets/screenshots/universos.png` (tela do app 2.11.0).
 - Linha 2: `Blue Lock: Episode Nagi` — MangaLivre — selo **Spin-off**
 - Linha 3: capa visível na captura, sem selo legível no recorte
 
-As 8 relações vêm de `docs/releases/v2.11.0.md` + `site/index.html:208`:
+As 8 relações vêm de `docs/releases/v2.11.0.md` + `site/index.html` (seção 002):
 principal · sequência · prequel · spin-off · história paralela · alternativa · adaptação · extra.
 
 ## 3. Atalhos
 
-### Leitor — `src/SoloMangas/Pages/ReaderPage.cs` 1307–1381
+### Leitor — `src/SoloMangas/Pages/ReaderPage.cs:1309`
 
 | Tecla | Ação |
 |---|---|
@@ -63,7 +86,7 @@ principal · sequência · prequel · spin-off · história paralela · alternat
 | `Home` | Início do capítulo |
 | `End` | Fim do capítulo |
 
-### Janela — `src/SoloMangas/MainWindow.cs` 415–455
+### Janela — `src/SoloMangas/MainWindow.cs:436`
 
 | Tecla | Ação |
 |---|---|
@@ -74,10 +97,11 @@ principal · sequência · prequel · spin-off · história paralela · alternat
 | `Ctrl`+`H` | Histórico |
 | `Ctrl`+`,` / `Ctrl`+`?` | Configurações |
 
-## 4. Changelog — quatro versões
+## 4. Changelog — cinco versões
 
 | Versão | Data | Assunto | Verificação publicada |
 |---|---|---|---|
+| 2.12.0 | 09/12/2026 | Better Mangá no lugar de duas fontes fora do ar; movimento; relógio de espera | Build 0 avisos/0 erros · `--selftest` 12 telas · `MotionTest` 13 medidas · `StoreTests` todos · `SourceLive` 7/7 · `SourceBench` 13 fontes |
 | 2.11.0 | 04/12/2026 | Universos, relações e ordem de leitura | `66` asserções no `StoreTests`, `--selftest` com 11 telas, build 0 avisos |
 | 2.10.0 | 04/12/2026 | Novidades nos favoritos, coleções, filtros, tema Azul marinho | `27` asserções novas; teste ponta a ponta contra o MangaLivre com **13 capítulos novos** |
 | 2.9.9 | 30/11/2026 | `update.json.sig` publicado, manifesto assinado | Manifesto de 943 bytes e assinatura de 256 bytes verificados com a chave pública embutida |
@@ -87,23 +111,26 @@ principal · sequência · prequel · spin-off · história paralela · alternat
 
 | Campo | Windows | Android |
 |---|---|---|
-| Versão | 2.11.0 | 1.2.0 (versionCode 7) |
-| Arquivo | `Solo-Mangas-2.11.0.exe` | `Solo-Mangas-1.2.0-android.apk` |
-| Tamanho | 83.893.219 bytes | 3.856.182 bytes |
-| SHA-256 | `579CD063AF29BAD0C59286E1929A59BEF7FA734CE7F0FC4C2D79C997644C6912` | `1A33E6226318B7157643C7FFC211B630AF31015C34DD4502DEBB262CD06219CF` |
+| Versão | 2.12.0 | 1.2.0 (versionCode 7) |
+| Arquivo | `Solo-Mangas-2.12.0.exe` | `Solo-Mangas-1.2.0-android.apk` |
+| Tamanho | 83.900.531 bytes | 3.856.182 bytes |
+| SHA-256 | `6FEC0A3B178FC221B8CF70C9DE25E21BA271F570FC5DF689995573DA84D48811` | `1A33E6226318B7157643C7FFC211B630AF31015C34DD4502DEBB262CD06219CF` |
 | Requisitos | Windows 10/11, x64 | Android 7.0+, universal |
 | Origem | `site/update.json` | `site/update-android.json` |
 
-Nota: o executável de 2.11.0 é **83,9 MB**, não os 83,9 MB arredondados de outra versão. O site atual já publica 83.893.219 bytes.
+O manifesto de 2.12.0 tem **983 bytes** e a assinatura **344 bytes**; a verificação foi feita com a chave pública embutida em `UpdateService.cs` (`VerifyData` → `True`).
+
+O APK continua na 1.2.0: o Android ainda lista 14 fontes, incluindo Mangeek e Suki, e recebe a troca depois do release do PC.
 
 ## 6. `store.json` — o que a página pode afirmar
 
-Campos confirmados em `src/SoloMangas/LocalStore.cs`: favoritos, histórico, buscas, coleções e itens de universo. A gravação passou a `File.Replace` com backup na 2.9.8 (`store.json` atômico). Isso permite a frase "o `store.json` é gravado de forma atômica, com backup" — e nada além disso.
+Campos confirmados em `src/SoloMangas/LocalStore.cs`: favoritos, histórico, buscas, coleções, itens de universo e preferências (tema, movimento, modo do leitor). A gravação passou a `File.Replace` com backup na 2.9.8. Isso permite a frase "o `store.json` é gravado de forma atômica, com backup" — e nada além disso.
 
 ## 7. O que NÃO será afirmado
 
 - Número de usuários, downloads ou estrelas.
 - Tempo de abertura medido em máquina de terceiro.
 - "Funciona em todas as redes" — o próprio app documenta o bloqueio por DNS.
-- "Suki completo" — as páginas estão fora desde 04/12/2026.
-- Qualquer data de verificação posterior a 30/11/2026 para as 14 fontes.
+- Que Mangeek ou Suki voltaram — os dois saíram do registro em 09/12/2026.
+- Tempo estável para qualquer fonte: a seção 1 mostra a mesma fonte variando de 0,47 s a 7,6 s entre execuções.
+- Que o Android já tem 13 fontes — o APK publicado é o 1.2.0, com 14.

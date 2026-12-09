@@ -7,6 +7,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
+using System.Windows.Threading;
 
 namespace SoloMangasNative
 {
@@ -28,6 +29,11 @@ namespace SoloMangasNative
         private readonly Button _retry;
         private readonly Button _refresh;
         private readonly TextBlock _status;
+        private readonly TextBlock _clock;
+        private readonly StackPanel _waitPanel;
+        private readonly Button _switchSource;
+        private readonly DispatcherTimer _clockTimer;
+        private DateTime _loadStart;
         private readonly TextBlock _continueCount;
         private readonly TextBlock _gridCount;
         private readonly TextBlock _subtitle;
@@ -189,6 +195,44 @@ namespace SoloMangasNative
             };
             _root.Children.Add(_status);
 
+            // Relogio de espera. So aparece depois de 0,8 s: uma fonte que
+            // responde em 600 ms nao precisa mostrar cronometro. Passados 4 s,
+            // surge a saida — esperar sem saber quanto falta e o que faz o app
+            // parecer travado, mesmo quando a fonte e a culpada.
+            _clock = new TextBlock
+            {
+                FontFamily = new FontFamily("Cascadia Mono, Consolas, monospace"),
+                FontSize = 12,
+                Foreground = Theme.Muted,
+                VerticalAlignment = VerticalAlignment.Center,
+                MinWidth = 54,
+            };
+            _switchSource = Theme.Btn("Próxima fonte →", "GhostButton");
+            _switchSource.Height = 28;
+            _switchSource.Padding = new Thickness(11, 4, 11, 4);
+            _switchSource.FontSize = 12;
+            _switchSource.Margin = new Thickness(12, 0, 0, 0);
+            _switchSource.VerticalAlignment = VerticalAlignment.Center;
+            _switchSource.Visibility = Visibility.Collapsed;
+            _switchSource.ToolTip = "Abrir a próxima fonte da lista sem passar pela barra lateral";
+            _switchSource.Click += (_, _) => SwitchToNextSource();
+
+            _waitPanel = new StackPanel
+            {
+                Orientation = Orientation.Horizontal,
+                Margin = new Thickness(0, 0, 0, 10),
+                Visibility = Visibility.Collapsed,
+            };
+            _waitPanel.Children.Add(_clock);
+            _waitPanel.Children.Add(_switchSource);
+            _root.Children.Add(_waitPanel);
+
+            _clockTimer = new DispatcherTimer(DispatcherPriority.Background)
+            {
+                Interval = TimeSpan.FromMilliseconds(100),
+            };
+            _clockTimer.Tick += (_, _) => TickClock();
+
             // Quando a fonte falha, o texto sozinho não resolve: sem um botão
             // aqui a única saída é trocar de fonte e voltar.
             _retry = Theme.Btn("Tentar de novo", "GhostButton");
@@ -218,6 +262,10 @@ namespace SoloMangasNative
 
             Content = shell;
             _scroll.ScrollChanged += OnScrollChanged;
+
+            // A pagina pode ser trocada no meio da espera (fonte ou navegacao):
+            // sem isso o DispatcherTimer seguiria batendo numa arvore desanexada.
+            Unloaded += (_, _) => _clockTimer.Stop();
         }
 
         private string SubtitleText()
@@ -730,6 +778,75 @@ namespace SoloMangasNative
         // ------------------------------------------------------------------
         // Catálogo
         // ------------------------------------------------------------------
+        // ------------------------------------------------------------------
+        // Relogio de espera
+        // ------------------------------------------------------------------
+
+        /// <summary>
+        /// Liga o cronometro antes de bater na rede. Nao soma tempo de cache:
+        /// quem responde do cache nao mostra relogio nenhum.
+        /// </summary>
+        private void BeginWait()
+        {
+            _loadStart = DateTime.UtcNow;
+            _clock.Text = string.Empty;
+            _clock.Foreground = Theme.Muted;
+            _switchSource.Visibility = Visibility.Collapsed;
+            _waitPanel.Visibility = Visibility.Collapsed;
+            _clockTimer.Start();
+        }
+
+        private void EndWait()
+        {
+            _clockTimer.Stop();
+            _waitPanel.Visibility = Visibility.Collapsed;
+        }
+
+        private void TickClock()
+        {
+            var segundos = (DateTime.UtcNow - _loadStart).TotalSeconds;
+
+            // Abaixo disso o numero pisca mais do que informa.
+            if (segundos < 0.8) return;
+
+            if (_waitPanel.Visibility != Visibility.Visible)
+                _waitPanel.Visibility = Visibility.Visible;
+
+            _clock.Text = segundos.ToString("0.0") + " s";
+
+            // Quatro segundos e o ponto em que a espera deixa de parecer normal
+            // (a mediana das fontes e 1,6 s) e passa a ter saida visivel.
+            if (segundos >= 4.0 && _switchSource.Visibility != Visibility.Visible)
+            {
+                _clock.Foreground = Theme.Accent2;
+                _switchSource.Visibility = Visibility.Visible;
+            }
+        }
+
+        // Costura de teste: o --selftest nao tem rede, entao adianta o relogio
+        // e le o resultado dos mesmos campos que a interface usa.
+        internal void SimularEspera(TimeSpan decorrido)
+        {
+            _loadStart = DateTime.UtcNow - decorrido;
+            TickClock();
+        }
+
+        internal string EsperaTexto => _clock.Text;
+        internal bool EsperaVisivel => _waitPanel.Visibility == Visibility.Visible;
+        internal bool EsperaOfereceSaida => _switchSource.Visibility == Visibility.Visible;
+
+        /// <summary>Pula para a proxima fonte da lista, na ordem do registro.</summary>
+        private void SwitchToNextSource()
+        {
+            var lista = SourceRegistry.Instance.Enabled(LocalStore.Instance.Settings.Adult).ToList();
+            if (lista.Count < 2) return;
+
+            var atual = lista.FindIndex(s => string.Equals(s.Key, _source.Key, StringComparison.OrdinalIgnoreCase));
+            var proxima = lista[(atual + 1) % lista.Count];
+            Log.Write("home: troca por espera " + _source.Key + " -> " + proxima.Key);
+            _host.SetSource(proxima.Key);
+        }
+
         public async Task LoadAsync(bool force = false)
         {
             if (_loading) return;
@@ -760,6 +877,7 @@ namespace SoloMangasNative
                 return;
             }
 
+            BeginWait();
             Log.Write("home: catalogo inicio " + _source.Key);
             try
             {
@@ -788,6 +906,7 @@ namespace SoloMangasNative
             {
                 if (gen == _loadGen)
                 {
+                    EndWait();
                     _loading = false;
                     AutoFill();
                 }

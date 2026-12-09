@@ -19,9 +19,9 @@
 
 ---
 
-**Solo Mangás** é um leitor de mangás para Windows feito em **C# / .NET 8 / WPF**. É um executável único, portátil, sem instalador e sem anúncios dentro do app. A janela de login do Google usa o WebView2 que já vem com o Windows; se ele não existir, o login cai no modo link. A versão Android é um APK assinado em Kotlin com as cinco fontes principais: Mangeek, Manhastro, MangaDex, MangaFlix e MangaLivre.
+**Solo Mangás** é um leitor de mangás para Windows feito em **C# / .NET 8 / WPF**. É um executável único, portátil, sem instalador e sem anúncios dentro do app.
 
-A conta Mangeek é a mesma do celular — moedas, favoritos, histórico e progresso sincronizados. As demais fontes mantêm favoritos, histórico e posição de leitura localmente.
+Favoritos, histórico e posição de leitura ficam no seu computador (`store.json`), sem conta e sem servidor. A versão Android é um APK assinado em Kotlin com as mesmas fontes públicas.
 
 ## Download
 
@@ -29,16 +29,16 @@ A versão pronta fica na página de **[Releases](releases/latest)**.
 
 | Edição | Arquivo | Tamanho | Requisito |
 |---|---|---|---|
-| Windows x64 | `Solo-Mangas-2.10.0.exe` | ~84 MB | Windows 10/11 x64 - nada para instalar |
-| Android | `Solo-Mangas-1.0.2-android.apk` | ~2 MB | Android 7.0+ — instalação manual |
+| Windows x64 | `Solo-Mangas-2.12.0.exe` | ~84 MB | Windows 10/11 x64 - nada para instalar |
+| Android | `Solo-Mangas-1.2.0-android.apk` | ~3,9 MB | Android 7.0+ — instalação manual |
 
-> O executável é autocontido: não precisa de .NET nem de runtime para instalar. O WebView2 usado só na janela de login já vem com o Windows 10/11 (via Edge); sem ele, o login continua funcionando pelo modo link. O APK é universal, assinado e não depende do Play Store.
+> O executável é autocontido: não precisa de .NET nem de runtime para instalar. O APK é universal, assinado e não depende do Play Store.
 
 **Verificar o hash (PowerShell):**
 
 ```powershell
-Get-FileHash .\Solo-Mangas-2.10.0.exe -Algorithm SHA256
-Get-FileHash .\Solo-Mangas-1.0.2-android.apk -Algorithm SHA256
+Get-FileHash .\Solo-Mangas-2.12.0.exe -Algorithm SHA256
+Get-FileHash .\Solo-Mangas-1.2.0-android.apk -Algorithm SHA256
 ```
 
 O hash e o tamanho de cada versão ficam na release e no `update.json`.
@@ -55,11 +55,17 @@ O hash e o tamanho de cada versão ficam na release e no `update.json`.
   da interface — a neve some sozinha dentro do leitor. Pode ser desligada em
   **Configurações → Aparência**.
 - Troca em **Configurações → Aparência**; o app reinicia para aplicar.
+- **Movimento**: os cards entram em onda (22 ms de atraso por posição, 260 ms de
+  subida) e a troca de página desliza 9 px em 200 ms. Fica em
+  **Configurações → Aparência → Movimento** e vale na hora. O app não herda o
+  "Efeitos de animação" do Windows: nesta máquina ele está desligado, e herdar
+  isso deixaria o app estático mesmo com a animação pedida.
 
 ### Catálogo e busca
-- Nove fontes em português: **Mangeek**, **Manhastro**, **MangaDex**, **MangaFlix**, **MangaLivre**, **Suki Mangás**, **GoMangas** e **RebManga**.
+- Sete fontes em português: **Better Mangá**, **Manhastro**, **MangaDex**, **MangaFlix**, **MangaLivre**, **GoMangas** e **RebManga**.
 - Seis fontes exclusivamente +18 liberadas com o modo adulto: **Hanami Heaven**, **HQ Brasa**, **Melhor Hentai**, **Tia Manhwa**, **HQ Desejo** e **MangaDex +18**.
 - Busca global consulta todas as fontes visíveis de uma vez e agrupa títulos repetidos; cada fonte aparece assim que responde.
+- Fonte lenta mostra cronômetro a partir de 0,8 s e oferece **Próxima fonte** a partir de 4 s — esperar sem saber quanto falta é o que faz o app parecer travado.
 - Fonte que falhou ou estourou o tempo é consultada de novo antes de ser marcada como sem resposta.
 - Cache de resultados de busca por 2,5 minutos.
 - Gêneros por fonte, catálogo paginado e destaques na tela inicial.
@@ -120,12 +126,11 @@ O hash e o tamanho de cada versão ficam na release e no `update.json`.
 
 | Fonte | Catálogo | Busca | Gêneros | +18 | Login |
 |---|---|---|---|---|---|
-| **Mangeek** | conta oficial | sim | ~48 tags | tags do catálogo | Google |
+| **Better Mangá** | API JSON aberta | sim | formatos | sim | não |
 | **Manhastro** | API pública | sim | 46 gêneros | sim | não |
 | **MangaDex** | API pública (PT-BR) | sim | traduzidos | sim | não |
 | **MangaFlix** | SSR + API pública | sim | 54 categorias | sim | não |
 | **MangaLivre** | WordPress + Slimeread | sim | 9 gêneros | sim | não |
-| **Suki Mangás** | API JSON própria | sim | 35 gêneros | sim | não |
 | **GoMangas** | Next.js (SSR) | sim | 27 gêneros | sim | não |
 | **RebManga** | WordPress (MangaVerse) | sim | do site | não | não |
 | **Hanami Heaven** | Madara | sim | do site | só +18 | não |
@@ -135,7 +140,13 @@ O hash e o tamanho de cada versão ficam na release e no `update.json`.
 | **HQ Desejo** | catálogo próprio | sim | do site | só +18 | não |
 | **MangaDex +18** | API pública | sim | traduzidos | só +18 | não |
 
-Detalhes de cada adaptador em **[docs/fontes.md](docs/fontes.md)**.
+O **Mangeek** e o **Suki Mangás** saíram do ar em 09/12/2026 e não aparecem mais
+no app. Quem tinha um deles salvo como última fonte cai automaticamente na
+primeira fonte visível. O código dos dois continua compilado, fora do registro;
+o fluxo de login só é montado quando alguma fonte declara `SupportsLogin`.
+
+Medição de catálogo em 09/12/2026 e detalhes de cada adaptador em
+**[docs/fontes.md](docs/fontes.md)**.
 
 ## Atalhos
 
@@ -187,7 +198,12 @@ A partir da **2.9.3** o manifesto precisa ser servido por **HTTPS** e vir acompa
 
 A chave privada nunca vai para o repositório. Detalhes em **[docs/security-2.9.3.md](docs/security-2.9.3.md)**.
 
-## Login Mangeek
+## Login Mangeek (dormente)
+
+> O Mangeek saiu do ar em 09/12/2026 e não está mais no registro de fontes.
+> Nenhuma fonte declara `SupportsLogin`, então o botão **Conta** não é montado e
+> este fluxo só volta a existir se o servidor responder de novo e a fonte for
+> registrada. O código fica documentado porque é ele que descreve o OAuth do app.
 
 1. **Entrar com Google** abre a janela de login do próprio app (WebView2) na escolha de conta do Google.
 2. Ao escolher a conta, o Google redireciona para `https://geekstations.com.br/api/v1/oauth/google/callback?code=...`. Esse host não responde na porta 443, então a navegação é **cancelada antes de sair para a rede**: o app lê o `code` da própria URL e faz a troca por HTTP, direto no backend.

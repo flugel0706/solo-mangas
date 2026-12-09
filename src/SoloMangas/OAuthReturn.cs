@@ -103,7 +103,12 @@ namespace SoloMangasNative
         {
             try
             {
-                _mutex = new Mutex(true, MutexName, out var created);
+                // O autoteste roda ao lado do app aberto: SOLO_MUTEX troca o nome
+                // da instancia para nao esbarrar na janela do usuario.
+                var nome = Environment.GetEnvironmentVariable("SOLO_MUTEX");
+                if (string.IsNullOrWhiteSpace(nome)) nome = MutexName;
+
+                _mutex = new Mutex(true, nome, out var created);
 
                 if (created) return true;
 

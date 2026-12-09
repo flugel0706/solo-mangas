@@ -120,7 +120,7 @@ namespace SoloMangasNative
     {
         public bool Adult { get; set; }
         public string TitlePreference { get; set; } = "pt";
-        public string LastSource { get; set; } = "mangeek";
+        public string LastSource { get; set; } = "bettermanga";
         public string LastGenre { get; set; } = string.Empty;
         /// <summary>Busca unificada: consulta todas as fontes de uma vez e agrupa títulos repetidos.</summary>
         public bool GlobalSearch { get; set; } = true;
@@ -152,6 +152,12 @@ namespace SoloMangasNative
         public string Theme { get; set; } = "natal";
         /// <summary>Neve caindo na janela quando o tema Natal vermelho esta ativo.</summary>
         public bool NatalSnow { get; set; } = true;
+        /// <summary>
+        /// Animacoes curtas do app: entrada dos cards e troca de pagina. Fica
+        /// separado do ajuste do Windows de proposito — este e o unico lugar
+        /// onde o efeito e nosso, mede menos de 300 ms e nao atrapalha leitura.
+        /// </summary>
+        public bool Motion { get; set; } = true;
         /// <summary>Varre os favoritos atras de capitulos novos ao abrir o app.</summary>
         public bool CheckLibraryOnStartup { get; set; } = true;
         /// <summary>Avisa no Windows quando a varredura encontra capitulos novos.</summary>

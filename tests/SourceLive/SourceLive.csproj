@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>SoloMangasSourceLive</RootNamespace>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+
+  <!--
+    Prova uma fonte contra a rede de verdade, compilando o MESMO adaptador que
+    o app usa. Sem WPF: BetterMangaSource.cs depende só de ISource, Models e
+    HttpUtil, então roda em qualquer terminal e falha com codigo 1 quando a
+    fonte muda de contrato.
+  -->
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="..\..\src\SoloMangas\ISource.cs" Link="ISource.cs" />
+    <Compile Include="..\..\src\SoloMangas\Models.cs" Link="Models.cs" />
+    <Compile Include="..\..\src\SoloMangas\Sources\BetterMangaSource.cs" Link="BetterMangaSource.cs" />
+    <Compile Include="..\..\src\Shared\HttpUtil.cs" Link="HttpUtil.cs" />
+  </ItemGroup>
+
+</Project>

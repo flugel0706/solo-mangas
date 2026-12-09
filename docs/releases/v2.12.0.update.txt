@@ -1,0 +1,8 @@
+2.12.0 — Better Mangá entra, Mangeek e Suki saem
+
+• Better Mangá assume o primeiro lugar: API JSON aberta, 1.024 obras e as próprias rotas publicadas em /api/rotas
+• Mangeek e Suki saem do registro depois de caírem em 09/12/2026; quem tinha um deles salvo cai na primeira fonte visível
+• Movimento: os cards entram em onda (22 ms por posição) e a troca de página desliza 9 px, com chave em Configurações → Aparência → Movimento
+• Fonte lenta mostra cronômetro a partir de 0,8 s e oferece "Próxima fonte" a partir de 4 s
+• O botão Conta só é montado quando alguma fonte pede login — hoje nenhuma pede
+• A 2.11.0 continua incluída: universos, ordens de leitura, coleções e tema Azul marinho

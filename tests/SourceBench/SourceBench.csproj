@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>SoloMangasSourceBench</RootNamespace>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+
+  <!--
+    Cronometra cada fonte com os MESMOS adaptadores do app, sem WPF e sem tocar
+    no store do usuário. Serve para responder com número, e não com impressão,
+    qual fonte trava a home e quanto tempo o leitor espera por capítulo.
+  -->
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="..\..\src\SoloMangas\ISource.cs" Link="ISource.cs" />
+    <Compile Include="..\..\src\SoloMangas\Models.cs" Link="Models.cs" />
+    <Compile Include="..\..\src\SoloMangas\Sources\*.cs" LinkBase="Sources" />
+    <Compile Include="..\..\src\Shared\*.cs" LinkBase="Shared" />
+    <!-- Mangeek e Suki saíram do ar em dez/2026 e do registro do app; não
+         entram no banco de provas. MangeekSource também depende de Log, que
+         depende do UpdateService. -->
+    <Compile Remove="..\..\src\SoloMangas\Sources\MangeekSource.cs" />
+    <Compile Remove="..\..\src\SoloMangas\Sources\SukiSource.cs" />
+  </ItemGroup>
+
+  <!-- Mesmas dependências do app: HTML das fontes + TLS próprio do MangaDex. -->
+  <ItemGroup>
+    <PackageReference Include="HtmlAgilityPack" Version="1.11.71" />
+    <PackageReference Include="BouncyCastle.Cryptography" Version="2.4.0" />
+  </ItemGroup>
+
+</Project>

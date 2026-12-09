@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>SoloMangasMotionTest</RootNamespace>
+    <EnableDefaultCompileItems>true</EnableDefaultCompileItems>
+    <StartupObject>SoloMangasMotionTest.Program</StartupObject>
+  </PropertyGroup>
+
+  <!--
+    Referencia o assembly COMPILADO do app, e nao os fontes: a prova vale para
+    o binario que o usuario abre. _host, _entrada e FadeIn sao privados; o
+    teste so le propriedades animadas de fora (Opacity, RenderTransform),
+    entao nao precisa de nenhuma costura no codigo de producao.
+  -->
+  <ItemGroup>
+    <Reference Include="SoloMangas">
+      <HintPath>..\..\src\SoloMangas\bin\Release\net8.0-windows\win-x64\SoloMangas.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+  </ItemGroup>
+
+</Project>

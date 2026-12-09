@@ -1,0 +1,38 @@
+﻿# SourceBench --completo --adulto em 09/12/2026 (13 fontes, limite de 40 s por passo)
+passos medidos: catálogo -> ficha -> capítulos -> páginas
+limite por passo: 40 s
+inclui: variante +18 do MangaDex
+
+  fonte          catálogo   ficha   caps   páginas   resultado
+  ---------------------------------------------------------------------------------
+  Better Mangá   2098 ms 1109       1    1083      27 obras | 85 caps | 9 páginas
+  Manhastro      6556 ms  647     621     810      100 obras | 66 caps | 32 páginas
+  MangaDex       2518 ms  897     916     874      28 obras | 4 caps | 18 páginas
+  MangaFlix      3173 ms 1113      39     442      24 obras | 3863 caps | 6 páginas
+  MangaLivre      648 ms  720       1     347      24 obras | 120 caps | 56 páginas
+  GoMangas       1090 ms  617       1     363      28 obras | 48 caps | 65 páginas
+  RebManga      14453 ms40085   40039      -      20 obras | ficha falhou | capítulos falharam: passou de 40 s
+  Hanami Heaven  7609 ms 6359    3254    5953      25 obras | 93 caps | 51 páginas
+  HQ Brasa       1722 ms  783     891    1526      24 obras | 1 caps | 61 páginas
+  Melhor Hentai  1287 ms  301      -     322      20 obras | 1 caps | 46 páginas
+  Tia Manhwa      468 ms  167     235     187      22 obras | 40 caps | 21 páginas
+  HQ Desejo       675 ms  427     302     309      27 obras | 1 caps | 5 páginas
+  MangaDex +18   1366 ms  563    1079     960      28 obras | 45 caps | 19 páginas
+
+  ordem do catálogo (mais lento primeiro):
+    RebManga         14453 ms
+    Hanami Heaven     7609 ms
+    Manhastro         6556 ms
+    MangaFlix         3173 ms
+    MangaDex          2518 ms
+    Better Mangá      2098 ms
+    HQ Brasa          1722 ms
+    MangaDex +18      1366 ms
+    Melhor Hentai     1287 ms
+    GoMangas          1090 ms
+    HQ Desejo          675 ms
+    MangaLivre         648 ms
+    Tia Manhwa         468 ms
+
+  catálogo: mediana 1722 ms | média 3358 ms | acima de 3 s: 4 de 13
+FIM

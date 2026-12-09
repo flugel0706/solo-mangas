@@ -17,6 +17,8 @@ namespace SoloMangasNative
     public sealed class MainWindow : Window
     {
         private readonly ContentControl _host = new ContentControl();
+        private readonly TranslateTransform _hostSlide = new TranslateTransform(0, 0);
+        private readonly bool _hasLogin;
         private readonly Border _toast;
         private readonly TextBlock _toastText;
         private readonly DispatcherTimer _toastTimer;
@@ -64,7 +66,7 @@ namespace SoloMangasNative
 
             _sourceKey = LocalStore.Instance.Settings.LastSource;
             if (SourceRegistry.Instance.Enabled(LocalStore.Instance.Settings.Adult).All(s => s.Key != _sourceKey))
-                _sourceKey = "mangeek";
+                _sourceKey = SourceRegistry.Instance.DefaultKey(LocalStore.Instance.Settings.Adult);
 
             _root = new Grid { Background = Theme.Bg };
             _root.ColumnDefinitions.Add(_sidebarCol = new ColumnDefinition { Width = new GridLength(252) });
@@ -250,6 +252,15 @@ namespace SoloMangasNative
             };
             footer.Children.Add(_accountLine);
 
+            // Conta e login só existem enquanto alguma fonte pedir sessão. Com o
+            // Mangeek e o Suki fora do ar em dez/2026, nenhuma pede — e um botão
+            // "Conta" abrindo uma tela de login sem servidor é pior que nada.
+            _hasLogin = SourceRegistry.Instance.Sources.Any(s => s.SupportsLogin);
+            if (!_hasLogin)
+            {
+                _accountLine.Visibility = Visibility.Collapsed;
+            }
+
             // Botão global +18: alterna o modo adulto de qualquer tela e
             // mostra/oculta as fontes exclusivamente +18 na hora.
             _adultBtn = Theme.Btn("＋18   Modo +18: desativado", "NavButton");
@@ -270,8 +281,11 @@ namespace SoloMangasNative
             accountBtn.HorizontalContentAlignment = HorizontalAlignment.Left;
             accountBtn.Padding = new Thickness(15, 6, 15, 6);
             accountBtn.Click += (_, _) => ShowLogin();
-            footer.Children.Add(accountBtn);
-            _navButtons["account"] = accountBtn;
+            if (_hasLogin)
+            {
+                footer.Children.Add(accountBtn);
+                _navButtons["account"] = accountBtn;
+            }
 
             footer.Children.Add(new TextBlock
             {
@@ -296,6 +310,7 @@ namespace SoloMangasNative
             contentRoot.Background = Brushes.Transparent;
             _host.HorizontalContentAlignment = HorizontalAlignment.Stretch;
             _host.VerticalContentAlignment = VerticalAlignment.Stretch;
+            _host.RenderTransform = _hostSlide;
             contentRoot.Children.Add(_host);
 
             _toastText = new TextBlock { Foreground = Theme.Text, FontSize = 13, TextWrapping = TextWrapping.Wrap };
@@ -665,8 +680,8 @@ namespace SoloMangasNative
             var current = SourceRegistry.Instance.Get(_sourceKey);
             if (!on && current.AdultOnly)
             {
-                _sourceKey = "mangeek";
-                s.LastSource = "mangeek";
+                _sourceKey = SourceRegistry.Instance.DefaultKey(false);
+                s.LastSource = _sourceKey;
                 LocalStore.Instance.SaveSoon();
                 RefreshSourceStyles();
                 ShowHome();
@@ -751,6 +766,12 @@ namespace SoloMangasNative
 
         public void UpdateAccount()
         {
+            if (!_hasLogin)
+            {
+                _accountLine.Text = string.Empty;
+                return;
+            }
+
             var session = SourceRegistry.Instance.Session;
             if (string.IsNullOrEmpty(session.Token))
             {
@@ -909,11 +930,30 @@ namespace SoloMangasNative
 
         private void FadeIn()
         {
+            // Sem animacao no sistema: estado final direto, sem tocar em
+            // propriedade animada — senao sobra um slide preso pela metade.
+            if (!Theme.Motion)
+            {
+                _host.BeginAnimation(UIElement.OpacityProperty, null);
+                _hostSlide.BeginAnimation(TranslateTransform.YProperty, null);
+                _host.Opacity = 1;
+                _hostSlide.Y = 0;
+                return;
+            }
+
             var anim = new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(150))
             {
                 EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut },
             };
             _host.BeginAnimation(UIElement.OpacityProperty, anim);
+
+            // 9 px: o suficiente para a pagina "entrar" em vez de aparecer,
+            // pouco o bastante para nao brigar com o cabecalho fixo.
+            _hostSlide.BeginAnimation(TranslateTransform.YProperty,
+                new DoubleAnimation(9, 0, TimeSpan.FromMilliseconds(200))
+                {
+                    EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
+                });
         }
 
         private void SetImmersive(bool on)

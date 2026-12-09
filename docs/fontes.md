@@ -28,23 +28,63 @@ public interface ISource
   próprio adaptador.
 - `AdultOnly` mantém a fonte fora da lista até o modo +18 ser ligado.
 
+## Estado em 09/12/2026
+
+Medição com os adaptadores reais (`tests/SourceBench`), sem cache, uma
+requisição de catálogo por fonte, limite de 40 s por passo.
+
+| # | Fonte | Chave | Acesso | Catálogo | Obras |
+|---|---|---|---|---|---|
+| 01 | **Better Mangá** | `bettermanga` | API JSON aberta | 1,2–2,0 s | 1.024 |
+| 02 | **Manhastro** | `manhastro` | API JSON | 0,58 s | 42.204 |
+| 03 | **MangaDex** | `mangadex` | API JSON + TLS próprio | 2,9 s | pt-br |
+| 04 | **MangaFlix** | `mangaflix` | HTML + API | 2,9 s | — |
+| 05 | **MangaLivre** | `mangalivre` | WordPress | 0,59 s | — |
+| 06 | **GoMangas** | `gomangas` | SSR (RSC) | 0,77 s | — |
+| 07 | **RebManga** | `rebmanga` | WordPress | **15,4 s** (40 s no pior caso) | — |
+| 08 | **Hanami Heaven** | `hanami` | Madara/WordPress | 2,9 s | — |
+| 09 | **HQ Brasa** | `hqbrasa` | HTML + CDN | 1,6 s | — |
+| 10 | **Melhor Hentai** | `melhorhentai` | HTML | 1,5 s | — |
+| 11 | **Tia Manhwa** | `tiamanhwa` | Madara/WordPress | 0,46 s | — |
+| 12 | **HQ Desejo** | `hqdesejo` | HTML + CDN | 0,66 s | — |
+
+Mediana 1,6 s; média 2,7 s. As fontes 8 a 12 são exclusivamente +18 e só
+aparecem com o modo adulto ligado.
+
+O RebManga é lento no **site**, não no código: a home tem ~140 KB e o servidor
+levou de 15 s a mais de 40 s entre duas execuções. Por isso a tela inicial mostra
+um cronômetro depois de 0,8 s e oferece "Próxima fonte" depois de 4 s — o ganho
+nessa fonte é de percepção e de saída, não de velocidade.
+
 ## Fontes incluídas
 
-### Mangeek (`MangeekSource`)
+### Better Mangá (`BetterMangaSource`)
 
-- API do app Android, assinada (v2), em `geekstations.com.br`.
-- Home, continuar lendo, em alta, top da semana, novidades, categorias,
-  similares, perfil, loja e moedas.
-- Login Google com interceptação do callback `geekstations.com.br/api/v1/oauth/google/callback`.
-- Sessão em `%APPDATA%\MangeekPC\session.json`, compartilhada com as versões
-  anteriores.
-- É a única fonte com conta e sincronização entre dispositivos.
+- API JSON aberta em `bettermanga.net/api`, com as próprias rotas publicadas em
+  `/api/rotas`:
+  - `GET /api/obras?limite=1..50&pagina=N&busca=termo&formato=Shoujo`
+  - `GET /api/obras/{slug}` — ficha + lista de capítulos
+  - `GET /api/obras/{slug}/capitulos/{n}/{nome}` — páginas ou texto
+- 1.024 obras, 141 gêneros distintos por obra. O servidor **não** filtra por
+  gênero: o parâmetro aceito é `formato` (Shoujo, Yaoi, Comic, Novel, Hentai,
+  Manga, Manhwa, Webtoon, Yuri). Por isso `GenresAsync` devolve os formatos —
+  são as categorias que realmente filtram.
+- Obras com `classificacao` 18 existem no catálogo, mas o site não entrega as
+  páginas pela API ("lidas no site, com conta"). O adaptador mantém essas obras
+  fora da lista com o modo +18 desligado e, ao abrir um capítulo, mostra o aviso
+  do próprio site em vez de uma tela vazia.
+- Capas e páginas vêm de `cdn.mediocrescan.com`, que serve sem `Referer`.
+- A ficha guarda `título`, `sinopse`, `situação`, `nota`, `capa`, `banner`,
+  `autor`, `artista` e `títulos alternativos`.
 
 ### Manhastro (`ManhastroSource`)
 
 - API pública `api.manhastro.net`.
 - Catálogo paginado, ordenação, busca, detalhe, capítulos e páginas.
 - Escopo `/adulta` para o modo +18.
+- A API limita a 100 itens por página e aplica 429 acima de ~1 req/s; o cliente
+  tem fila serial com intervalo mínimo de 900 ms e recuo progressivo. O tempo
+  cai de ~7 s (com retry) para 0,58 s quando a janela de rate-limit está livre.
 - A lista de gêneros é montada apenas com valores que retornam obras (46).
 
 ### MangaDex (`MangaDexSource`)
@@ -74,16 +114,6 @@ public interface ISource
   `/wp-json/slimeread/v1/chapters/<id>?offset=N` (30 por requisição).
 - O leitor lê as imagens de `/capitulo/<slug>/`.
 
-### Suki Mangás (`SukiSource`)
-
-- API JSON própria em `sukimangas.com/api/mangas`; o catálogo inteiro vem numa
-  requisição e é reutilizado por busca e gêneros (cache de 10 minutos).
-- Busca e filtro de gênero são aplicados localmente sobre o catálogo.
-- Detalhe em `/api/mangas/{id}` com a lista de capítulos e as páginas de cada
-  capítulo (`pages`, com fallback para `pagesLeves`).
-- O token do capítulo é `obra|capítulo`, estável para histórico e favoritos.
-- Capas e páginas ficam num CDN público (R2).
-
 ### GoMangas (`GoMangasSource`)
 
 - Catálogo SSR em `gomangas.com/mangas?page=N`, busca em `/busca?q=` e filtro
@@ -96,6 +126,18 @@ public interface ISource
 - Obras sem capa usam o placeholder local do card, porque a imagem "no-cover"
   do site responde 403 com o Referer do GoMangas.
 
+### RebManga (`RebMangaSource`)
+
+- WordPress com o tema MangaVerse em `rebmanga.com/pt`.
+- Catálogo por `?page=N`, busca por `?s=`; obra em `/pt/manga/<slug>.html`;
+  capítulos em `/pt/<slug>/<slug>-capitulo-N.html`.
+- A página da obra mostra só os 10 capítulos mais recentes; o resto vem do
+  `admin-ajax.php` do tema (`action=mangaverse_load_more`), com o nonce público
+  da própria página e sem cookie.
+- O nonce é reaproveitado por 8 minutos para não rebaixar a home a cada página.
+- **Fonte lenta por culpa do servidor** (15–40 s para a home). O app não mascara
+  isso: mostra o relógio de espera e oferece trocar de fonte.
+
 ### Fontes exclusivamente +18
 
 | Fonte | Site | Tipo |
@@ -107,6 +149,29 @@ public interface ISource
 | **HQ Desejo** | `hqdesexo.com` | HQs brasileiras em história única; pranchas no CDN `static.hqdesexo.com` |
 | **MangaDex +18** | `api.mangadex.org` | mesma API, escopo adulto |
 
+## Fontes removidas do registro
+
+### Mangeek (`MangeekSource`) — fora do ar desde 09/12/2026
+
+`geekstation.com.br` não resolve no DNS e `geekstations.com.br` recusa conexão
+na porta 443 em 2,5 s. Era a única fonte com conta Google e sincronização entre
+aparelhos.
+
+O adaptador e o `MangeekApi` continuam compilados — o fluxo OAuth, a sessão em
+`%APPDATA%\MangeekPC\session.json` e a tela de login só aparecem se alguma fonte
+declarar `SupportsLogin`. Hoje nenhuma declara, então o botão "Conta" não é
+montado.
+
+### Suki Mangás (`SukiSource`) — fora do ar desde 09/12/2026
+
+Em 04/12/2026 o site cifrou as URLs de página; em 09/12/2026 não respondeu nem o
+catálogo: três tentativas de 20 s sem resposta. O adaptador permanece compilado,
+fora do registro.
+
+Nenhuma outra fonte depende delas, e o app migra sozinho quem tinha `mangeek` ou
+`suki` salvo como última fonte: `SourceRegistry.DefaultKey` devolve a primeira
+fonte visível do modo atual.
+
 ## Adicionar uma fonte
 
 1. Crie `Sources/MinhaFonteSource.cs` implementando `ISource`.
@@ -117,8 +182,8 @@ public interface ISource
    navegador quando o site exigir.
 5. Normalize os campos em `Manga`, `Chapter` e `PageSet`; a UI não deve precisar
    de casos especiais.
-6. Teste catálogo, busca, gêneros, obra, capítulos e páginas com o modo +18
-   ligado e desligado.
+6. Prove o adaptador com `tests/SourceLive` (contrato completo contra a rede) e
+   meça com `tests/SourceBench` antes de registrar.
 
 ## Limitações
 
@@ -126,3 +191,5 @@ public interface ISource
   não derruba o app, mas aquela fonte para de responder.
 - Cloudflare e bloqueios regionais podem exigir ajustes no cliente HTTP.
 - O app não contorna paywall, login pago ou assinatura.
+- Tempo de catálogo é do site, não do código: RebManga levou 15,4 s numa medição
+  e mais de 40 s na seguinte, com o mesmo binário.

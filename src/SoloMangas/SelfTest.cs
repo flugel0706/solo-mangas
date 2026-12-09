@@ -118,6 +118,30 @@ namespace SoloMangasNative
             }
 
             Check("HomePage", () => Layout(new HomePage(host)));
+
+            // Relogio de espera: tres instantes fixos, sem rede e sem esperar.
+            // Le os mesmos campos que a interface pinta, nao uma copia da regra.
+            Check("HomePage relogio de espera", () =>
+            {
+                var page = new HomePage(host);
+                Layout(page);
+
+                page.SimularEspera(TimeSpan.FromMilliseconds(500));
+                if (page.EsperaVisivel)
+                    throw new Exception("cronometro apareceu antes de 0,8 s: " + page.EsperaTexto);
+
+                page.SimularEspera(TimeSpan.FromMilliseconds(1500));
+                if (!page.EsperaVisivel) throw new Exception("cronometro nao apareceu em 1,5 s");
+                if (page.EsperaOfereceSaida) throw new Exception("ofereceu troca antes de 4 s");
+                var umEmeio = (1.5).ToString("0.0") + " s";
+                if (page.EsperaTexto != umEmeio)
+                    throw new Exception("texto em 1,5 s: '" + page.EsperaTexto + "' (esperado '" + umEmeio + "')");
+
+                page.SimularEspera(TimeSpan.FromMilliseconds(4600));
+                if (!page.EsperaOfereceSaida) throw new Exception("sem botao de troca em 4,6 s");
+                if (!page.EsperaTexto.StartsWith((4.6).ToString("0.0"), StringComparison.Ordinal))
+                    throw new Exception("texto em 4,6 s: '" + page.EsperaTexto + "'");
+            });
             Check("CatalogPage", () => Layout(new CatalogPage(host, null, null)));
             Check("FavoritesPage", () => Layout(new FavoritesPage(host)));
             Check("HistoryPage", () => Layout(new HistoryPage(host)));

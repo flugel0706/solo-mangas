@@ -1,7 +1,7 @@
 {
-    "version":  "2.11.0",
-    "url":  "https://github.com/flugel0706/solo-mangas/releases/download/v2.11.0/Solo-Mangas-2.11.0.exe",
-    "sha256":  "579CD063AF29BAD0C59286E1929A59BEF7FA734CE7F0FC4C2D79C997644C6912",
-    "size":  83893219,
-    "notes":  "2.11.0 — universos e coleções\n\n• Universos: obras de uma mesma franquia ligadas por relação — principal, sequência, prequel, spin-off, paralela, alternativa, adaptação e extra\n• Página da franquia com banner, descrição, capa da obra principal e todas as obras relacionadas\n• Quatro ordens de leitura independentes: lançamento, cronológica, recomendada e personalizada, com ↑ ↓ para ajustar\n• Obra principal marcada com ★, sem forçar o topo da ordem cronológica\n• Obras continuam sendo as mesmas da biblioteca: capítulos, progresso, favoritos e histórico intactos\n• Criar universo ou lista, editar, adicionar obras dos favoritos e do histórico, e associar uma obra a vários conjuntos\n• A 2.10.0 continua incluída: novidades nos favoritos, coleções, filtros e tema Azul marinho"
+    "version":  "2.12.0",
+    "url":  "https://github.com/flugel0706/solo-mangas/releases/download/v2.12.0/Solo-Mangas-2.12.0.exe",
+    "sha256":  "6FEC0A3B178FC221B8CF70C9DE25E21BA271F570FC5DF689995573DA84D48811",
+    "size":  83900531,
+    "notes":  "2.12.0 — Better Mangá no lugar de duas fontes fora do ar\n\n• Better Mangá entra em primeiro: API JSON aberta, 1.024 obras e as próprias rotas publicadas em /api/rotas\n• Mangeek e Suki saem do registro depois de caírem; quem tinha um deles salvo cai na primeira fonte visível\n• Movimento: os cards entram em onda (22 ms por posição) e a troca de página desliza 9 px, com chave em Configurações → Aparência → Movimento\n• Fonte lenta mostra cronômetro a partir de 0,8 s e oferece \"Próxima fonte\" a partir de 4 s\n• O botão Conta só é montado quando alguma fonte pede login — hoje nenhuma pede\n• A 2.11.0 continua incluída: universos, ordens de leitura, coleções e tema Azul marinho"
 }

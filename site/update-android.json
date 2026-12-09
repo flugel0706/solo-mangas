@@ -1,8 +1,8 @@
 {
-    "versionCode":  7,
-    "versionName":  "1.2.0",
-    "apkUrl":  "https://github.com/flugel0706/solo-mangas/releases/download/android-1.2.0/Solo-Mangas-1.2.0-android.apk",
-    "sha256":  "1A33E6226318B7157643C7FFC211B630AF31015C34DD4502DEBB262CD06219CF",
+    "versionCode":  8,
+    "versionName":  "1.3.0",
+    "apkUrl":  "https://github.com/flugel0706/solo-mangas/releases/download/android-1.3.0/Solo-Mangas-1.3.0-android.apk",
+    "sha256":  "40D7DEE2AA77BA99CF5280094CC78935BBFCA1B7FE51511F497015DED2AB78C0",
     "size":  3856182,
-    "notes":  "O APK alcança a versão de PC: 14 fontes, tema Azul marinho e universos com ordem de leitura. Instalar por cima da 1.1.2 preserva favoritos, histórico, progresso e posições."
+    "notes":  "O APK passa a ter as mesmas 13 fontes do PC 2.12.0, com o Better Mangá em primeiro lugar. Instalar por cima da 1.2.0 preserva favoritos, histórico, progresso e posições — mesma chave de assinatura."
 }

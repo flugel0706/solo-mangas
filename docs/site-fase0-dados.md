@@ -6,7 +6,7 @@ Nenhuma linha desta tabela foi estimada: cada uma aponta o arquivo de origem ou 
 ## 1. As 13 fontes do app 2.12.0
 
 Ordem de `src/SoloMangas/SourceRegistry.cs` (linhas 23–37): livres primeiro, +18 depois.
-O registro do Android ainda é o da 1.2.0, com 14 fontes — a troca está no passo seguinte ao release.
+O registro do Android é o mesmo da 1.3.0, com as 13 fontes na mesma ordem.
 
 | # | Fonte | Chave | Tipo | Acesso | Catálogo | Estado | Observação | Origem |
 |---|-------|-------|------|--------|----------|--------|------------|--------|
@@ -111,16 +111,16 @@ principal · sequência · prequel · spin-off · história paralela · alternat
 
 | Campo | Windows | Android |
 |---|---|---|
-| Versão | 2.12.0 | 1.2.0 (versionCode 7) |
-| Arquivo | `Solo-Mangas-2.12.0.exe` | `Solo-Mangas-1.2.0-android.apk` |
+| Versão | 2.12.0 | 1.3.0 (versionCode 8) |
+| Arquivo | `Solo-Mangas-2.12.0.exe` | `Solo-Mangas-1.3.0-android.apk` |
 | Tamanho | 83.900.531 bytes | 3.856.182 bytes |
-| SHA-256 | `6FEC0A3B178FC221B8CF70C9DE25E21BA271F570FC5DF689995573DA84D48811` | `1A33E6226318B7157643C7FFC211B630AF31015C34DD4502DEBB262CD06219CF` |
+| SHA-256 | `6FEC0A3B178FC221B8CF70C9DE25E21BA271F570FC5DF689995573DA84D48811` | `40D7DEE2AA77BA99CF5280094CC78935BBFCA1B7FE51511F497015DED2AB78C0` |
 | Requisitos | Windows 10/11, x64 | Android 7.0+, universal |
 | Origem | `site/update.json` | `site/update-android.json` |
 
 O manifesto de 2.12.0 tem **983 bytes** e a assinatura **344 bytes**; a verificação foi feita com a chave pública embutida em `UpdateService.cs` (`VerifyData` → `True`).
 
-O APK continua na 1.2.0: o Android ainda lista 14 fontes, incluindo Mangeek e Suki, e recebe a troca depois do release do PC.
+O APK 1.3.0 sai com as mesmas 13 fontes do PC: Better Mangá em 01, Mangeek e Suki fora do registro.
 
 ## 6. `store.json` — o que a página pode afirmar
 
@@ -133,4 +133,4 @@ Campos confirmados em `src/SoloMangas/LocalStore.cs`: favoritos, histórico, bus
 - "Funciona em todas as redes" — o próprio app documenta o bloqueio por DNS.
 - Que Mangeek ou Suki voltaram — os dois saíram do registro em 09/12/2026.
 - Tempo estável para qualquer fonte: a seção 1 mostra a mesma fonte variando de 0,47 s a 7,6 s entre execuções.
-- Que o Android já tem 13 fontes — o APK publicado é o 1.2.0, com 14.
+- Que o Android tem as 13 fontes — só a 1.3.0 tem; a 1.2.0 publicada antes listava 14.

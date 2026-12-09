@@ -65,15 +65,24 @@ nessa fonte é de percepção e de saída, não de velocidade.
   - `GET /api/obras?limite=1..50&pagina=N&busca=termo&formato=Shoujo`
   - `GET /api/obras/{slug}` — ficha + lista de capítulos
   - `GET /api/obras/{slug}/capitulos/{n}/{nome}` — páginas ou texto
-- 1.024 obras, 141 gêneros distintos por obra. O servidor **não** filtra por
-  gênero: o parâmetro aceito é `formato` (Shoujo, Yaoi, Comic, Novel, Hentai,
-  Manga, Manhwa, Webtoon, Yuri). Por isso `GenresAsync` devolve os formatos —
-  são as categorias que realmente filtram.
+- 1.026 obras em 09/12/2026 (o total cresce durante o dia), 141 gêneros distintos
+  por obra. O servidor **não** filtra por gênero: o parâmetro aceito é `formato`.
+  Medido hoje: só 10 formatos têm obra — Shoujo (240), Yaoi (61), Yuri (3),
+  Manga (246), Manhwa (108), Manhua (32), Webtoon (7), Comic (185), Novel (39) e
+  Hentai (71). **Shounen, Seinen e Josei retornam `total: 0`** e não deveriam
+  virar chip de filtro.
+  - Pendência no desktop 2.12.0: `GenresAsync` ainda lista os três formatos
+    vazios; no APK 1.3.0 eles já ficaram fora.
+- O catálogo vem ordenado por atualização e é dominado por Shoujo: as duas
+  primeiras páginas (100 obras) eram todas Shoujo em 09/12/2026. Por isso a home
+  do Android consulta cada formato com `formato=` em paralelo, em vez de fatiar
+  a lista.
 - Obras com `classificacao` 18 existem no catálogo, mas o site não entrega as
   páginas pela API ("lidas no site, com conta"). O adaptador mantém essas obras
   fora da lista com o modo +18 desligado e, ao abrir um capítulo, mostra o aviso
   do próprio site em vez de uma tela vazia.
-- Capas e páginas vêm de `cdn.mediocrescan.com`, que serve sem `Referer`.
+- Capas e páginas vêm de `cdn.mediocrescan.com`, que responde 200 com ou sem
+  `Referer`. O app manda `https://bettermanga.net/`, igual ao desktop.
 - A ficha guarda `título`, `sinopse`, `situação`, `nota`, `capa`, `banner`,
   `autor`, `artista` e `títulos alternativos`.
 

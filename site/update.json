@@ -1,7 +1,7 @@
 {
-    "version":  "2.12.2",
-    "url":  "https://github.com/flugel0706/solo-mangas/releases/download/v2.12.2/Solo-Mangas-2.12.2.exe",
-    "sha256":  "273363125F5D4476E4DE849D57863AADDB0A8144FD22CC3B2FFF36547838C0E2",
-    "size":  83900435,
-    "notes":  "2.12.2 — o Mangeek volta: ele nunca esteve fora do ar, a medição é que estava errada\n\n• Mangeek de volta na posição 01; Better Mangá passa a 02\n• Eu testava https:// (porta 443 fechada) e rota sem assinatura (404); o app usa http:// e assina com nonce+md5\n• Assinada, a /home devolve 126.249 B em ~520 ms, e a ficha 43 KB com 1.055 capítulos\n• SourceBench: catálogo 2.171 ms — mais rápido que o Better (4.389 ms)\n• Botão Conta volta: Mangeek é a única fonte com login Google\n• Suki continua fora; RebManga segue estourando 40 s, como antes\n• Nada mais muda: leitor, universos, atualizador e store.json iguais aos da 2.12.1"
+    "version":  "2.12.3",
+    "url":  "https://github.com/flugel0706/solo-mangas/releases/download/v2.12.3/Solo-Mangas-2.12.3.exe",
+    "sha256":  "6FD2E1DE473458854A35BD8B8CFA6CB662B5700CEDEC53B1FB91341FD9B1AEEA",
+    "size":  83902011,
+    "notes":  "2.12.3 — o índice de capítulos virou lista de leitura, com faixas de 100 e o ponto onde você parou\n• Cada capítulo é uma linha: número grande, título, data e estado por cor\n• Faixa a cada 100 capítulos com \"N novos · N não lidos\"\n• Trilho de acento e selo AQUI no capítulo onde a leitura parou\n• Selo NOVO em cada linha virou cor no número; a contagem fica na faixa\n• Corrigido: o capítulo 400 caía na faixa 401—500\n• Corrigido: a tela tinha duas barras de progresso, agora tem uma\n• Lotes de 120 com \"Mostrar mais\"; 1.055 capítulos abrem na hora\n• Nada mais muda: leitor, fontes, universos e atualizador iguais aos da 2.12.2"
 }

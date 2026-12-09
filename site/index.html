@@ -26,7 +26,7 @@
     <a class="marca" href="#capa" aria-label="Solo Mangás — início">
       <img src="assets/marca.png" width="28" height="28" alt="">
       <span class="marca-nome">Solo Mangás</span>
-      <span class="marca-versao">2.12.2</span>
+      <span class="marca-versao">2.12.3</span>
     </a>
 
     <button class="indice-botao" type="button" aria-expanded="false" aria-controls="indice">
@@ -60,11 +60,11 @@
       <p class="capa-frase">Leitor de mangás em português para Windows e Android, com quatorze fontes e histórico local.</p>
 
       <p class="dados">
-        <span>v2.12.2</span><span>83.900.435 B</span><span>Windows 10/11 · x64</span><span>Android 7.0+</span><span>MIT</span>
+        <span>v2.12.3</span><span>83.902.011 B</span><span>Windows 10/11 · x64</span><span>Android 7.0+</span><span>MIT</span>
       </p>
 
       <div class="capa-acoes">
-        <a class="botao botao-primario" href="https://github.com/flugel0706/solo-mangas/releases/download/v2.12.2/Solo-Mangas-2.12.2.exe" download>
+        <a class="botao botao-primario" href="https://github.com/flugel0706/solo-mangas/releases/download/v2.12.3/Solo-Mangas-2.12.3.exe" download>
           Windows
           <span class="botao-nota">.exe · 83,9 MB</span>
         </a>
@@ -393,7 +393,7 @@
           <ol class="passos">
             <li>
               <span class="passo-num">1</span>
-              <p>Baixe <code>Solo-Mangas-2.12.2.exe</code> (83.900.435 bytes).</p>
+              <p>Baixe <code>Solo-Mangas-2.12.3.exe</code> (83.902.011 bytes).</p>
               <p class="resultado">Resultado: o arquivo tem exatamente esse tamanho e o SHA-256 da entrada 005.</p>
             </li>
             <li>
@@ -477,10 +477,10 @@
           <tbody>
             <tr>
               <td>Windows</td>
-              <td><code>Solo-Mangas-2.12.2.exe</code></td>
-              <td class="num">83.900.435 B</td>
-              <td><code class="hash">273363125F5D4476E4DE849D57863AADDB0A8144FD22CC3B2FFF36547838C0E2</code></td>
-              <td><button class="copiar" type="button" data-copy="273363125F5D4476E4DE849D57863AADDB0A8144FD22CC3B2FFF36547838C0E2">Copiar</button></td>
+              <td><code>Solo-Mangas-2.12.3.exe</code></td>
+              <td class="num">83.902.011 B</td>
+              <td><code class="hash">6FD2E1DE473458854A35BD8B8CFA6CB662B5700CEDEC53B1FB91341FD9B1AEEA</code></td>
+              <td><button class="copiar" type="button" data-copy="6FD2E1DE473458854A35BD8B8CFA6CB662B5700CEDEC53B1FB91341FD9B1AEEA">Copiar</button></td>
             </tr>
             <tr>
               <td>Android</td>
@@ -494,13 +494,29 @@
       </div>
 
       <div class="acoes-linha">
-        <a class="botao botao-primario" href="https://github.com/flugel0706/solo-mangas/releases/download/v2.12.2/Solo-Mangas-2.12.2.exe" download>Baixar o executável</a>
+        <a class="botao botao-primario" href="https://github.com/flugel0706/solo-mangas/releases/download/v2.12.3/Solo-Mangas-2.12.3.exe" download>Baixar o executável</a>
         <a class="botao botao-secundario" href="https://github.com/flugel0706/solo-mangas/releases/download/android-1.3.1/Solo-Mangas-1.3.1-android.apk" download>Baixar o APK</a>
         <a class="link-seta" href="https://github.com/flugel0706/solo-mangas/releases">Todas as releases →</a>
       </div>
 
       <h3 class="sub">Registro de versões</h3>
       <ol class="registro">
+        <li>
+          <div class="registro-cabeca">
+            <h4>2.12.3</h4>
+            <span class="registro-data">09/12/2026</span>
+          </div>
+          <p class="registro-titulo">O índice de capítulos vira lista de leitura</p>
+          <ul>
+            <li>Cada capítulo era um botão de 156 px de largura mínima, todos iguais: numa obra de 454 capítulos, 454 caixas sem hierarquia. Agora é uma linha por capítulo — número em corpo 17,5 com dígitos tabulares, título sem o "Capítulo N" repetido, data à direita e estado por cor.</li>
+            <li><strong>Faixa a cada 100 capítulos</strong> com o resumo da centena: <code>401 — 500 · 20 novos · 54 não lidos</code>.</li>
+            <li><strong>Trilho de acento de 3 px</strong> e fundo de acento no capítulo onde a leitura parou, com selo AQUI. Um por tela.</li>
+            <li>Sem parede de selos: 55 capítulos novos marcados um a um viravam 55 caixinhas vermelhas. O número ficou em acento e a contagem subiu para a cabeça da faixa.</li>
+            <li>Corrigido: o capítulo 400 caía na faixa <code>401 — 500</code> (conta usava <code>número / 100</code>). Corrigido também: a tela tinha duas barras de progresso; ficou a que já existia no painel de informações.</li>
+            <li>Lotes de 120 com "Mostrar mais", como antes: obras de 1.055 capítulos continuam abrindo na hora.</li>
+          </ul>
+          <p class="registro-prova">Medido no visual montado: 120 linhas de 46 px, 2 cabeças de faixa, exatamente 1 trilho de acento, capítulo de retomada encontrado. Cor em pixel: lido <code>#C6A2A9</code> (luminância 174), não lido <code>#FFF5F1</code> (248), fundo <code>#0A0204</code> (5). Build sem avisos · <code>--selftest</code> 12 telas (exit 0).</p>
+        </li>
         <li>
           <div class="registro-cabeca">
             <h4>Android 1.3.1</h4>
@@ -675,7 +691,7 @@
   <div class="colofao-grade">
     <div>
       <img src="assets/marca.png" width="24" height="24" alt="">
-      <p class="colofao-nome">Solo Mangás <span>2.12.2</span></p>
+      <p class="colofao-nome">Solo Mangás <span>2.12.3</span></p>
       <p class="colofao-texto">Leitor nativo de mangás, manhwas e manhuas. Não hospeda conteúdo: lê catálogos públicos de terceiros.</p>
     </div>
     <div>

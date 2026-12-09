@@ -117,8 +117,8 @@ principal · sequência · prequel · spin-off · história paralela · alternat
 |---|---|---|
 | Versão | 2.12.2 | 1.3.1 (versionCode 9) |
 | Arquivo | `Solo-Mangas-2.12.2.exe` | `Solo-Mangas-1.3.1-android.apk` |
-| Tamanho | 83.900.435 bytes | a medir — build da 1.3.1 em andamento |
-| SHA-256 | `273363125F5D4476E4DE849D57863AADDB0A8144FD22CC3B2FFF36547838C0E2` | a medir |
+| Tamanho | 83.900.435 bytes | 3.856.182 bytes |
+| SHA-256 | `273363125F5D4476E4DE849D57863AADDB0A8144FD22CC3B2FFF36547838C0E2` | `86C7138BE84EF4FE5D42DC6DD3545FE6FDA4F3BBF78F4EC605FF2C094A52B305` |
 | Requisitos | Windows 10/11, x64 | Android 7.0+, universal |
 | Origem | `site/update.json` | `site/update-android.json` |
 

@@ -1,7 +1,6 @@
 # Solo Mangás Android 1.3.1
 
-O Mangeek volta ao APK, na posição 01. Ele nunca esteve fora do ar — a medição que
-o tirou de lá estava errada.
+O Mangeek volta ao APK, na posição 01 — ele nunca esteve fora do ar; a medição que o tirou de lá estava errada.
 
 ## O erro
 
@@ -30,4 +29,16 @@ traz a lista de capítulos junto: 1.055 capítulos na obra medida.
 
 `versionCode 9`. Instala por cima da 1.3.0 e preserva favoritos, histórico e
 posições de leitura. Assinado com o mesmo certificado das versões anteriores
-(`08a739cf…af12c8`), então o Android aceita a atualização sem desinstalar.
+(`08A739CFA76E1ED386C209D09545D87AE2322D787F9599F977E30CE737AF12C8`, conferido no
+`keystore.properties`/`solo-mangas.jks`), então o Android aceita a atualização sem
+desinstalar.
+
+## Ficha do arquivo
+
+| Campo | Valor |
+|---|---|
+| Arquivo | `Solo-Mangas-1.3.1-android.apk` |
+| Tamanho | 3.856.182 bytes |
+| SHA-256 | `86C7138BE84EF4FE5D42DC6DD3545FE6FDA4F3BBF78F4EC605FF2C094A52B305` |
+| Build | `assembleRelease`, 28m03s, exit 0 |
+| Prova da ordem | bytecode do release: `new MangeekSource` no offset 18, `new BetterMangaSource` no 35 |

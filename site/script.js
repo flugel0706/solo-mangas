@@ -10,6 +10,19 @@
   const $ = (sel, ctx = document) => ctx.querySelector(sel);
   const $$ = (sel, ctx = document) => Array.from(ctx.querySelectorAll(sel));
 
+  /* ------------------------------------------------------- capacidade -- */
+
+  /* Trilha 1: animação presa à rolagem. O CSS inteiro dessa trilha mora
+     dentro de @supports e só vale com esta classe no <html>. Sem ela, nada
+     é escondido e a página fica estática, que é o fallback correto. */
+  const suportaRolagem =
+    typeof CSS !== 'undefined' &&
+    CSS.supports &&
+    CSS.supports('animation-timeline: scroll()') &&
+    CSS.supports('animation-timeline: view()');
+
+  if (suportaRolagem) document.documentElement.classList.add('movimento-css');
+
   /* ------------------------------------------------------------ índice -- */
 
   const indice = $('#indice');
@@ -81,6 +94,7 @@
 
   const filtro = $('#filtro-18');
   const contador = $('#contador-visiveis');
+  const contadorCaixa = contador ? contador.closest('.contador') : null;
   const linhasAdultas = $$('.linha-18');
 
   const atualizarContador = () => {
@@ -95,6 +109,14 @@
     filtro.addEventListener('change', () => {
       document.body.classList.toggle('mostrar-18', filtro.checked);
       atualizarContador();
+
+      /* O número muda de 8 para 14 sem nenhum outro sinal. Um pulso de
+         220 ms diz onde olhar. */
+      if (contadorCaixa) {
+        contadorCaixa.classList.remove('contou');
+        void contadorCaixa.offsetWidth;
+        contadorCaixa.classList.add('contou');
+      }
     });
     atualizarContador();
   }
@@ -207,10 +229,13 @@
 
   /* ------------------------------------------------------------ revelar -- */
 
+  /* Trilha 2, só quando a trilha 1 não existe. Com `animation-timeline` o
+     próprio CSS revela cada seção presa ao scroll; ligar as duas coisas
+     esconderia a seção duas vezes. */
   const alvosReveal = $$('[data-reveal]');
   const reduzido = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  if (alvosReveal.length && !reduzido) {
+  if (!suportaRolagem && alvosReveal.length && !reduzido) {
     document.body.classList.add('revelar');
 
     if ('IntersectionObserver' in window) {

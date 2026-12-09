@@ -18,6 +18,7 @@
   --acento-claro: #7fb2ff;
   --ambar: #e89b4a;
   --verde: #5ad6a6;
+  --vermelho: #f0837f;
 
   --display: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
   --texto-fonte: "Segoe UI", system-ui, -apple-system, sans-serif;
@@ -320,10 +321,24 @@ strong { font-weight: 600; color: var(--texto); }
   background: var(--papel);
   cursor: zoom-in;
   overflow: hidden;
-  transition: border-color 120ms ease;
+  transition: border-color 160ms ease, box-shadow 220ms ease, transform 220ms cubic-bezier(0.2, 0.7, 0.2, 1);
 }
-.captura:hover { border-color: #45619a; }
-.captura img { width: 100%; height: auto; display: block; }
+.captura:hover {
+  border-color: #4d6ba8;
+  transform: translateY(-2px);
+  box-shadow: 0 22px 44px -22px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(127, 178, 255, 0.12);
+}
+.captura img {
+  width: 100%;
+  height: auto;
+  display: block;
+  transition: transform 420ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.captura:hover img { transform: scale(1.012); }
+.captura:focus-visible {
+  outline: 2px solid var(--acento-claro);
+  outline-offset: 3px;
+}
 
 figcaption {
   margin-top: 10px;
@@ -509,6 +524,31 @@ figcaption {
 }
 .tabela tr:last-child td { border-bottom: 0; }
 
+/* A linha inteira responde ao ponteiro e um traço de 2 px marca a fonte sob
+   o cursor. É a leitura de uma ficha de arquivo: o dedo corre na margem. */
+.tabela tbody tr {
+  transition: background-color 140ms ease;
+}
+.tabela tbody tr:hover { background: rgba(47, 107, 217, 0.085); }
+.tabela tbody tr:hover .col-nome strong { color: #fff; }
+.tabela tbody tr .col-nome {
+  position: relative;
+  transition: color 140ms ease;
+}
+.tabela tbody tr .col-nome::before {
+  content: "";
+  position: absolute;
+  left: -12px;
+  top: 3px;
+  bottom: 3px;
+  width: 2px;
+  background: var(--acento-claro);
+  transform: scaleY(0);
+  transform-origin: 50% 0;
+  transition: transform 180ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.tabela tbody tr:hover .col-nome::before { transform: scaleY(1); }
+
 .col-num {
   font-family: var(--mono);
   font-size: var(--t13);
@@ -536,7 +576,18 @@ figcaption {
   transform: translateY(-1px);
 }
 .estado.ok { color: var(--verde); }
+.estado.lento,
 .estado.atencao { color: var(--ambar); }
+.estado.fora { color: var(--vermelho); }
+/* Só o estado fora do ar pulsa: um ponto parado e um ponto piscando dizem
+   coisas diferentes, e aqui a diferença é o que o leitor precisa ver. */
+.estado.fora::before {
+  animation: pulso 2.4s ease-in-out infinite;
+}
+@keyframes pulso {
+  0%, 100% { opacity: 1; transform: translateY(-1px) scale(1); }
+  50%      { opacity: 0.45; transform: translateY(-1px) scale(0.82); }
+}
 
 /* As linhas +18 seguem o comportamento do app: fora do modo adulto elas não
    aparecem. Esmaecer o texto derrubava o contraste para 2,3:1 — esconder é
@@ -1067,19 +1118,175 @@ kbd {
 }
 .lightbox-fechar:hover { border-color: #45619a; }
 
-/* ------------------------------------------------------- movimento ---- */
+/* ------------------------------------------------------- movimento ----
 
-[data-reveal] {
-  opacity: 1;
-  transform: none;
+   Dois caminhos, nunca os dois ao mesmo tempo:
+
+   1. Navegador com animação por rolagem (`animation-timeline`). O JS põe
+      `.movimento-css` no <html> e a página inteira anda presa ao scroll,
+      sem listener, sem rAF, sem cálculo por quadro.
+   2. Navegador sem suporte. O JS mantém o IntersectionObserver antigo:
+      uma revelação por seção, com rede de segurança.
+
+   Nada é escondido por CSS puro. Se o JS não carregar, a página fica
+   visível e estática, que é o comportamento correto de uma falha.
+   ------------------------------------------------------------------- */
+
+/* Barra de progresso: 2 px no topo, do azul ao azul claro. */
+.progresso {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 2px;
+  z-index: 90;
+  background: linear-gradient(90deg, var(--acento), var(--acento-claro));
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  pointer-events: none;
 }
+
+/* Caminho 2 — revelação por JS. */
+[data-reveal] { opacity: 1; transform: none; }
 
 body.revelar [data-reveal] {
   opacity: 0;
-  transform: translateY(8px);
-  transition: opacity 240ms ease-out, transform 240ms ease-out;
+  transform: translateY(10px);
+  transition: opacity 340ms cubic-bezier(0.2, 0.7, 0.2, 1), transform 340ms cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 body.revelar [data-reveal].visivel { opacity: 1; transform: none; }
+
+/* Caminho 1 — tudo preso à rolagem. */
+@supports (animation-timeline: scroll()) {
+  html.movimento-css .progresso {
+    animation: barra-rolagem linear both;
+    animation-timeline: scroll(root block);
+  }
+  @keyframes barra-rolagem {
+    from { transform: scaleX(0); }
+    to   { transform: scaleX(1); }
+  }
+
+  /* O topo perde 12 px de altura nos primeiros 180 px de rolagem. O texto
+     não muda de tamanho; só o ar em volta some. */
+  html.movimento-css .topo {
+    animation: topo-encolhe linear both;
+    animation-timeline: scroll(root block);
+    animation-range: 0px 180px;
+  }
+  @keyframes topo-encolhe {
+    from {
+      height: var(--topo);
+      background-color: rgba(8, 16, 29, 0.6);
+      border-bottom-color: transparent;
+    }
+    to {
+      height: 44px;
+      background-color: rgba(8, 16, 29, 0.97);
+      border-bottom-color: var(--regua);
+    }
+  }
+}
+
+/* Número interpolável para o traço da régua. Sem o registro, a animação
+   de uma propriedade custom é discreta: o traço apareceria inteiro na
+   metade do caminho. O nome é --traco porque --regua já é o token da cor
+   das bordas — registrar --regua como <number> invalidou todo `var(--regua)`
+   da página na primeira tentativa. */
+@property --traco {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+
+@supports (animation-timeline: view()) {
+  /* Cada entrada ganha um nome de linha do tempo que os filhos usam. */
+  html.movimento-css .entrada[data-reveal] {
+    view-timeline-name: --secao;
+    view-timeline-axis: block;
+    animation: secao-entra linear both;
+    animation-timeline: view();
+    animation-range: entry 4% entry 42%;
+  }
+  @keyframes secao-entra {
+    from { opacity: 0; transform: translate3d(0, 30px, 0); }
+    to   { opacity: 1; transform: none; }
+  }
+
+  /* A régua do cabeçalho se desenha da esquerda para a direita.
+
+     O traço é um ::after, e pseudo-elemento não acha timeline nomeada no
+     Chromium: `animation-timeline: --secao` num ::after fica inativa. Por
+     isso quem anima é o próprio cabeçalho, escrevendo um número que o
+     traço herda. A propriedade precisa de @property para interpolar; sem
+     o registro ela pularia de 0 para 1 no meio do caminho. */
+  html.movimento-css .entrada-topo {
+    position: relative;
+    border-top-color: transparent;
+    --traco: 1;
+    animation: regua-desenha linear both;
+    animation-timeline: --secao;
+    animation-range: entry 0% entry 34%;
+  }
+  html.movimento-css .entrada-topo::after {
+    content: "";
+    position: absolute;
+    top: -1px;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: var(--regua);
+    transform: scaleX(var(--traco));
+    transform-origin: 0 50%;
+  }
+  @keyframes regua-desenha {
+    from { --traco: 0; }
+    to   { --traco: 1; }
+  }
+
+  /* O número da entrada anda 12 px contra o texto: parallax discreto,
+     o suficiente para a margem não parecer colada. */
+  html.movimento-css .entrada-num {
+    animation: numero-deriva linear both;
+    animation-timeline: --secao;
+    animation-range: cover 15% cover 75%;
+  }
+  @keyframes numero-deriva {
+    from { transform: translate3d(0, 12px, 0); }
+    to   { transform: translate3d(0, -2px, 0); }
+  }
+}
+
+/* Setas dos links e botões: 3 px de deslocamento, nada além disso. A seta
+   faz parte do texto do link, então quem anda é o link inteiro. */
+.link-seta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: color 140ms ease, transform 200ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.link-seta:hover { transform: translateX(3px); }
+
+/* A nota de margem acende o traço quando o cursor passa. */
+.nota-margem {
+  transition: border-left-color 180ms ease, color 180ms ease;
+}
+.nota-margem:hover { border-left-color: var(--acento); }
+
+/* O registro de versões acende uma barra à esquerda ao passar o ponteiro. */
+.registro > li {
+  transition: background-color 180ms ease, box-shadow 180ms ease;
+}
+.registro > li:hover {
+  background: rgba(23, 37, 64, 0.55);
+  box-shadow: inset 2px 0 0 var(--acento-claro);
+}
+
+/* O contador de fontes dá um pulso curto quando o valor muda. */
+.contador.contou { animation: contou 220ms ease-out; }
+@keyframes contou {
+  0%   { transform: none; }
+  45%  { transform: translateY(-2px); color: var(--texto); }
+  100% { transform: none; }
+}
 
 /* ----------------------------------------------------- responsivo ---- */
 
@@ -1239,8 +1446,14 @@ body.revelar [data-reveal].visivel { opacity: 1; transform: none; }
   .fontes-tabela td:nth-child(4) { display: none; }
   .fontes-tabela td:nth-child(5) { grid-row: 2; grid-column: 2 / -1; }
   .fontes-tabela .col-obs { grid-row: 3; grid-column: 2 / -1; }
+  /* No cartão empilhado não existe margem à esquerda para o traço. */
+  .fontes-tabela tbody tr .col-nome::before { display: none; }
 
-  body.mostrar-18 .linha-18 {
+  /* (0,1,1) de `.fontes-tabela tr` vence (0,1,0) de `.linha-18`: sem esta
+     linha, as seis fontes +18 aparecem no celular sem o switch ligado. */
+  .fontes-tabela .linha-18 { display: none; }
+
+  body.mostrar-18 .fontes-tabela .linha-18 {
     display: grid;
     grid-template-columns: 28px 1fr auto;
     column-gap: 10px;
@@ -1279,4 +1492,16 @@ body.revelar [data-reveal].visivel { opacity: 1; transform: none; }
     scroll-behavior: auto !important;
   }
   body.revelar [data-reveal] { opacity: 1; transform: none; }
+
+  /* Animação presa à rolagem não é desligada por duration: o progresso vem
+     da posição do scroll. Aqui ela é removida e o estado final é escrito
+     à mão, senão o topo ficaria em 56 px e a régua em scaleX(0). */
+  html.movimento-css .progresso { display: none; }
+  html.movimento-css .topo { animation: none; height: var(--topo); }
+  html.movimento-css .entrada[data-reveal],
+  html.movimento-css .entrada-num { animation: none; opacity: 1; transform: none; }
+  html.movimento-css .entrada-topo { border-top-color: var(--regua); }
+  html.movimento-css .entrada-topo::after { display: none; }
+  .estado.fora::before { animation: none; }
+  .contador.contou { animation: none; }
 }

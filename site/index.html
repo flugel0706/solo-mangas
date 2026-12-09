@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Solo Mangás — registro de manutenção</title>
-  <meta name="description" content="Registro do leitor Solo Mangás: quatorze fontes com estado verificado em 30/11/2026, universos, atalhos e a ficha dos artefatos 2.11.0 e 1.2.0.">
+  <meta name="description" content="Registro do leitor Solo Mangás: quatorze fontes com estado medido em 09/12/2026, universos, atalhos e a ficha dos artefatos 2.11.0 e 1.2.0.">
   <meta name="theme-color" content="#08101d">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="pt_BR">
   <meta property="og:title" content="Solo Mangás — registro de manutenção">
-  <meta property="og:description" content="Quatorze fontes com estado verificado, universos, atalhos reais e a ficha dos artefatos 2.11.0 e 1.2.0.">
+  <meta property="og:description" content="Doze fontes respondem e duas estão fora do ar em 09/12/2026. Universos, atalhos reais e a ficha dos artefatos 2.11.0 e 1.2.0.">
   <meta property="og:image" content="assets/screenshots/home.png">
   <link rel="icon" href="assets/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" href="assets/marca.png">
@@ -18,6 +18,7 @@
   <script src="script.js" defer></script>
 </head>
 <body>
+<div class="progresso" aria-hidden="true"></div>
 <a class="pular" href="#conteudo">Pular para o conteúdo</a>
 
 <header class="topo">
@@ -95,12 +96,12 @@
     <header class="entrada-topo">
       <p class="entrada-num">001</p>
       <h2>Fontes</h2>
-      <p class="entrada-data">verificado em 30/11/2026</p>
+      <p class="entrada-data">verificado em 09/12/2026</p>
     </header>
 
     <div class="entrada-corpo fontes-corpo">
       <div class="fontes-principal">
-        <p class="entrada-lead">Quatorze adaptadores atrás do mesmo contrato. Oito entram na lista; seis só aparecem com o modo +18 ligado, como no app. A varredura <code>all --deep</code> respondeu 14 de 14 em 30/11/2026.</p>
+        <p class="entrada-lead">Quatorze adaptadores atrás do mesmo contrato. Oito entram na lista; seis só aparecem com o modo +18 ligado, como no app. Na medição de 09/12/2026, <strong>12 responderam e 2 não</strong>: Mangeek e Suki.</p>
 
         <div class="fontes-barra">
           <label class="chave" for="filtro-18">
@@ -113,7 +114,7 @@
 
         <div class="tabela-area">
           <table class="tabela fontes-tabela">
-            <caption class="oculto">Estado das quatorze fontes em 30 de novembro de 2026</caption>
+            <caption class="oculto">Estado das quatorze fontes em 9 de dezembro de 2026</caption>
             <thead>
               <tr>
                 <th scope="col" class="col-num">#</th>
@@ -130,8 +131,8 @@
                 <td class="col-nome"><strong>Mangeek</strong></td>
                 <td>livre</td>
                 <td class="col-acesso">conta Google</td>
-                <td><span class="estado ok">ok</span></td>
-                <td class="col-obs">Única com conta e sincronização entre aparelhos. Sessão em <code>session.json</code>.</td>
+                <td><span class="estado fora">fora do ar</span></td>
+                <td class="col-obs">Em 09/12/2026 <code>geekstation.com.br</code> não resolve e <code>geekstations.com.br</code> recusa a conexão em 2,5 s. Era a única com conta e sincronização entre aparelhos.</td>
               </tr>
               <tr>
                 <td class="col-num">02</td>
@@ -147,7 +148,7 @@
                 <td>livre</td>
                 <td class="col-acesso">público</td>
                 <td><span class="estado ok">ok</span></td>
-                <td class="col-obs">Só capítulos em <code>pt-br</code>; ≈230 ms entre requisições, 3 tentativas em 429/5xx.</td>
+                <td class="col-obs">Só capítulos em <code>pt-br</code>; ≈230 ms entre requisições, 3 tentativas em 429/5xx. A API entrega um desafio Cloudflare a cliente comum; o app fala TLS próprio.</td>
               </tr>
               <tr>
                 <td class="col-num">04</td>
@@ -170,8 +171,8 @@
                 <td class="col-nome"><strong>Suki Mangás</strong></td>
                 <td>livre</td>
                 <td class="col-acesso">público</td>
-                <td><span class="estado atencao">páginas fora</span></td>
-                <td class="col-obs">Catálogo e capítulos ok. Em 04/12 o site cifrou as URLs das páginas.</td>
+                <td><span class="estado fora">fora do ar</span></td>
+                <td class="col-obs">Três tentativas em 09/12/2026 estouraram 20 s sem resposta. Em 04/12 o site já havia cifrado as URLs de página; agora não atende nem o catálogo.</td>
               </tr>
               <tr>
                 <td class="col-num">07</td>
@@ -186,8 +187,8 @@
                 <td class="col-nome"><strong>RebManga</strong></td>
                 <td>livre</td>
                 <td class="col-acesso">público</td>
-                <td><span class="estado ok">ok</span></td>
-                <td class="col-obs">Nonce público reaproveitado por 8 minutos. A sinopse do site é texto de SEO e o app não a usa.</td>
+                <td><span class="estado lento">lento</span></td>
+                <td class="col-obs">Responde, mas levou 16,8 s em 09/12/2026 — sete vezes a média das outras. Nonce público reaproveitado por 8 minutos.</td>
               </tr>
 
               <tr class="linha-18" data-adulto="1">
@@ -195,8 +196,8 @@
                 <td class="col-nome"><strong>Hanami Heaven</strong></td>
                 <td>+18</td>
                 <td class="col-acesso">público</td>
-                <td><span class="estado atencao">DNS filtrado</span></td>
-                <td class="col-obs">Madara/WordPress. Nesta rede o CDN resolve para <code>127.0.0.1</code>.</td>
+                <td><span class="estado ok">ok</span></td>
+                <td class="col-obs">Madara/WordPress. Respondeu 200 em 1,35 s com DNS real em 09/12/2026.</td>
               </tr>
               <tr class="linha-18" data-adulto="1">
                 <td class="col-num">10</td>
@@ -219,16 +220,16 @@
                 <td class="col-nome"><strong>Tia Manhwa</strong></td>
                 <td>+18</td>
                 <td class="col-acesso">público</td>
-                <td><span class="estado atencao">DNS filtrado</span></td>
-                <td class="col-obs">Madara/WordPress. O dedupe corrigiu 19 repetidas em 47 na paginação.</td>
+                <td><span class="estado ok">ok</span></td>
+                <td class="col-obs">Madara/WordPress, 0,44 s em 09/12/2026. O dedupe corrigiu 19 repetidas em 47 na paginação.</td>
               </tr>
               <tr class="linha-18" data-adulto="1">
                 <td class="col-num">13</td>
                 <td class="col-nome"><strong>HQ Desejo</strong></td>
                 <td>+18</td>
                 <td class="col-acesso">público</td>
-                <td><span class="estado atencao">DNS filtrado</span></td>
-                <td class="col-obs">História única, sempre um capítulo; pranchas no CDN estático.</td>
+                <td><span class="estado ok">ok</span></td>
+                <td class="col-obs">História única, sempre um capítulo; pranchas no CDN estático. 0,50 s em 09/12/2026.</td>
               </tr>
               <tr class="linha-18" data-adulto="1">
                 <td class="col-num">14</td>
@@ -244,15 +245,16 @@
 
         <p class="legenda-tabela">
           <span class="estado ok">ok</span> respondeu no teste ·
-          <span class="estado atencao">páginas fora</span> catálogo sim, leitor não ·
-          <span class="estado atencao">DNS filtrado</span> bloqueio da rede, não do app.
+          <span class="estado lento">lento</span> respondeu acima de 10 s ·
+          <span class="estado fora">fora do ar</span> sem resposta em três tentativas.
         </p>
       </div>
 
       <aside class="margem">
-        <p class="nota-margem"><strong>Sobre o Suki.</strong> Em 04/12/2026 o site removeu os links de página do JSON público e passou a servi-los por um endpoint de sessão com URLs cifradas. O catálogo, a obra e a lista de capítulos continuam funcionando; abrir um capítulo mostra "Capítulo sem páginas". É a única fonte nesse estado desde a 1.2.0.</p>
-        <p class="nota-margem"><strong>Sobre o DNS.</strong> Hanami, Tia Manhwa e HQ Desejo apontam o CDN para <code>127.0.0.1</code> nesta rede. Na mesma rede, as fontes livres seguem normais. Não é falha do APK nem do executável.</p>
-        <p class="nota-margem"><strong>Como o estado é medido.</strong> <code>all --deep</code> percorre catálogo, busca, gêneros, obra, capítulos e páginas de cada fonte. O resultado da última execução completa está em <code>docs/releases/v2.9.8.md</code>.</p>
+        <p class="nota-margem"><strong>Sobre o Mangeek.</strong> Os dois domínios do site pararam em 09/12/2026: um não resolve no DNS, o outro recusa conexão na porta 443. É a única fonte com conta Google e sincronização, então sair da lista custa mais que uma linha de tabela.</p>
+        <p class="nota-margem"><strong>Sobre o Suki.</strong> Até 04/12/2026 o catálogo abria e só as páginas falhavam, porque o site cifrou as URLs. Na medição de 09/12 nem o catálogo responde: 20 s de espera em três tentativas.</p>
+        <p class="nota-margem"><strong>Sobre o DNS.</strong> Hanami, Tia Manhwa e HQ Desejo responderam 200 com DNS real em 09/12/2026. O bloqueio de 30/11 era da rede daquele dia, não das fontes — a tabela antiga acusava os três por engano.</p>
+        <p class="nota-margem"><strong>Como o estado é medido.</strong> Requisição direta em 09/12/2026, sem proxy, com User-Agent de navegador e 20 s de limite. O <code>all --deep</code> do app percorre catálogo, busca, gêneros, obra, capítulos e páginas de cada fonte.</p>
       </aside>
     </div>
   </section>
@@ -578,12 +580,12 @@
           <p class="resposta">Não. A 1.2.0 instala por cima e preserva favoritos, histórico, progresso e posições. O pacote é o mesmo <code>br.com.solomangas</code> desde a primeira versão.</p>
         </li>
         <li>
-          <p class="pergunta">Por que três fontes +18 não abrem na minha rede?</p>
-          <p class="resposta">O DNS da rede devolve <code>127.0.0.1</code> para o CDN dessas fontes. Isso acontece em provedores e redes que filtram conteúdo adulto. Na mesma rede, as oito fontes livres continuam funcionando.</p>
+          <p class="pergunta">Por que uma fonte +18 não abre na minha rede?</p>
+          <p class="resposta">Em 30/11/2026 o DNS desta rede devolvia <code>127.0.0.1</code> para o CDN de três delas; em 09/12/2026 as três responderam 200 com DNS real. Quando o provedor filtra, o bloqueio é da rede e não do app — e as oito fontes livres continuam funcionando.</p>
         </li>
         <li>
           <p class="pergunta">E o Suki Mangás?</p>
-          <p class="resposta">Catálogo, busca, obra e lista de capítulos funcionam. As páginas saíram do JSON público em 04/12/2026 e passaram a exigir sessão com URLs cifradas. Enquanto isso, abrir um capítulo mostra "Capítulo sem páginas".</p>
+          <p class="resposta">Saiu do ar. Em 04/12/2026 o site cifrou as URLs de página e em 09/12/2026 não respondeu nem o catálogo: 20 s de espera em três tentativas. O adaptador segue no app esperando o site voltar, e nenhuma outra fonte depende dele.</p>
         </li>
         <li>
           <p class="pergunta">O app funciona sem internet?</p>
@@ -608,7 +610,7 @@
     </div>
     <div>
       <p class="colofao-rotulo">Registro</p>
-      <p class="colofao-texto">Fontes verificadas em 30/11/2026. Mudança do Suki em 04/12/2026. Esta página foi atualizada em 09/12/2026.</p>
+      <p class="colofao-texto">Fontes medidas em 09/12/2026: 12 respondem, 2 estão fora do ar. Esta página foi atualizada em 09/12/2026.</p>
     </div>
     <div>
       <p class="colofao-rotulo">Links</p>

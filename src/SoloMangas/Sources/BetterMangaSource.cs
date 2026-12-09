@@ -36,11 +36,16 @@ namespace SoloMangasNative
         private const string Base = "https://bettermanga.net";
         private const int TimeoutMs = 20000;
 
-        /// <summary>Formatos do campo `formato`. São os filtros que o servidor aceita.</summary>
+        /// <summary>
+        /// Formatos do campo `formato`. São os 10 que o servidor aceita e que
+        /// realmente têm obra: medido em 09/12/2026, Shounen, Seinen e Josei
+        /// devolvem `total: 0` e por isso saíram daqui — viram chip de catálogo
+        /// vazio se entrarem.
+        /// </summary>
         public static readonly string[] Formatos =
         {
-            "Shoujo", "Shounen", "Seinen", "Josei", "Yaoi", "Yuri",
-            "Manga", "Manhwa", "Manhua", "Webtoon", "Comic", "Novel", "Hentai",
+            "Shoujo", "Yaoi", "Yuri", "Manga", "Manhwa", "Manhua",
+            "Webtoon", "Comic", "Novel", "Hentai",
         };
 
         private static readonly HttpClient Client = CreateClient();
@@ -379,11 +384,9 @@ namespace SoloMangasNative
         public Task<List<string>> GenresAsync()
         {
             // Só o que filtra de verdade: o parâmetro `formato` do servidor.
-            return Task.FromResult(new List<string>
-            {
-                "Shoujo", "Shounen", "Seinen", "Josei", "Yaoi", "Yuri",
-                "Manga", "Manhwa", "Manhua", "Webtoon", "Comic", "Novel", "Hentai",
-            });
+            // A lista é a mesma de Formatos, para não existir chip que abre
+            // catálogo vazio (era o caso de Shounen, Seinen e Josei).
+            return Task.FromResult(new List<string>(Formatos));
         }
     }
 }

@@ -132,15 +132,23 @@ internal static class Program
             return obra18.Title + " -> " + Aviso(aviso);
         });
 
-        // 7. resumo por formato, para o relatório
-        await Passo("contagem por formato", async () =>
+        // 7. os chips de gênero só apontam para formato com obra
+        await Passo("chips de gênero com obra", async () =>
         {
+            var generos = await fonte.GenresAsync();
+            Exigir(generos.Count == BetterMangaSource.Formatos.Length,
+                "GenresAsync e Formatos divergem: " + generos.Count + " x " + BetterMangaSource.Formatos.Length);
+
+            var vazios = new List<string>();
             var partes = new List<string>();
-            foreach (var formato in new[] { "Shoujo", "Yaoi", "Manga", "Manhwa", "Hentai" })
+            foreach (var formato in generos)
             {
                 var r = await fonte.CatalogAsync(new SourceQuery { Page = 1, Limit = 1, Genre = formato });
                 partes.Add(formato + "=" + r.Total);
+                if (r.Total <= 0) vazios.Add(formato);
             }
+
+            Exigir(vazios.Count == 0, "formato sem obra nos chips: " + string.Join(", ", vazios));
             return string.Join("  ", partes);
         });
 

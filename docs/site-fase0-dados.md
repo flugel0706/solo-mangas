@@ -3,7 +3,7 @@
 Levantamento de 09/12/2026 a partir do código do app, da medição das fontes e dos manifests.
 Nenhuma linha desta tabela foi estimada: cada uma aponta o arquivo de origem ou a execução que a produziu.
 
-## 1. As 13 fontes do app 2.12.0
+## 1. As 13 fontes do app 2.12.1
 
 Ordem de `src/SoloMangas/SourceRegistry.cs` (linhas 23–37): livres primeiro, +18 depois.
 O registro do Android é o mesmo da 1.3.0, com as 13 fontes na mesma ordem.
@@ -97,10 +97,11 @@ principal · sequência · prequel · spin-off · história paralela · alternat
 | `Ctrl`+`H` | Histórico |
 | `Ctrl`+`,` / `Ctrl`+`?` | Configurações |
 
-## 4. Changelog — cinco versões
+## 4. Changelog — seis versões
 
 | Versão | Data | Assunto | Verificação publicada |
 |---|---|---|---|
+| 2.12.1 | 09/12/2026 | Filtros de gênero do Better só com formato que tem obra | Build 0 avisos/0 erros · `--selftest` 12 telas (exit 0) · `SourceLive` 7/7, com a contagem por formato conferida na API |
 | 2.12.0 | 09/12/2026 | Better Mangá no lugar de duas fontes fora do ar; movimento; relógio de espera | Build 0 avisos/0 erros · `--selftest` 12 telas · `MotionTest` 13 medidas · `StoreTests` todos · `SourceLive` 7/7 · `SourceBench` 13 fontes |
 | 2.11.0 | 04/12/2026 | Universos, relações e ordem de leitura | `66` asserções no `StoreTests`, `--selftest` com 11 telas, build 0 avisos |
 | 2.10.0 | 04/12/2026 | Novidades nos favoritos, coleções, filtros, tema Azul marinho | `27` asserções novas; teste ponta a ponta contra o MangaLivre com **13 capítulos novos** |
@@ -111,10 +112,10 @@ principal · sequência · prequel · spin-off · história paralela · alternat
 
 | Campo | Windows | Android |
 |---|---|---|
-| Versão | 2.12.0 | 1.3.0 (versionCode 8) |
-| Arquivo | `Solo-Mangas-2.12.0.exe` | `Solo-Mangas-1.3.0-android.apk` |
-| Tamanho | 83.900.531 bytes | 3.856.182 bytes |
-| SHA-256 | `6FEC0A3B178FC221B8CF70C9DE25E21BA271F570FC5DF689995573DA84D48811` | `40D7DEE2AA77BA99CF5280094CC78935BBFCA1B7FE51511F497015DED2AB78C0` |
+| Versão | 2.12.1 | 1.3.0 (versionCode 8) |
+| Arquivo | `Solo-Mangas-2.12.1.exe` | `Solo-Mangas-1.3.0-android.apk` |
+| Tamanho | 83.900.421 bytes | 3.856.182 bytes |
+| SHA-256 | `ED9F5FC39FBD4F353A53B4EE820DB4F876DABD88F9C2515F6BB6D539EC9E26FD` | `40D7DEE2AA77BA99CF5280094CC78935BBFCA1B7FE51511F497015DED2AB78C0` |
 | Requisitos | Windows 10/11, x64 | Android 7.0+, universal |
 | Origem | `site/update.json` | `site/update-android.json` |
 

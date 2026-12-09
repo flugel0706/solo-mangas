@@ -71,8 +71,9 @@ nessa fonte é de percepção e de saída, não de velocidade.
   Manga (246), Manhwa (108), Manhua (32), Webtoon (7), Comic (185), Novel (39) e
   Hentai (71). **Shounen, Seinen e Josei retornam `total: 0`** e não deveriam
   virar chip de filtro.
-  - Pendência no desktop 2.12.0: `GenresAsync` ainda lista os três formatos
-    vazios; no APK 1.3.0 eles já ficaram fora.
+  - Corrigido no desktop 2.12.1 e já fora do APK 1.3.0: `GenresAsync` e a
+    validação do `formato` usam a mesma lista de 10, então não existe chip que
+    abra catálogo vazio.
 - O catálogo vem ordenado por atualização e é dominado por Shoujo: as duas
   primeiras páginas (100 obras) eram todas Shoujo em 09/12/2026. Por isso a home
   do Android consulta cada formato com `formato=` em paralelo, em vez de fatiar

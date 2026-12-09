@@ -1,0 +1,5 @@
+2.12.1 — filtros de gênero do Better Mangá só com formato que tem obra
+
+• Shounen, Seinen e Josei saem dos chips: a API devolve 0 obras nesses três
+• Ficam os 10 formatos com catálogo: Shoujo, Yaoi, Yuri, Manga, Manhwa, Manhua, Webtoon, Comic, Novel e Hentai
+• Nada mais muda em relação à 2.12.0 — fontes, leitor, universos e store.json iguais

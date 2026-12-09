@@ -1,160 +1,184 @@
+/* ============================================================ registro ===
+   Comportamento da página: índice móvel, entrada ativa, filtro +18,
+   largura de leitura, cópia de hash, lightbox e revelação única.
+   Nada aqui depende de biblioteca.
+   ========================================================================= */
+
 (() => {
   'use strict';
 
-  /* ------------------------------------------------------------ header -- */
+  const $ = (sel, ctx = document) => ctx.querySelector(sel);
+  const $$ = (sel, ctx = document) => Array.from(ctx.querySelectorAll(sel));
 
-  const header = document.querySelector('.site-header');
-  const onScroll = () => {
-    if (!header) return;
-    header.classList.toggle('scrolled', window.scrollY > 8);
-  };
-  onScroll();
-  window.addEventListener('scroll', onScroll, { passive: true });
+  /* ------------------------------------------------------------ índice -- */
 
-  /* --------------------------------------------------------- mobile nav -- */
+  const indice = $('#indice');
+  const indiceBotao = $('.indice-botao');
 
-  const navToggle = document.querySelector('.nav-toggle');
-  const nav = document.getElementById('menu');
-
-  const setNav = (open) => {
-    if (!nav || !navToggle) return;
-    nav.classList.toggle('open', open);
-    navToggle.setAttribute('aria-expanded', String(open));
-    navToggle.setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu');
+  const fecharIndice = () => {
+    if (!indice || !indiceBotao) return;
+    indice.classList.remove('aberto');
+    indiceBotao.setAttribute('aria-expanded', 'false');
   };
 
-  if (navToggle && nav) {
-    navToggle.addEventListener('click', () => {
-      setNav(!nav.classList.contains('open'));
+  if (indice && indiceBotao) {
+    indiceBotao.addEventListener('click', () => {
+      const aberto = indice.classList.toggle('aberto');
+      indiceBotao.setAttribute('aria-expanded', String(aberto));
     });
 
-    nav.addEventListener('click', (event) => {
-      if (event.target.closest('a')) setNav(false);
-    });
-
-    document.addEventListener('click', (event) => {
-      if (!nav.classList.contains('open')) return;
-      if (event.target.closest('.nav') || event.target.closest('.nav-toggle')) return;
-      setNav(false);
+    indice.addEventListener('click', (event) => {
+      if (event.target.closest('a')) fecharIndice();
     });
 
     document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && nav.classList.contains('open')) {
-        setNav(false);
-        navToggle.focus();
+      if (event.key === 'Escape' && indice.classList.contains('aberto')) {
+        fecharIndice();
+        indiceBotao.focus();
       }
     });
 
+    document.addEventListener('click', (event) => {
+      if (!indice.classList.contains('aberto')) return;
+      if (event.target.closest('#indice') || event.target.closest('.indice-botao')) return;
+      fecharIndice();
+    });
+
     window.addEventListener('resize', () => {
-      if (window.innerWidth > 900 && nav.classList.contains('open')) setNav(false);
+      if (window.innerWidth > 900) fecharIndice();
     });
   }
 
-  /* -------------------------------------------------------- scroll reveal -- */
+  /* --------------------------------------------------------- entrada ativa -- */
 
-  const reveals = Array.from(document.querySelectorAll('.reveal'));
-  if (reveals.length) {
-    const revealAll = () => reveals.forEach((element) => element.classList.add('visible'));
+  const links = $$('.indice a[href^="#"]');
+  const alvos = links
+    .map((link) => ({ link, secao: $(link.getAttribute('href')) }))
+    .filter((item) => item.secao);
 
-    if ('IntersectionObserver' in window) {
-      document.body.classList.add('reveal-ready');
+  if ('IntersectionObserver' in window && alvos.length) {
+    const visiveis = new Set();
 
-      const observer = new IntersectionObserver((entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          entry.target.classList.add('visible');
-          observer.unobserve(entry.target);
-        });
-      }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+    const observer = new IntersectionObserver((entradas) => {
+      entradas.forEach((entrada) => {
+        if (entrada.isIntersecting) visiveis.add(entrada.target.id);
+        else visiveis.delete(entrada.target.id);
+      });
 
-      reveals.forEach((element) => observer.observe(element));
+      let ativo = null;
+      for (const item of alvos) {
+        if (visiveis.has(item.secao.id)) { ativo = item; break; }
+      }
 
-      /* Rede de segurança: se o observer não disparar (capturas headless,
-         pré-renderizadores, engine antiga), nada fica invisível. */
-      const safety = window.setTimeout(() => {
-        reveals.forEach((element) => {
-          if (element.classList.contains('visible')) return;
-          element.classList.add('visible');
-          observer.unobserve(element);
-        });
-      }, 1500);
+      links.forEach((link) => link.classList.remove('ativo'));
+      if (ativo) ativo.link.classList.add('ativo');
+    }, { rootMargin: '-45% 0px -45% 0px', threshold: 0 });
 
-      window.addEventListener('pagehide', () => window.clearTimeout(safety), { once: true });
-    } else {
-      revealAll();
-    }
+    alvos.forEach((item) => observer.observe(item.secao));
   }
 
-  /* ------------------------------------------------------------ lightbox -- */
+  /* ---------------------------------------------------------- filtro +18 -- */
 
-  const lightbox = document.getElementById('lightbox');
-  const lightboxImg = document.getElementById('lightbox-img');
-  const lightboxTitle = document.getElementById('lightbox-title');
-  const lightboxCaption = document.getElementById('lightbox-caption');
-  const lightboxClose = lightbox ? lightbox.querySelector('.lightbox-close') : null;
-  let lastTrigger = null;
+  const filtro = $('#filtro-18');
+  const contador = $('#contador-visiveis');
+  const linhasAdultas = $$('.linha-18');
 
-  const openLightbox = (trigger) => {
+  const atualizarContador = () => {
+    if (!contador) return;
+    const total = linhasAdultas.length + ($$('#corpo-fontes tr').length - linhasAdultas.length);
+    const ligado = filtro ? filtro.checked : false;
+    const visiveis = ligado ? total : total - linhasAdultas.length;
+    contador.textContent = String(visiveis);
+  };
+
+  if (filtro) {
+    filtro.addEventListener('change', () => {
+      document.body.classList.toggle('mostrar-18', filtro.checked);
+      atualizarContador();
+    });
+    atualizarContador();
+  }
+
+  /* ------------------------------------------------- largura de leitura -- */
+
+  const largura = $('#largura');
+  const larguraSaida = $('#largura-saida');
+  const moldura = $('#leitor-moldura');
+
+  if (largura && moldura) {
+    const aplicar = () => {
+      const valor = Number(largura.value);
+      moldura.style.setProperty('--largura-leitura', `${valor}%`);
+      if (larguraSaida) larguraSaida.textContent = `${valor}%`;
+    };
+    largura.addEventListener('input', aplicar);
+    aplicar();
+  }
+
+  /* ---------------------------------------------------------- lightbox -- */
+
+  const lightbox = $('#lightbox');
+  const lightboxImg = $('#lightbox-img');
+  const lightboxTitulo = $('#lightbox-titulo');
+  const lightboxLegenda = $('#lightbox-legenda');
+  const lightboxFechar = lightbox ? $('.lightbox-fechar', lightbox) : null;
+  let ultimoGatilho = null;
+
+  const abrir = (gatilho) => {
     if (!lightbox || !lightboxImg) return;
-    lastTrigger = trigger;
+    ultimoGatilho = gatilho;
 
-    lightboxImg.src = trigger.dataset.full || '';
-    lightboxImg.alt = trigger.querySelector('img')?.alt || '';
-    lightboxTitle.textContent = trigger.dataset.title || '';
-    lightboxCaption.textContent = trigger.dataset.caption || '';
+    lightboxImg.src = gatilho.dataset.full || '';
+    lightboxImg.alt = $('img', gatilho)?.alt || '';
+    if (lightboxTitulo) lightboxTitulo.textContent = gatilho.dataset.titulo || '';
+    if (lightboxLegenda) lightboxLegenda.textContent = gatilho.dataset.legenda || '';
 
     lightbox.classList.add('open');
     lightbox.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
-    lightboxClose?.focus();
+    lightboxFechar?.focus();
   };
 
-  const closeLightbox = () => {
+  const fechar = () => {
     if (!lightbox || !lightbox.classList.contains('open')) return;
     lightbox.classList.remove('open');
     lightbox.setAttribute('aria-hidden', 'true');
     document.body.style.overflow = '';
     lightboxImg.src = '';
-    lastTrigger?.focus();
-    lastTrigger = null;
+    ultimoGatilho?.focus();
+    ultimoGatilho = null;
   };
 
   if (lightbox) {
-    document.querySelectorAll('.shot').forEach((trigger) => {
-      trigger.addEventListener('click', () => openLightbox(trigger));
+    $$('[data-shot]').forEach((gatilho) => {
+      gatilho.addEventListener('click', () => abrir(gatilho));
     });
 
-    lightboxClose?.addEventListener('click', closeLightbox);
+    lightboxFechar?.addEventListener('click', fechar);
 
     lightbox.addEventListener('click', (event) => {
-      if (event.target === lightbox) closeLightbox();
+      if (event.target === lightbox) fechar();
     });
 
     document.addEventListener('keydown', (event) => {
       if (!lightbox.classList.contains('open')) return;
-
-      if (event.key === 'Escape') {
-        closeLightbox();
-        return;
-      }
-
+      if (event.key === 'Escape') { fechar(); return; }
       if (event.key === 'Tab') {
         event.preventDefault();
-        lightboxClose?.focus();
+        lightboxFechar?.focus();
       }
     });
   }
 
-  /* ----------------------------------------------------------- copy hash -- */
+  /* ------------------------------------------------------------ copiar -- */
 
-  const copyText = async (text) => {
+  const copiar = async (texto) => {
     if (navigator.clipboard && window.isSecureContext) {
-      await navigator.clipboard.writeText(text);
+      await navigator.clipboard.writeText(texto);
       return;
     }
-
     const area = document.createElement('textarea');
-    area.value = text;
+    area.value = texto;
     area.setAttribute('readonly', '');
     area.style.position = 'fixed';
     area.style.opacity = '0';
@@ -164,42 +188,49 @@
     document.body.removeChild(area);
   };
 
-  document.querySelectorAll('[data-copy]').forEach((button) => {
-    button.addEventListener('click', async () => {
-      const original = button.textContent;
+  $$('[data-copy]').forEach((botao) => {
+    botao.addEventListener('click', async () => {
+      const original = botao.textContent;
       try {
-        await copyText(button.dataset.copy || '');
-        button.textContent = 'Copiado';
-        button.classList.add('copied');
+        await copiar(botao.dataset.copy || '');
+        botao.textContent = 'copiado';
+        botao.classList.add('copiado');
       } catch {
-        button.textContent = 'Falhou';
+        botao.textContent = 'falhou';
       }
-
       window.setTimeout(() => {
-        button.textContent = original;
-        button.classList.remove('copied');
+        botao.textContent = original;
+        botao.classList.remove('copiado');
       }, 2200);
     });
   });
 
-  /* -------------------------------------------------------- netlify badge -- */
+  /* ------------------------------------------------------------ revelar -- */
 
-  // O edge do Netlify injeta o selo num iframe fixo no fim do body. O host do
-  // iframe está no nosso documento, então escondemos o elemento e o mantemos
-  // escondido caso o script recrie ou reexiba a moldura.
-  const hideNetlifyBadge = () => {
-    const frame = document.getElementById('nl-badge-frame');
-    if (!frame) return;
+  const alvosReveal = $$('[data-reveal]');
+  const reduzido = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    frame.style.setProperty('display', 'none', 'important');
-    frame.style.setProperty('visibility', 'hidden', 'important');
-    frame.setAttribute('aria-hidden', 'true');
-    frame.setAttribute('tabindex', '-1');
-  };
+  if (alvosReveal.length && !reduzido) {
+    document.body.classList.add('revelar');
 
-  hideNetlifyBadge();
-  new MutationObserver(hideNetlifyBadge).observe(document.documentElement, {
-    childList: true,
-    subtree: true,
-  });
+    if ('IntersectionObserver' in window) {
+      const observador = new IntersectionObserver((entradas) => {
+        entradas.forEach((entrada) => {
+          if (!entrada.isIntersecting) return;
+          entrada.target.classList.add('visivel');
+          observador.unobserve(entrada.target);
+        });
+      }, { rootMargin: '0px 0px -6% 0px', threshold: 0.04 });
+
+      alvosReveal.forEach((alvo) => observador.observe(alvo));
+
+      /* Rede de segurança: captura headless e motor antigo não deixam
+         nenhuma entrada invisível. */
+      window.setTimeout(() => {
+        alvosReveal.forEach((alvo) => alvo.classList.add('visivel'));
+      }, 1600);
+    } else {
+      alvosReveal.forEach((alvo) => alvo.classList.add('visivel'));
+    }
+  }
 })();

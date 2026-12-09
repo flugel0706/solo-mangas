@@ -3,508 +3,638 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Solo Mangás — leitor de mangás para Windows e Android</title>
-  <meta name="description" content="Leitor de mangás nativo para Windows e Android com fontes em português, rolagem contínua, histórico, favoritos, universos com ordem de leitura e atualização com SHA-256. Versão 2.11.0 no Windows e APK 1.2.0 no Android. Download grátis, sem instalação no PC.">
+  <title>Solo Mangás — registro de manutenção</title>
+  <meta name="description" content="Registro do leitor Solo Mangás: quatorze fontes em português, estado de cada uma em 30/11/2026, universos com quatro ordens de leitura, atalhos do leitor e ficha dos artefatos 2.11.0 (83.893.219 bytes) e 1.2.0 (3.856.182 bytes).">
   <meta name="theme-color" content="#08101d">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="pt_BR">
-  <meta property="og:title" content="Solo Mangás — leitor de mangás para Windows e Android">
-  <meta property="og:description" content="Quatorze fontes em português no Windows e no Android, leitor nativo sem WebView2, histórico, favoritos e universos com ordem de leitura. Baixe o executável 2.11.0 ou o APK 1.2.0.">
+  <meta property="og:title" content="Solo Mangás — registro de manutenção">
+  <meta property="og:description" content="Quatorze fontes com estado verificado, quatro ordens de leitura, atalhos reais e a ficha dos artefatos 2.11.0 e 1.2.0.">
   <meta property="og:image" content="assets/screenshots/home.png">
   <link rel="icon" href="assets/favicon.ico" sizes="any">
-  <link rel="icon" type="image/png" href="assets/logo.png">
-  <link rel="apple-touch-icon" href="assets/logo.png">
-  <link rel="preload" as="image" href="assets/screenshots/home.png">
+  <link rel="icon" type="image/png" href="assets/marca.png">
+  <link rel="apple-touch-icon" href="assets/marca.png">
   <link rel="stylesheet" href="styles.css">
+  <script src="script.js" defer></script>
 </head>
 <body>
-  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
 
-  <header class="site-header" id="topo">
-    <div class="header-inner">
-      <a class="brand" href="#topo" aria-label="Solo Mangás — início">
-        <img src="assets/logo.png" alt="" width="38" height="38">
-        <span class="brand-text">
-          <strong>Solo Mangás</strong>
-          <span>leitor nativo</span>
-        </span>
-      </a>
+<header class="topo">
+  <div class="topo-interno">
+    <a class="marca" href="#capa" aria-label="Solo Mangás — início">
+      <img src="assets/marca.png" width="28" height="28" alt="">
+      <span class="marca-nome">Solo Mangás</span>
+      <span class="marca-versao">2.11.0</span>
+    </a>
 
-      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="menu" aria-label="Abrir menu">
-        <span></span><span></span><span></span>
+    <button class="indice-botao" type="button" aria-expanded="false" aria-controls="indice">
+      <span>Índice</span>
+      <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+    </button>
+
+    <nav class="indice" id="indice" aria-label="Entradas do registro">
+      <a href="#fontes"><span>001</span>Fontes</a>
+      <a href="#universos"><span>002</span>Universos</a>
+      <a href="#leitor"><span>003</span>Leitor</a>
+      <a href="#instalar"><span>004</span>Instalação</a>
+      <a href="#atualizacoes"><span>005</span>Atualizações</a>
+      <a href="#perguntas"><span>006</span>Perguntas</a>
+    </nav>
+
+    <a class="botao botao-topo" href="#atualizacoes">
+      Baixar
+      <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M8 2v8m0 0 3.2-3.2M8 10 4.8 6.8M2.5 13.5h11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg>
+    </a>
+  </div>
+</header>
+
+<main id="conteudo">
+
+  <!-- capa ------------------------------------------------------------ -->
+  <section class="capa" id="capa">
+    <div class="capa-texto">
+      <p class="rotulo">Registro de manutenção · atualizado em 09/12/2026</p>
+      <h1>Solo Mangás</h1>
+      <p class="capa-frase">Leitor de mangás em português para Windows e Android, com quatorze fontes e histórico local.</p>
+
+      <p class="dados">
+        <span>v2.11.0</span><span>83.893.219 B</span><span>Windows 10/11 · x64</span><span>Android 7.0+</span><span>MIT</span>
+      </p>
+
+      <div class="capa-acoes">
+        <a class="botao botao-primario" href="https://github.com/flugel0706/solo-mangas/releases/download/v2.11.0/Solo-Mangas-2.11.0.exe" download>
+          Windows
+          <span class="botao-nota">.exe · 83,9 MB</span>
+        </a>
+        <a class="botao botao-secundario" href="https://github.com/flugel0706/solo-mangas/releases/download/android-1.2.0/Solo-Mangas-1.2.0-android.apk" download>
+          Android
+          <span class="botao-nota">.apk · 3,86 MB</span>
+        </a>
+      </div>
+
+      <p class="capa-nota">Sem instalador no PC: um executável único, portátil. O APK instala por cima e preserva favoritos, histórico e posições.</p>
+    </div>
+
+    <figure class="capa-figura">
+      <button class="captura" type="button" data-shot
+              data-full="assets/screenshots/home.png"
+              data-titulo="Início"
+              data-legenda="Tela inicial da 2.11.0 no tema Azul marinho. Destaque da Suki Mangás e a faixa Continuar lendo.">
+        <img src="assets/screenshots/home.png" width="1366" height="768" alt="Tela inicial do Solo Mangás 2.11.0, tema Azul marinho, com marina noturna ao fundo.">
       </button>
-
-      <nav class="nav" id="menu" aria-label="Navegação principal">
-        <a href="#recursos">Recursos</a>
-        <a href="#novidades">Novidades 2.11.0</a>
-        <a href="#capturas">Capturas</a>
-        <a href="#como-usar">Como usar</a>
-        <a href="#faq">FAQ</a>
-        <a class="nav-download" href="https://github.com/flugel0706/solo-mangas/releases/download/v2.11.0/Solo-Mangas-2.11.0.exe" download>Baixar 2.11.0</a>
-      </nav>
-
-      <a class="btn btn-primary btn-sm header-cta" href="https://github.com/flugel0706/solo-mangas/releases/download/v2.11.0/Solo-Mangas-2.11.0.exe" download>
-        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 3v11m0 0 4-4m-4 4-4-4M4 19h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        Baixar 2.11.0
-      </a>
-    </div>
-  </header>
-
-  <main id="conteudo">
-    <section class="hero">
-      <div class="hero-inner">
-        <div class="hero-copy">
-          <span class="eyebrow"><span class="dot"></span> Windows 2.11.0 · Android 1.2.0</span>
-          <h1>Seu leitor de mangás, <em>nativo de verdade</em>.</h1>
-          <p class="hero-lead">
-            Quatorze fontes em português no Windows e no Android, leitor em rolagem contínua e sua
-            leitura salva de onde parou. No PC é um executável único; no celular, um APK assinado.
-            Sem conta obrigatória e sem anúncios no app.
-          </p>
-
-          <div class="hero-actions">
-            <a class="btn btn-primary btn-lg" href="https://github.com/flugel0706/solo-mangas/releases/download/v2.11.0/Solo-Mangas-2.11.0.exe" download>
-              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3v11m0 0 4-4m-4 4-4-4M4 19h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              Baixar para Windows
-            </a>
-            <a class="btn btn-ghost btn-lg" href="#android">
-              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10.5 5.5h3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="18.2" r="1" fill="currentColor"/></svg>
-              Baixar para Android
-            </a>
-          </div>
-
-          <ul class="hero-meta" aria-label="Informações do download">
-            <li>Windows 10/11 · 64 bits</li>
-            <li>Android 7.0 ou mais novo</li>
-            <li>Grátis · sem conta obrigatória</li>
-          </ul>
-        </div>
-
-        <div class="hero-visual">
-          <figure class="shot-frame">
-            <div class="frame-bar" aria-hidden="true">
-              <span class="frame-dot"></span><span class="frame-dot"></span><span class="frame-dot"></span>
-              <span class="frame-title">Solo Mangás 2.11.0</span>
-            </div>
-            <img src="assets/screenshots/home.png" width="1366" height="768" alt="Tela inicial do Solo Mangás 2.11.0 no tema Azul marinho, com marina noturna ao fundo e O verão em que Hikaru morreu em destaque na Suki Mangás.">
-            <figcaption class="frame-caption">Início · Suki Mangás — tema Azul marinho, quatorze fontes e "Continuar lendo".</figcaption>
-          </figure>
-          <span class="float-badge"><strong>3</strong> temas: Azul marinho, Sangue &amp; aço e Natal</span>
-        </div>
-      </div>
-    </section>
-
-    <section class="sources" aria-label="Fontes disponíveis">
-      <div class="sources-inner">
-        <p class="sources-label">Quatorze fontes em português</p>
-        <ul class="chips">
-          <li class="chip">Mangeek</li>
-          <li class="chip">Manhastro</li>
-          <li class="chip">MangaDex</li>
-          <li class="chip">MangaFlix</li>
-          <li class="chip">MangaLivre</li>
-          <li class="chip">Suki Mangás</li>
-          <li class="chip">GoMangas</li>
-          <li class="chip">RebManga</li>
-          <li class="chip">Hanami Heaven</li>
-          <li class="chip">HQ Brasa</li>
-          <li class="chip">Melhor Hentai</li>
-          <li class="chip">Tia Manhwa</li>
-          <li class="chip">HQ Desejo</li>
-          <li class="chip">MangaDex +18</li>
-        </ul>
-        <p class="sources-note">Modo +18 opcional, desligado por padrão. Cada fonte tem botão de teste em Configurações.</p>
-      </div>
-    </section>
-
-    <section id="recursos" class="section">
-      <div class="container">
-        <div class="section-head reveal">
-          <div>
-            <span class="kicker">Recursos</span>
-            <h2>Feito para ler, não para esperar.</h2>
-            <p class="lead">Telas, leitor, histórico e favoritos construídos em WPF. Nada de WebView2 carregando um site inteiro para mostrar uma página de mangá.</p>
-          </div>
-        </div>
-
-        <div class="features">
-          <article class="feature reveal">
-            <span class="tag-new">novo na 2.11</span>
-            <div class="icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 2.8 21.2 12 12 21.2 2.8 12 12 2.8Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M8.2 12h7.6M12 8.2v7.6" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity=".55"/></svg>
-            </div>
-            <h3>Universos e ordens de leitura</h3>
-            <p>Ligue as obras de uma franquia por relação e escolha a ordem: lançamento, cronológica, recomendada ou a sua. As obras continuam sendo as mesmas da biblioteca.</p>
-          </article>
-
-          <article class="feature reveal">
-            <div class="icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="22" height="22"><rect x="3" y="4" width="18" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 21h8M12 17v4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-            </div>
-            <h3>Nativo de verdade</h3>
-            <p>C# e WPF sobre .NET 8, com o runtime embutido no executável. Abre rápido, usa pouco e não depende de navegador.</p>
-          </article>
-
-          <article class="feature reveal">
-            <span class="tag-new">desde a 2.7</span>
-            <div class="icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 3v14m0 0 5-5m-5 5-5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 21h16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-            </div>
-            <h3>Capas sem espera</h3>
-            <p>Cada capa é baixada uma única vez e reaproveitada no destaque, nos cards e no “Continuar lendo”. As imagens carregam só quando entram na tela.</p>
-          </article>
-
-          <article class="feature reveal">
-            <div class="icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5V5.5Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20v3H6.5A2.5 2.5 0 0 1 4 20.5Z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
-            </div>
-            <h3>Leitor do seu jeito</h3>
-            <p>Rolagem contínua ou página a página, largura ajustável, zoom e navegação por capítulo — no mouse ou no teclado.</p>
-          </article>
-
-          <article class="feature reveal">
-            <div class="icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="22" height="22"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
-            </div>
-            <h3>Histórico e favoritos</h3>
-            <p>O progresso de cada capítulo fica salvo. “Continuar lendo” mostra exatamente onde você parou, com a porcentagem.</p>
-          </article>
-
-          <article class="feature reveal">
-            <div class="icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="22" height="22"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m16.5 16.5 4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-            </div>
-            <h3>Busca global</h3>
-            <p>Procure em todas as fontes visíveis de uma vez e agrupe títulos repetidos. Filtre por fonte, gênero ou modo +18.</p>
-          </article>
-
-          <article class="feature reveal">
-            <div class="icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 3 5 6v5c0 4.4 3 8.4 7 10 4-1.6 7-5.6 7-10V6l-7-3Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </div>
-            <h3>Atualização com hash</h3>
-            <p>O app baixa a versão nova, confere o SHA-256, substitui o executável e reabre sozinho. Sem baixar instalador de novo.</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section id="novidades" class="section section-alt">
-      <div class="container">
-        <div class="section-head reveal">
-          <div>
-            <span class="kicker">Novidades</span>
-            <h2>A 2.11.0 transforma coleções em universos.</h2>
-            <p class="lead">Obras de uma mesma franquia passam a ficar ligadas por relação — principal, sequência, prequel, spin-off — e ganham quatro ordens de leitura. Nada é copiado: capítulos, progresso e favoritos continuam sendo os mesmos.</p>
-          </div>
-        </div>
-
-        <div class="release">
-          <article class="release-main reveal">
-            <span class="version-pill">v2.11.0 · 04/12/2026</span>
-            <h3>Universos, relações e ordem de leitura</h3>
-            <ul class="bullets">
-              <li><strong>Página da franquia:</strong> banner, descrição, obra principal em destaque e todas as obras relacionadas, com capa e selo de relação.</li>
-              <li><strong>Relações tipadas:</strong> principal, sequência, prequel, spin-off, história paralela, alternativa, adaptação e extra — escolhidas por você, sem inferência do app.</li>
-              <li><strong>Quatro ordens independentes:</strong> lançamento, cronológica, recomendada e personalizada. A cronologia pode ser diferente do lançamento sem duplicar obra.</li>
-              <li><strong>Obra principal com ★</strong>, sem forçar o topo da lista: a ordem cronológica pode começar numa prequel.</li>
-              <li><strong>Uma obra em vários conjuntos:</strong> o item guarda só a referência da biblioteca, então capítulos, lidos, favoritos e histórico continuam únicos.</li>
-              <li><strong>Adicionar obras</strong> busca nos favoritos e no histórico, com busca por título. Uma lista da 2.10 vira universo quando você quiser.</li>
-            </ul>
-            <div class="stats">
-              <div class="stat"><strong>4</strong><span>ordens de leitura</span></div>
-              <div class="stat"><strong>8</strong><span>tipos de relação</span></div>
-              <div class="stat"><strong>0</strong><span>obras duplicadas</span></div>
-            </div>
-          </article>
-
-          <aside class="release-side reveal" aria-label="Histórico de versões">
-            <h3 class="side-title">Antes da 2.11.0</h3>
-            <div class="timeline">
-              <div class="timeline-item">
-                <b>2.10.0</b>
-                <div><p>Capítulos novos nos favoritos, com selo na barra lateral e nos capítulos; listas pessoais; filtros em Favoritos e Histórico; e o tema Azul marinho no lugar do Call of Duty.</p></div>
-              </div>
-              <div class="timeline-item">
-                <b>2.9.9</b>
-                <div><p>A atualização automática volta a funcionar: o manifesto assinado passa a ser publicado e o app consulta a release oficial por padrão.</p></div>
-              </div>
-              <div class="timeline-item">
-                <b>2.9.8</b>
-                <div><p>Catálogo para de repetir obra, store.json atômico, crash.log e capas inteiras com fundo desfocado.</p></div>
-              </div>
-              <div class="timeline-item">
-                <b>2.9.2</b>
-                <div><p>Suki Mangás e GoMangas entram no catálogo; páginas em cache e próximo capítulo pré-carregado.</p></div>
-              </div>
-            </div>
-            <a class="text-link" href="#download">Baixar a 2.11.0 <span aria-hidden="true">→</span></a>
-          </aside>
-        </div>
-      </div>
-    </section>
-
-    <section id="capturas" class="section">
-      <div class="container">
-        <div class="section-head reveal">
-          <div>
-            <span class="kicker">Capturas</span>
-            <h2>Por dentro do app.</h2>
-            <p class="lead">Telas reais da 2.11.0, no tema Azul marinho. A página do universo é a novidade desta versão.</p>
-          </div>
-        </div>
-
-        <div class="gallery">
-          <figure class="reveal">
-            <button class="shot" type="button" data-full="assets/screenshots/home.png" data-title="Início" data-caption="Cabeçalho fixo com busca, destaque da fonte e a faixa Continuar lendo com o progresso de cada obra." aria-label="Ampliar captura da tela inicial">
-              <img src="assets/screenshots/home.png" width="1366" height="768" loading="lazy" alt="Tela inicial do Solo Mangás 2.11.0 no tema Azul marinho, com destaque da Suki Mangás e Continuar lendo.">
-            </button>
-            <figcaption><b>Início</b> Destaque, fontes e "Continuar lendo" com progresso.</figcaption>
-          </figure>
-
-          <figure class="reveal">
-            <button class="shot" type="button" data-full="assets/screenshots/universos.png" data-title="Universo" data-caption="Página da franquia: banner, descrição, obra principal com ★, relações e as quatro ordens de leitura." aria-label="Ampliar captura da página de um universo">
-              <img src="assets/screenshots/universos.png" width="1366" height="768" loading="lazy" alt="Página do universo Blue Lock com banner, descrição, quatro obras relacionadas e os chips de ordem de leitura.">
-            </button>
-            <figcaption><b>Universo</b> Franquia, relações e ordem de leitura.</figcaption>
-          </figure>
-
-          <figure class="reveal">
-            <button class="shot" type="button" data-full="assets/screenshots/obra.png" data-title="Página da obra" data-caption="Sinopse, progresso, favorito e capítulos, com o cartão do universo ao qual a obra pertence." aria-label="Ampliar captura da página da obra">
-              <img src="assets/screenshots/obra.png" width="1366" height="768" loading="lazy" alt="Página da obra Blue Lock com capa, sinopse, cartão do universo e lista de capítulos.">
-            </button>
-            <figcaption><b>Página da obra</b> Sinopse, progresso e o cartão do universo.</figcaption>
-          </figure>
-
-          <figure class="reveal">
-            <button class="shot" type="button" data-full="assets/screenshots/leitor.png" data-title="Leitor" data-caption="Rolagem contínua ou página a página, com zoom, largura e navegação por capítulo." aria-label="Ampliar captura do leitor">
-              <img src="assets/screenshots/leitor.png" width="1366" height="768" loading="lazy" alt="Leitor do Solo Mangás exibindo uma página de mangá com controles de zoom e navegação.">
-            </button>
-            <figcaption><b>Leitor</b> Rolagem contínua, zoom e navegação por capítulo.</figcaption>
-          </figure>
-
-          <figure class="reveal">
-            <button class="shot" type="button" data-full="assets/screenshots/busca.png" data-title="Busca" data-caption="Resultados por título, filtros por fonte e gênero, e buscas recentes." aria-label="Ampliar captura da busca">
-              <img src="assets/screenshots/busca.png" width="1366" height="768" loading="lazy" alt="Tela de busca com o termo one piece, escopo global e resultados em cartões de várias fontes.">
-            </button>
-            <figcaption><b>Busca</b> Resultados por fonte, gênero e buscas recentes.</figcaption>
-          </figure>
-
-          <figure class="reveal">
-            <button class="shot" type="button" data-full="assets/screenshots/configuracoes.png" data-title="Configurações" data-caption="Fontes, modo +18, preferências do leitor e atualizações em um só lugar." aria-label="Ampliar captura das configurações">
-              <img src="assets/screenshots/configuracoes.png" width="1366" height="768" loading="lazy" alt="Tela de configurações com o tema Azul marinho selecionado e as opções de catálogo e leitor.">
-            </button>
-            <figcaption><b>Configurações</b> Fontes, leitor, +18 e atualizações.</figcaption>
-          </figure>
-        </div>
-      </div>
-    </section>
-
-    <section id="como-usar" class="section section-alt">
-      <div class="container">
-        <div class="section-head reveal">
-          <div>
-            <span class="kicker">Como usar</span>
-            <h2>Do download à primeira página.</h2>
-            <p class="lead">Sem instalador, sem cadastro obrigatório e sem dependências escondidas.</p>
-          </div>
-        </div>
-
-        <div class="steps">
-          <article class="step reveal">
-            <h3>Baixe o executável</h3>
-            <p>Um único arquivo <code>.exe</code> de aproximadamente 83 MB. Não precisa baixar .NET nem WebView2.</p>
-          </article>
-          <article class="step reveal">
-            <h3>Execute o arquivo</h3>
-            <p>Se o Windows SmartScreen avisar, clique em <strong>Mais informações</strong> e depois em <strong>Executar assim mesmo</strong>. O app não tem certificado comercial pago.</p>
-          </article>
-          <article class="step reveal">
-            <h3>Escolha a fonte e leia</h3>
-            <p>Abra uma obra pela home ou pela busca. Histórico, favoritos e progresso ficam salvos em <code>%APPDATA%\SoloMangas</code>.</p>
-          </article>
-        </div>
-
-        <p class="note reveal"><strong>Requisitos:</strong> Windows 10 ou 11, 64 bits — o executável é self-contained e leva o runtime do .NET dentro. <strong>Android:</strong> 7.0 ou mais novo; o APK é universal e instala por cima da versão anterior, mantendo favoritos, histórico e posições.</p>
-      </div>
-    </section>
-
-    <section id="download" class="section">
-      <div class="container">
-        <div class="section-head reveal">
-          <div>
-            <span class="kicker">Download</span>
-            <h2>Baixe para Windows ou Android</h2>
-            <p class="lead">Windows 2.11.0 ou Android 1.2.0. Nenhuma das duas versões pede conta ou assinatura.</p>
-          </div>
-        </div>
-
-        <div class="platforms">
-          <article class="platform reveal">
-            <header class="platform-head">
-              <span class="platform-tag">Windows 10/11 · x64</span>
-              <h3>Solo Mangás 2.11.0</h3>
-              <p>Executável único de 83,9 MB com o runtime do .NET embutido. Quatorze fontes em português — oito livres e seis no modo +18 — e leitor em cache.</p>
-            </header>
-
-            <div class="meta-grid" aria-label="Detalhes da versão Windows">
-              <div class="meta-item"><span>Versão</span><strong>2.11.0</strong></div>
-              <div class="meta-item"><span>Tamanho</span><strong>83.893.219 bytes</strong></div>
-              <div class="meta-item"><span>Publicada</span><strong>04/12/2026</strong></div>
-              <div class="meta-item"><span>Requisitos</span><strong>Windows 10/11 · x64</strong></div>
-            </div>
-
-            <div class="hash-box">
-              <span class="hash-label">SHA-256</span>
-              <code id="sha256">579CD063AF29BAD0C59286E1929A59BEF7FA734CE7F0FC4C2D79C997644C6912</code>
-              <button class="copy-btn" type="button" data-copy="579CD063AF29BAD0C59286E1929A59BEF7FA734CE7F0FC4C2D79C997644C6912">Copiar</button>
-            </div>
-
-            <div class="download-actions">
-              <a class="btn btn-primary" href="https://github.com/flugel0706/solo-mangas/releases/download/v2.11.0/Solo-Mangas-2.11.0.exe" download>
-                <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M12 3v11m0 0 4-4m-4 4-4-4M4 19h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                Baixar para Windows
-              </a>
-              <a class="btn btn-ghost" href="update.json" target="_blank" rel="noopener">Abrir update.json</a>
-            </div>
-
-            <p class="platform-note"><strong>SmartScreen:</strong> o executável não tem certificado comercial pago. Se o Windows avisar, clique em “Mais informações” e depois em “Executar assim mesmo”. O SHA-256 acima confere o arquivo baixado.</p>
-          </article>
-
-          <article class="platform platform-android reveal" id="android">
-            <header class="platform-head">
-              <span class="platform-tag">Android 7.0+ · APK assinado</span>
-              <h3>Solo Mangás 1.2.0</h3>
-              <p>O APK alcança o PC: quatorze fontes, tema Azul marinho e universos com relações e ordem de leitura. Favoritos, histórico e progresso continuam onde estavam.</p>
-            </header>
-
-            <div class="meta-grid" aria-label="Detalhes da versão Android">
-              <div class="meta-item"><span>Versão</span><strong>1.2.0 · build 7</strong></div>
-              <div class="meta-item"><span>Tamanho</span><strong>3.856.182 bytes</strong></div>
-              <div class="meta-item"><span>Pacote</span><strong>br.com.solomangas</strong></div>
-              <div class="meta-item"><span>Requisitos</span><strong>Android 7.0+ · universal</strong></div>
-            </div>
-
-            <div class="hash-box">
-              <span class="hash-label">SHA-256</span>
-              <code id="sha256-android">1A33E6226318B7157643C7FFC211B630AF31015C34DD4502DEBB262CD06219CF</code>
-              <button class="copy-btn" type="button" data-copy="1A33E6226318B7157643C7FFC211B630AF31015C34DD4502DEBB262CD06219CF">Copiar</button>
-            </div>
-
-            <div class="download-actions">
-              <a class="btn btn-primary" href="https://github.com/flugel0706/solo-mangas/releases/download/android-1.2.0/Solo-Mangas-1.2.0-android.apk" download>
-                <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M12 3v11m0 0 4-4m-4 4-4-4M4 19h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                Baixar APK
-              </a>
-              <a class="btn btn-ghost" href="https://github.com/flugel0706/solo-mangas/releases/tag/android-1.2.0" target="_blank" rel="noopener">Notas da versão</a>
-            </div>
-
-            <p class="platform-note"><strong>Instalação:</strong> abra o APK no aparelho e permita “Instalar apps desconhecidos” para o navegador ou gerenciador de arquivos. O APK é assinado com o mesmo certificado das versões anteriores e instala por cima, sem perder dados. A 1.2.0 traz as quatorze fontes do PC, o tema Azul marinho e universos com ordem de leitura. A partir da 1.1.0, as próximas versões são baixadas e instaladas pelo próprio app em <strong>Ajustes → Verificar atualização</strong>, com conferência de SHA-256.</p>
-          </article>
-        </div>
-
-        <aside class="update-card update-card-wide reveal">
-          <h3>Atualização dentro do app</h3>
-          <p>No Windows, em <strong>Configurações → Origem das atualizações</strong>, cole o endereço do <code>update.json</code> desta página e use <strong>Verificar atualizações</strong>. O app baixa, confere o SHA-256 e troca o executável sozinho.</p>
-          <p class="update-hint">No Android 1.1.0+, abra <strong>Ajustes → Verificar atualização</strong>. O app lê o <code>update-android.json</code>, baixa o APK com progresso, confere o SHA-256 e abre o instalador. Quem já está na 1.1.x pode instalar a 1.2.0 pelo próprio app; o APK abaixo também instala por cima, preservando favoritos, histórico e posições.</p>
-        </aside>
-      </div>
-    </section>
-
-    <section id="faq" class="section section-alt">
-      <div class="container">
-        <div class="section-head reveal">
-          <div>
-            <span class="kicker">FAQ</span>
-            <h2>Perguntas frequentes.</h2>
-          </div>
-        </div>
-
-        <div class="faq">
-          <details class="reveal">
-            <summary>O Solo Mangás é gratuito?</summary>
-            <p>Sim. Não há assinatura, anúncio no app nem cobrança escondida. As obras continuam pertencendo aos autores, editoras e às fontes originais.</p>
-          </details>
-          <details class="reveal">
-            <summary>Preciso instalar alguma coisa?</summary>
-            <p>No Windows, não: é um único executável self-contained, com o runtime do .NET e as bibliotecas embutidos. No Android, basta instalar o APK uma vez; as atualizações seguintes são instaladas por cima, sem perder os dados.</p>
-          </details>
-          <details class="reveal">
-            <summary>O Windows avisou que o app não é reconhecido. Devo me preocupar?</summary>
-            <p>O executável não tem certificado de assinatura comercial, então o SmartScreen pode avisar em apps novos. O SHA-256 publicado nesta página corresponde exatamente ao arquivo oferecido. Para seguir, clique em <strong>Mais informações</strong> e em <strong>Executar assim mesmo</strong>.</p>
-          </details>
-          <details class="reveal">
-            <summary>Preciso de conta na Mangeek?</summary>
-            <p>Não é obrigatório. Você pode navegar, buscar e ler sem entrar. A conta Mangeek é opcional e serve para o app usar sua sessão do site.</p>
-          </details>
-          <details class="reveal">
-            <summary>Funciona offline?</summary>
-            <p>O histórico e os favoritos ficam salvos no computador, mas as páginas e capas vêm das fontes pela internet. Para ler, é preciso estar conectado.</p>
-          </details>
-          <details class="reveal">
-            <summary>De onde vêm as obras?</summary>
-            <p>O app é um leitor: ele consulta fontes públicas em português e exibe o conteúdo delas. O Solo Mangás não hospeda mangás. Todo o conteúdo pertence aos seus respectivos autores e editoras.</p>
-          </details>
-          <details class="reveal">
-            <summary>Tem conteúdo +18?</summary>
-            <p>Sim, de forma opcional e desligada por padrão. O modo +18 só aparece quando você o ativa, e o conteúdo é destinado exclusivamente a maiores de 18 anos.</p>
-          </details>
-          <details class="reveal">
-            <summary>Existe versão para Android?</summary>
-            <p>Sim. O APK 1.2.0 está na seção de download, é assinado e roda no Android 7.0 ou mais novo. Ele traz as mesmas quatorze fontes do Windows — Mangeek, Manhastro, MangaDex, MangaFlix, MangaLivre, Suki Mangás, GoMangas e RebManga, mais Hanami Heaven, HQ Brasa, Melhor Hentai, Tia Manhwa, HQ Desejo e o MangaDex +18 —, o tema Azul marinho, universos com ordem de leitura, favoritos, histórico e posições salvos no aparelho. A instalação é por cima da versão anterior, sem perder dados, e não depende do Play Store. A partir da 1.1.0 o próprio app verifica, baixa e instala as próximas atualizações.</p>
-          </details>
-          <details class="reveal">
-            <summary>Nem toda fonte abre no meu celular. Por quê?</summary>
-            <p>Algumas redes bloqueiam domínios de conteúdo adulto por DNS: o endereço do site passa a apontar para <code>127.0.0.1</code> e o app mostra o erro de conexão da própria fonte. Isso não é falha do APK — na mesma rede, as fontes livres continuam funcionando e o mesmo endereço abre em outra conexão. Se o bloqueio for do aparelho, dá para conferir em <strong>Configurações → Rede → DNS privado</strong>.</p>
-          </details>
-          <details class="reveal">
-            <summary>Como atualizo para a próxima versão?</summary>
-            <p><strong>Windows:</strong> com o <code>update.json</code> configurado em <strong>Configurações → Origem das atualizações</strong>, use <strong>Verificar atualizações</strong>. <strong>Android 1.1.0+:</strong> em <strong>Ajustes → Verificar atualização</strong>, o app baixa o APK, confere o SHA-256 e abre o instalador. Também é possível baixar o arquivo novo manualmente e instalar por cima.</p>
-          </details>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer class="site-footer">
-    <div class="footer-inner">
-      <div class="footer-brand">
-        <img src="assets/logo.png" alt="" width="44" height="44">
-        <div>
-          <strong>Solo Mangás</strong>
-          <p>Leitor de mangás nativo para Windows e Android. C#/WPF no desktop, Kotlin no celular, sem WebView2.</p>
-        </div>
-      </div>
-
-      <nav class="footer-links" aria-label="Links do rodapé">
-        <a href="#recursos">Recursos</a>
-        <a href="#novidades">Novidades</a>
-        <a href="#capturas">Capturas</a>
-        <a href="#como-usar">Como usar</a>
-        <a href="#faq">FAQ</a>
-        <a href="#download">Download</a>
-        <a href="#android">Android</a>
-        <a href="https://github.com/flugel0706/solo-mangas">GitHub</a>
-      </nav>
-    </div>
-
-    <div class="footer-legal">
-      <p>© 2026 Solo Mangás · Windows 2.11.0 · Android 1.2.0 · 04/12/2026</p>
-      <p>As obras exibidas pertencem aos seus autores e às fontes originais. Este site não hospeda mangás.</p>
-    </div>
-  </footer>
-
-  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lightbox-title" aria-hidden="true">
-    <button class="lightbox-close" type="button" aria-label="Fechar imagem">×</button>
-    <figure>
-      <img id="lightbox-img" src="" alt="">
       <figcaption>
-        <strong id="lightbox-title"></strong>
-        <span id="lightbox-caption"></span>
+        <span class="fig-num">Fig. 1</span>
+        Início, 2.11.0. Captura de 04/12/2026 · 1366 × 768.
       </figcaption>
     </figure>
-  </div>
+  </section>
 
-  <script src="script.js" defer></script>
+  <!-- 001 fontes ------------------------------------------------------- -->
+  <section class="entrada" id="fontes" data-reveal>
+    <header class="entrada-topo">
+      <p class="entrada-num">001</p>
+      <h2>Fontes</h2>
+      <p class="entrada-data">verificado em 30/11/2026</p>
+    </header>
+
+    <div class="entrada-corpo fontes-corpo">
+      <div class="fontes-principal">
+        <p class="entrada-lead">Quatorze adaptadores atrás do mesmo contrato. Oito entram na lista; seis só aparecem com o modo +18 ligado, como no app. A varredura <code>all --deep</code> respondeu 14 de 14 em 30/11/2026.</p>
+
+        <div class="fontes-barra">
+          <label class="chave" for="filtro-18">
+            <input type="checkbox" id="filtro-18" role="switch">
+            <span class="chave-trilho" aria-hidden="true"><span class="chave-marca"></span></span>
+            <span class="chave-texto">Mostrar fontes +18</span>
+          </label>
+          <p class="contador" aria-live="polite"><span id="contador-visiveis">8</span> de 14 visíveis</p>
+        </div>
+
+        <div class="tabela-area">
+          <table class="tabela fontes-tabela">
+            <caption class="oculto">Estado das quatorze fontes em 30 de novembro de 2026</caption>
+            <thead>
+              <tr>
+                <th scope="col" class="col-num">#</th>
+                <th scope="col">Fonte</th>
+                <th scope="col">Tipo</th>
+                <th scope="col" class="col-acesso">Acesso</th>
+                <th scope="col">Estado</th>
+                <th scope="col" class="col-obs">Observação</th>
+              </tr>
+            </thead>
+            <tbody id="corpo-fontes">
+              <tr>
+                <td class="col-num">01</td>
+                <td class="col-nome"><strong>Mangeek</strong></td>
+                <td>livre</td>
+                <td class="col-acesso">conta Google</td>
+                <td><span class="estado ok">ok</span></td>
+                <td class="col-obs">Única com conta e sincronização entre aparelhos. Sessão em <code>session.json</code>.</td>
+              </tr>
+              <tr>
+                <td class="col-num">02</td>
+                <td class="col-nome"><strong>Manhastro</strong></td>
+                <td>livre</td>
+                <td class="col-acesso">público</td>
+                <td><span class="estado ok">ok</span></td>
+                <td class="col-obs">API JSON; escopo <code>/adulta</code> no modo +18. 46 gêneros com obra.</td>
+              </tr>
+              <tr>
+                <td class="col-num">03</td>
+                <td class="col-nome"><strong>MangaDex</strong></td>
+                <td>livre</td>
+                <td class="col-acesso">público</td>
+                <td><span class="estado ok">ok</span></td>
+                <td class="col-obs">Só capítulos em <code>pt-br</code>; ≈230 ms entre requisições, 3 tentativas em 429/5xx.</td>
+              </tr>
+              <tr>
+                <td class="col-num">04</td>
+                <td class="col-nome"><strong>MangaFlix</strong></td>
+                <td>livre</td>
+                <td class="col-acesso">público</td>
+                <td><span class="estado ok">ok</span></td>
+                <td class="col-obs">Categorias adultas ficam escondidas até o modo +18 ligar.</td>
+              </tr>
+              <tr>
+                <td class="col-num">05</td>
+                <td class="col-nome"><strong>MangaLivre</strong></td>
+                <td>livre</td>
+                <td class="col-acesso">público</td>
+                <td><span class="estado ok">ok</span></td>
+                <td class="col-obs">Capítulos em lotes de 30 pelo REST do tema.</td>
+              </tr>
+              <tr>
+                <td class="col-num">06</td>
+                <td class="col-nome"><strong>Suki Mangás</strong></td>
+                <td>livre</td>
+                <td class="col-acesso">público</td>
+                <td><span class="estado atencao">páginas fora</span></td>
+                <td class="col-obs">Catálogo e capítulos ok. Em 04/12 o site cifrou as URLs das páginas.</td>
+              </tr>
+              <tr>
+                <td class="col-num">07</td>
+                <td class="col-nome"><strong>GoMangas</strong></td>
+                <td>livre</td>
+                <td class="col-acesso">público</td>
+                <td><span class="estado ok">ok</span></td>
+                <td class="col-obs">Serve a maior variante até 1080 px para gastar menos banda.</td>
+              </tr>
+              <tr>
+                <td class="col-num">08</td>
+                <td class="col-nome"><strong>RebManga</strong></td>
+                <td>livre</td>
+                <td class="col-acesso">público</td>
+                <td><span class="estado ok">ok</span></td>
+                <td class="col-obs">Nonce público reaproveitado por 8 minutos. A sinopse do site é texto de SEO e o app não a usa.</td>
+              </tr>
+
+              <tr class="linha-18" data-adulto="1">
+                <td class="col-num">09</td>
+                <td class="col-nome"><strong>Hanami Heaven</strong></td>
+                <td>+18</td>
+                <td class="col-acesso">público</td>
+                <td><span class="estado atencao">DNS filtrado</span></td>
+                <td class="col-obs">Madara/WordPress. Nesta rede o CDN resolve para <code>127.0.0.1</code>.</td>
+              </tr>
+              <tr class="linha-18" data-adulto="1">
+                <td class="col-num">10</td>
+                <td class="col-nome"><strong>HQ Brasa</strong></td>
+                <td>+18</td>
+                <td class="col-acesso">público</td>
+                <td><span class="estado ok">ok</span></td>
+                <td class="col-obs">HQs brasileiras em CDN próprio, sem exigir Referer.</td>
+              </tr>
+              <tr class="linha-18" data-adulto="1">
+                <td class="col-num">11</td>
+                <td class="col-nome"><strong>Melhor Hentai</strong></td>
+                <td>+18</td>
+                <td class="col-acesso">público</td>
+                <td><span class="estado ok">ok</span></td>
+                <td class="col-obs">Obra única: todas as páginas ficam na própria página.</td>
+              </tr>
+              <tr class="linha-18" data-adulto="1">
+                <td class="col-num">12</td>
+                <td class="col-nome"><strong>Tia Manhwa</strong></td>
+                <td>+18</td>
+                <td class="col-acesso">público</td>
+                <td><span class="estado atencao">DNS filtrado</span></td>
+                <td class="col-obs">Madara/WordPress. O dedupe corrigiu 19 repetidas em 47 na paginação.</td>
+              </tr>
+              <tr class="linha-18" data-adulto="1">
+                <td class="col-num">13</td>
+                <td class="col-nome"><strong>HQ Desejo</strong></td>
+                <td>+18</td>
+                <td class="col-acesso">público</td>
+                <td><span class="estado atencao">DNS filtrado</span></td>
+                <td class="col-obs">História única, sempre um capítulo; pranchas no CDN estático.</td>
+              </tr>
+              <tr class="linha-18" data-adulto="1">
+                <td class="col-num">14</td>
+                <td class="col-nome"><strong>MangaDex +18</strong></td>
+                <td>+18</td>
+                <td class="col-acesso">público</td>
+                <td><span class="estado ok">ok</span></td>
+                <td class="col-obs">Mesmo adaptador do MangaDex, com escopo adulto.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p class="legenda-tabela">
+          <span class="estado ok">ok</span> respondeu no teste ·
+          <span class="estado atencao">páginas fora</span> catálogo sim, leitor não ·
+          <span class="estado atencao">DNS filtrado</span> bloqueio da rede, não do app.
+        </p>
+      </div>
+
+      <aside class="margem">
+        <p class="nota-margem"><strong>Sobre o Suki.</strong> Em 04/12/2026 o site removeu os links de página do JSON público e passou a servi-los por um endpoint de sessão com URLs cifradas. O catálogo, a obra e a lista de capítulos continuam funcionando; abrir um capítulo mostra "Capítulo sem páginas". É a única fonte nesse estado desde a 1.2.0.</p>
+        <p class="nota-margem"><strong>Sobre o DNS.</strong> Hanami, Tia Manhwa e HQ Desejo apontam o CDN para <code>127.0.0.1</code> nesta rede. Na mesma rede, as fontes livres seguem normais. Não é falha do APK nem do executável.</p>
+        <p class="nota-margem"><strong>Como o estado é medido.</strong> <code>all --deep</code> percorre catálogo, busca, gêneros, obra, capítulos e páginas de cada fonte. O resultado da última execução completa está em <code>docs/releases/v2.9.8.md</code>.</p>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 002 universos ---------------------------------------------------- -->
+  <section class="entrada" id="universos" data-reveal>
+    <header class="entrada-topo">
+      <p class="entrada-num">002</p>
+      <h2>Universos</h2>
+      <p class="entrada-data">entrada da 2.11.0 · 04/12/2026</p>
+    </header>
+
+    <div class="entrada-corpo universos-corpo">
+      <div class="universos-texto">
+        <p class="entrada-lead">Obras de uma mesma franquia ligadas por relação, sem criar um segundo catálogo. A obra continua sendo a mesma da biblioteca: capítulos, lidos, favoritos e histórico não são copiados.</p>
+
+        <h3 class="sub">Relações</h3>
+        <ul class="relacoes">
+          <li><span class="rel-selo">principal</span> a âncora do conjunto, marcada com ★</li>
+          <li><span class="rel-selo">sequência</span> continua a história principal</li>
+          <li><span class="rel-selo">prequel</span> vem antes, mesmo lançada depois</li>
+          <li><span class="rel-selo">spin-off</span> mesmo mundo, outro foco</li>
+          <li><span class="rel-selo">paralela</span> história lateral</li>
+          <li><span class="rel-selo">alternativa</span> outra versão da mesma obra</li>
+          <li><span class="rel-selo">adaptação</span> outra mídia ou formato</li>
+          <li><span class="rel-selo">extra</span> bônus, one-shot, especial</li>
+        </ul>
+
+        <h3 class="sub">Quatro ordens, independentes</h3>
+        <ol class="ordens">
+          <li><strong>Lançamento</strong><span>a data original de publicação</span></li>
+          <li><strong>Cronológica</strong><span>a ordem dos acontecimentos dentro da história</span></li>
+          <li><strong>Recomendada</strong><span>a ordem que você indica para quem começa</span></li>
+          <li><strong>Personalizada</strong><span>ordem livre, com ↑ ↓ e numeração refeita</span></li>
+        </ol>
+
+        <p class="nota-margem nota-inline">A cronologia pode começar numa prequel — por isso a obra principal não é forçada ao topo. Uma obra pode participar de vários conjuntos mantendo um único progresso.</p>
+      </div>
+
+      <figure class="universos-figura">
+        <div class="figura-chamadas">
+          <button class="captura" type="button" data-shot
+                  data-full="assets/screenshots/universos.png"
+                  data-titulo="Universos — Blue Lock"
+                  data-legenda="Página da franquia com quatro obras e quatro relações, criada em 20/11/2026.">
+            <img src="assets/screenshots/universos.png" width="1366" height="768" alt="Página do universo Blue Lock no app 2.11.0, com banner, descrição, abas de ordem e a lista de obras relacionadas.">
+          </button>
+          <span class="chamada" style="left:34%;top:33%" aria-hidden="true">1</span>
+          <span class="chamada" style="left:30%;top:53%" aria-hidden="true">2</span>
+          <span class="chamada" style="left:40%;top:69%" aria-hidden="true">3</span>
+          <span class="chamada" style="left:77%;top:53%" aria-hidden="true">4</span>
+        </div>
+        <figcaption>
+          <span class="fig-num">Fig. 2</span>
+          <ol class="chamadas-legenda">
+            <li>Banner, nome e a contagem: 4 obras, 4 relações, criado em 20/11/2026.</li>
+            <li>As quatro ordens. A troca é imediata e não altera o lançamento.</li>
+            <li>Selo de relação em cada obra; ★ marca a principal.</li>
+            <li>Adicionar obras busca nos favoritos e no histórico, com busca por título.</li>
+          </ol>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 003 leitor ------------------------------------------------------- -->
+  <section class="entrada" id="leitor" data-reveal>
+    <header class="entrada-topo">
+      <p class="entrada-num">003</p>
+      <h2>Leitor</h2>
+      <p class="entrada-data">páginas decodificadas em C#</p>
+    </header>
+
+    <div class="entrada-corpo leitor-corpo">
+      <div class="leitor-controles">
+        <p class="entrada-lead">Rolagem contínua ou página a página, com a largura da página ajustável. As imagens são decodificadas por <code>Magick.NET-Q8-x64</code>; o leitor desenha as páginas em WPF, sem navegador embutido no meio.</p>
+
+        <div class="controle">
+          <label for="largura">Largura da página</label>
+          <input type="range" id="largura" min="45" max="100" value="86" step="1">
+          <output id="largura-saida" for="largura">86%</output>
+        </div>
+
+        <h3 class="sub">Atalhos no leitor</h3>
+        <ul class="keycaps">
+          <li><kbd>F11</kbd><span>tela cheia</span></li>
+          <li><kbd>Esc</kbd><span>sai da tela cheia, fecha a gaveta, volta</span></li>
+          <li><kbd>C</kbd><span>gaveta de capítulos</span></li>
+          <li><kbd>M</kbd><span>contínuo ↔ página a página</span></li>
+          <li><kbd>←</kbd><kbd>→</kbd><span>página anterior e próxima</span></li>
+          <li><kbd>PgDn</kbd><kbd>Espaço</kbd><span>avança 0,88 de tela</span></li>
+          <li><kbd>PgUp</kbd><span>volta 0,88 de tela</span></li>
+          <li><kbd>Home</kbd><kbd>End</kbd><span>início e fim do capítulo</span></li>
+        </ul>
+
+        <h3 class="sub">Na janela</h3>
+        <ul class="keycaps">
+          <li><kbd>Ctrl</kbd><kbd>F</kbd><span>catálogo com a busca focada</span></li>
+          <li><kbd>Ctrl</kbd><kbd>H</kbd><span>histórico</span></li>
+          <li><kbd>Ctrl</kbd><kbd>,</kbd><span>configurações</span></li>
+          <li><kbd>Alt</kbd><kbd>←</kbd><span>voltar</span></li>
+        </ul>
+      </div>
+
+      <figure class="leitor-figura">
+        <div class="leitor-moldura" id="leitor-moldura">
+          <button class="captura" type="button" data-shot
+                  data-full="assets/screenshots/leitor.png"
+                  data-titulo="Leitor"
+                  data-legenda="Leitura contínua no capítulo, com a barra de progresso na base.">
+            <img src="assets/screenshots/leitor.png" width="1366" height="768" alt="Leitor do Solo Mangás exibindo uma página de mangá com a barra de progresso na base.">
+          </button>
+        </div>
+        <figcaption>
+          <span class="fig-num">Fig. 3</span>
+          O slider acima muda a largura desta figura, do mesmo jeito que muda a coluna de leitura no app.
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 004 instalação --------------------------------------------------- -->
+  <section class="entrada" id="instalar" data-reveal>
+    <header class="entrada-topo">
+      <p class="entrada-num">004</p>
+      <h2>Instalação</h2>
+      <p class="entrada-data">dois caminhos, quatro passos cada</p>
+    </header>
+
+    <div class="entrada-corpo">
+      <p class="entrada-lead">Cada passo traz o resultado esperado, não uma promessa. Se o resultado não aparecer, a pergunta correspondente está na entrada 006.</p>
+
+      <div class="instalar-grade">
+        <article class="instalar-coluna">
+          <h3 class="sub">Windows 10/11 · x64</h3>
+          <ol class="passos">
+            <li>
+              <span class="passo-num">1</span>
+              <p>Baixe <code>Solo-Mangas-2.11.0.exe</code> (83.893.219 bytes).</p>
+              <p class="resultado">Resultado: o arquivo tem exatamente esse tamanho e o SHA-256 da entrada 005.</p>
+            </li>
+            <li>
+              <span class="passo-num">2</span>
+              <p>Execute o arquivo. Não há instalador nem pasta em <code>Program Files</code>.</p>
+              <p class="resultado">Resultado: a janela do app abre e a barra lateral mostra oito fontes.</p>
+            </li>
+            <li>
+              <span class="passo-num">3</span>
+              <p>Se o SmartScreen aparecer, clique em <em>Mais informações</em> e depois em <em>Executar assim mesmo</em>.</p>
+              <p class="resultado">Resultado: o app abre. O executável não tem certificado comercial pago — a integridade é conferida pelo SHA-256.</p>
+              <span class="selo">sem certificado comercial</span>
+            </li>
+            <li>
+              <span class="passo-num">4</span>
+              <p>Escolha uma fonte e abra uma obra. O catálogo da fonte é baixado uma vez e reaproveitado por 5 minutos.</p>
+              <p class="resultado">Resultado: a capa aparece e o botão <em>Atualizar</em> ignora o cache.</p>
+            </li>
+          </ol>
+        </article>
+
+        <article class="instalar-coluna">
+          <h3 class="sub">Android 7.0+ · universal</h3>
+          <ol class="passos">
+            <li>
+              <span class="passo-num">1</span>
+              <p>Baixe <code>Solo-Mangas-1.2.0-android.apk</code> (3.856.182 bytes).</p>
+              <p class="resultado">Resultado: o SHA-256 bate com o da entrada 005.</p>
+            </li>
+            <li>
+              <span class="passo-num">2</span>
+              <p>Permita a instalação de fontes desconhecidas para o navegador ou gerenciador de arquivos que abriu o APK.</p>
+              <p class="resultado">Resultado: o Android mostra o instalador do pacote <code>br.com.solomangas</code>.</p>
+            </li>
+            <li>
+              <span class="passo-num">3</span>
+              <p>Instale por cima da versão anterior, sem desinstalar.</p>
+              <p class="resultado">Resultado: favoritos, histórico, progresso e posições continuam lá.</p>
+              <span class="selo">dados preservados</span>
+            </li>
+            <li>
+              <span class="passo-num">4</span>
+              <p>Abra o app e ligue o modo +18 em Configurações se quiser as seis fontes adultas.</p>
+              <p class="resultado">Resultado: a lista lateral passa de oito para quatorze fontes.</p>
+            </li>
+          </ol>
+        </article>
+      </div>
+
+      <div class="ficha">
+        <div class="ficha-linha"><span>Requisito no PC</span><strong>Windows 10 ou 11, x64, .NET 8 embutido</strong></div>
+        <div class="ficha-linha"><span>Requisito no Android</span><strong>7.0 ou mais novo, qualquer ABI</strong></div>
+        <div class="ficha-linha"><span>Conta</span><strong>opcional; só a Mangeek usa</strong></div>
+        <div class="ficha-linha"><span>Onde ficam os dados</span><strong><code>store.json</code> local, gravação atômica com backup</strong></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 005 atualizações ------------------------------------------------- -->
+  <section class="entrada" id="atualizacoes" data-reveal>
+    <header class="entrada-topo">
+      <p class="entrada-num">005</p>
+      <h2>Atualizações</h2>
+      <p class="entrada-data">artefatos e registro de versões</p>
+    </header>
+
+    <div class="entrada-corpo">
+      <h3 class="sub">Artefatos publicados</h3>
+      <div class="tabela-area">
+        <table class="tabela artefatos">
+          <caption class="oculto">Arquivos publicados, tamanho e SHA-256</caption>
+          <thead>
+            <tr>
+              <th scope="col">Plataforma</th>
+              <th scope="col">Arquivo</th>
+              <th scope="col">Tamanho</th>
+              <th scope="col">SHA-256</th>
+              <th scope="col"><span class="oculto">Copiar</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Windows</td>
+              <td><code>Solo-Mangas-2.11.0.exe</code></td>
+              <td class="num">83.893.219 B</td>
+              <td><code class="hash">579CD063AF29BAD0C59286E1929A59BEF7FA734CE7F0FC4C2D79C997644C6912</code></td>
+              <td><button class="copiar" type="button" data-copy="579CD063AF29BAD0C59286E1929A59BEF7FA734CE7F0FC4C2D79C997644C6912">Copiar</button></td>
+            </tr>
+            <tr>
+              <td>Android</td>
+              <td><code>Solo-Mangas-1.2.0-android.apk</code></td>
+              <td class="num">3.856.182 B</td>
+              <td><code class="hash">1A33E6226318B7157643C7FFC211B630AF31015C34DD4502DEBB262CD06219CF</code></td>
+              <td><button class="copiar" type="button" data-copy="1A33E6226318B7157643C7FFC211B630AF31015C34DD4502DEBB262CD06219CF">Copiar</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="acoes-linha">
+        <a class="botao botao-primario" href="https://github.com/flugel0706/solo-mangas/releases/download/v2.11.0/Solo-Mangas-2.11.0.exe" download>Baixar o executável</a>
+        <a class="botao botao-secundario" href="https://github.com/flugel0706/solo-mangas/releases/download/android-1.2.0/Solo-Mangas-1.2.0-android.apk" download>Baixar o APK</a>
+        <a class="link-seta" href="https://github.com/flugel0706/solo-mangas/releases">Todas as releases →</a>
+      </div>
+
+      <h3 class="sub">Registro de versões</h3>
+      <ol class="registro">
+        <li>
+          <div class="registro-cabeca">
+            <h4>2.11.0</h4>
+            <span class="registro-data">04/12/2026</span>
+          </div>
+          <p class="registro-titulo">Universos, relações e ordem de leitura</p>
+          <ul>
+            <li>Página da franquia com banner, descrição, obra principal e todas as relacionadas.</li>
+            <li>Oito relações tipadas e quatro ordens independentes, com ↑ ↓ na personalizada.</li>
+            <li>Nada é copiado: capítulos, lidos, favoritos e histórico continuam únicos.</li>
+          </ul>
+          <p class="registro-prova">66 asserções no <code>StoreTests</code> · <code>--selftest</code> com 11 telas · build 0 avisos.</p>
+        </li>
+        <li>
+          <div class="registro-cabeca">
+            <h4>2.10.0</h4>
+            <span class="registro-data">04/12/2026</span>
+          </div>
+          <p class="registro-titulo">Novidades nos favoritos, coleções e tema Azul marinho</p>
+          <ul>
+            <li>Selo de capítulos novos na barra lateral, na obra e no capítulo, com varredura em segundo plano.</li>
+            <li>Coleções, filtros com contagem e ordenação em Favoritos e Histórico.</li>
+            <li>Tema Azul marinho com o papel de parede, substituindo o tema anterior.</li>
+          </ul>
+          <p class="registro-prova">27 asserções novas · teste ponta a ponta contra o MangaLivre contou 13 capítulos novos.</p>
+        </li>
+        <li>
+          <div class="registro-cabeca">
+            <h4>2.9.9</h4>
+            <span class="registro-data">30/11/2026</span>
+          </div>
+          <p class="registro-titulo">Manifesto de atualização assinado</p>
+          <ul>
+            <li><code>update.json.sig</code> publicado junto de cada release.</li>
+            <li>Origem padrão no GitHub quando não há URL configurada nem manifesto ao lado do executável.</li>
+            <li>O workflow de CI não publica mais release: ele não tem a chave privada.</li>
+          </ul>
+          <p class="registro-prova">Manifesto de 943 bytes e assinatura de 256 bytes verificados com a chave pública embutida.</p>
+        </li>
+        <li>
+          <div class="registro-cabeca">
+            <h4>2.9.8</h4>
+            <span class="registro-data">30/11/2026</span>
+          </div>
+          <p class="registro-titulo">Repetição de obras e robustez de escrita</p>
+          <ul>
+            <li>Catálogo de cada fonte parou de repetir obra ao clicar em "Carregar mais".</li>
+            <li><code>store.json</code> passou de <code>File.Copy</code> para <code>File.Replace</code> com backup.</li>
+            <li><code>crash.log</code>, circuit breaker de imagens e cache de catálogo de 5 minutos.</li>
+          </ul>
+          <p class="registro-prova"><code>all --deep</code>: 14/14 fontes; paginação 60/0, 81/0, 84/0 e 75/0 únicas/repetidas.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 006 perguntas ---------------------------------------------------- -->
+  <section class="entrada" id="perguntas" data-reveal>
+    <header class="entrada-topo">
+      <p class="entrada-num">006</p>
+      <h2>Perguntas</h2>
+      <p class="entrada-data">seis respostas curtas</p>
+    </header>
+
+    <div class="entrada-corpo">
+      <ol class="perguntas">
+        <li>
+          <p class="pergunta">O site hospeda mangás?</p>
+          <p class="resposta">Não. O app lê catálogos públicos de terceiros e não contorna paywall, login pago ou assinatura. O que fica no seu computador é o <code>store.json</code>, com favoritos, histórico e posições.</p>
+        </li>
+        <li>
+          <p class="pergunta">Por que o Windows avisa que o executável não é confiável?</p>
+          <p class="resposta">Porque ele não tem certificado comercial pago. O SmartScreen trata qualquer binário sem reputação assim. Confira o SHA-256 da entrada 005 antes de executar.</p>
+        </li>
+        <li>
+          <p class="pergunta">Preciso desinstalar a versão antiga no Android?</p>
+          <p class="resposta">Não. A 1.2.0 instala por cima e preserva favoritos, histórico, progresso e posições. O pacote é o mesmo <code>br.com.solomangas</code> desde a primeira versão.</p>
+        </li>
+        <li>
+          <p class="pergunta">Por que três fontes +18 não abrem na minha rede?</p>
+          <p class="resposta">O DNS da rede devolve <code>127.0.0.1</code> para o CDN dessas fontes. Isso acontece em provedores e redes que filtram conteúdo adulto. Na mesma rede, as oito fontes livres continuam funcionando.</p>
+        </li>
+        <li>
+          <p class="pergunta">E o Suki Mangás?</p>
+          <p class="resposta">Catálogo, busca, obra e lista de capítulos funcionam. As páginas saíram do JSON público em 04/12/2026 e passaram a exigir sessão com URLs cifradas. Enquanto isso, abrir um capítulo mostra "Capítulo sem páginas".</p>
+        </li>
+        <li>
+          <p class="pergunta">O app funciona sem internet?</p>
+          <p class="resposta">O catálogo novo não. O que já foi aberto continua acessível pelo histórico e pelas posições salvas, mas as páginas são buscadas na fonte a cada leitura.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+</main>
+
+<footer class="colofao">
+  <div class="colofao-grade">
+    <div>
+      <img src="assets/marca.png" width="24" height="24" alt="">
+      <p class="colofao-nome">Solo Mangás <span>2.11.0</span></p>
+      <p class="colofao-texto">Leitor nativo de mangás, manhwas e manhuas. Não hospeda conteúdo: lê catálogos públicos de terceiros.</p>
+    </div>
+    <div>
+      <p class="colofao-rotulo">Técnico</p>
+      <p class="colofao-texto">C# · .NET 8 · WPF no Windows. Kotlin no Android. Magick.NET-Q8-x64 decodifica as imagens. Licença MIT.</p>
+    </div>
+    <div>
+      <p class="colofao-rotulo">Registro</p>
+      <p class="colofao-texto">Fontes verificadas em 30/11/2026. Mudança do Suki em 04/12/2026. Esta página foi atualizada em 09/12/2026.</p>
+    </div>
+    <div>
+      <p class="colofao-rotulo">Links</p>
+      <ul class="colofao-links">
+        <li><a href="https://github.com/flugel0706/solo-mangas">Repositório</a></li>
+        <li><a href="https://github.com/flugel0706/solo-mangas/releases">Releases</a></li>
+        <li><a href="update.json">update.json</a></li>
+        <li><a href="update-android.json">update-android.json</a></li>
+      </ul>
+    </div>
+  </div>
+  <p class="colofao-fim">Solo Mangás · 2026 · este site não hospeda, distribui nem vende mangás.</p>
+</footer>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lightbox-titulo" aria-hidden="true">
+  <button class="lightbox-fechar" type="button" aria-label="Fechar imagem">
+    <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+  </button>
+  <figure>
+    <img id="lightbox-img" src="" alt="">
+    <figcaption>
+      <h3 id="lightbox-titulo"></h3>
+      <p id="lightbox-legenda"></p>
+    </figcaption>
+  </figure>
+</div>
+
 </body>
 </html>

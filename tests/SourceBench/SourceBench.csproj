@@ -16,14 +16,13 @@
   -->
   <ItemGroup>
     <Compile Include="Program.cs" />
+    <Compile Include="LogStub.cs" />
     <Compile Include="..\..\src\SoloMangas\ISource.cs" Link="ISource.cs" />
     <Compile Include="..\..\src\SoloMangas\Models.cs" Link="Models.cs" />
     <Compile Include="..\..\src\SoloMangas\Sources\*.cs" LinkBase="Sources" />
     <Compile Include="..\..\src\Shared\*.cs" LinkBase="Shared" />
-    <!-- Mangeek e Suki saíram do ar em dez/2026 e do registro do app; não
-         entram no banco de provas. MangeekSource também depende de Log, que
-         depende do UpdateService. -->
-    <Compile Remove="..\..\src\SoloMangas\Sources\MangeekSource.cs" />
+    <!-- O MangeekSource depende de Log.Write; LogStub.cs supre isso sem puxar
+         o UpdateService. O Suki continua fora: não atende nem o catálogo. -->
     <Compile Remove="..\..\src\SoloMangas\Sources\SukiSource.cs" />
   </ItemGroup>
 

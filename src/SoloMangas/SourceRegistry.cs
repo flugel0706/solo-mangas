@@ -20,6 +20,11 @@ namespace SoloMangasNative
             SessionStore.Instance.Load();
             Mangeek = new MangeekApi(SessionStore.Instance);
 
+            // O Mangeek voltou ao registro em 09/12/2026: a API responde em
+            // http://geekstations.com.br/api/v2/pt — o que eu tinha medido antes
+            // era https:// (porta 443 fechada) e rota sem a assinatura do app,
+            // que devolve 404. Assinada com nonce+key, a /home entrega 126 KB.
+            _sources.Add(new MangeekSource(Mangeek));
             _sources.Add(new BetterMangaSource());
             _sources.Add(new ManhastroSource(new ManhastroApi()));
             _sources.Add(new MangaDexSource());
@@ -41,8 +46,8 @@ namespace SoloMangasNative
 
         /// <summary>
         /// Chave da primeira fonte visível no modo atual. Usada como destino
-        /// quando a fonte salva não existe mais — o Mangeek e o Suki saíram do
-        /// ar em dezembro e não voltam a ser registrados.
+        /// quando a fonte salva não existe mais. O Suki saiu do ar em dezembro;
+        /// o Mangeek voltou a responder e está de novo no registro.
         /// </summary>
         public string DefaultKey(bool adult)
         {

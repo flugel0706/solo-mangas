@@ -3,35 +3,37 @@
 Levantamento de 09/12/2026 a partir do código do app, da medição das fontes e dos manifests.
 Nenhuma linha desta tabela foi estimada: cada uma aponta o arquivo de origem ou a execução que a produziu.
 
-## 1. As 13 fontes do app 2.12.1
+## 1. As 14 fontes do app 2.12.2
 
-Ordem de `src/SoloMangas/SourceRegistry.cs` (linhas 23–37): livres primeiro, +18 depois.
-O registro do Android é o mesmo da 1.3.0, com as 13 fontes na mesma ordem.
+Ordem de `src/SoloMangas/SourceRegistry.cs`: livres primeiro, +18 depois.
+O registro do Android é o mesmo da 1.3.1, com as 14 fontes na mesma ordem.
 
 | # | Fonte | Chave | Tipo | Acesso | Catálogo | Estado | Observação | Origem |
 |---|-------|-------|------|--------|----------|--------|------------|--------|
-| 01 | Better Mangá | `bettermanga` | livre | API JSON aberta | 2,1 s | ok | 27 obras na página; 85 capítulos e 9 páginas na obra aberta. Catálogo completo: 1.024 obras | `SourceBench` 09/12 · `SourceLive` 7/7 |
-| 02 | Manhastro | `manhastro` | livre | API JSON | 6,6 s | ok | 100 obras; 46 gêneros com obra; 0,58 s quando a janela de limite da API está livre | `SourceBench` 09/12 |
-| 03 | MangaDex | `mangadex` | livre | API JSON + TLS próprio | 2,5 s | ok | Só `pt-br`; 28 obras, 4 capítulos, 18 páginas | `SourceBench` 09/12 |
-| 04 | MangaFlix | `mangaflix` | livre | HTML + API | 3,2 s | ok | 24 obras, 3.863 capítulos na ficha, 6 páginas | `SourceBench` 09/12 |
-| 05 | MangaLivre | `mangalivre` | livre | WordPress | 0,65 s | ok | 24 obras; capítulos em lotes de 30 | `SourceBench` 09/12 |
-| 06 | GoMangas | `gomangas` | livre | SSR (RSC) | 1,1 s | ok | 28 obras; variantes até 1080 px | `SourceBench` 09/12 |
-| 07 | RebManga | `rebmanga` | livre | WordPress | 14,5 s | lento | Ficha passou de 40 s e capítulos passaram de 40 s na mesma execução | `SourceBench` 09/12 |
-| 08 | Hanami Heaven | `hanami` | +18 | Madara/WordPress | 7,6 s | ok | 25 obras, 93 capítulos, 51 páginas; 1,9 s numa execução anterior do mesmo dia | `SourceBench` 09/12 |
-| 09 | HQ Brasa | `hqbrasa` | +18 | HTML + CDN | 1,7 s | ok | 24 obras, 61 páginas | `SourceBench` 09/12 |
-| 10 | Melhor Hentai | `melhorhentai` | +18 | HTML | 1,3 s | ok | 20 obras; one-shot com as páginas na própria página (46) | `SourceBench` 09/12 |
-| 11 | Tia Manhwa | `tiamanhwa` | +18 | Madara/WordPress | 0,47 s | ok | 22 obras, 40 capítulos, 21 páginas. A mais rápida do dia | `SourceBench` 09/12 |
-| 12 | HQ Desejo | `hqdesejo` | +18 | HTML + CDN | 0,68 s | ok | 27 obras, sempre 1 capítulo; 5 páginas | `SourceBench` 09/12 |
-| 13 | MangaDex +18 | `mangadex18` | +18 | API JSON + TLS próprio | 1,4 s | ok | Mesmo adaptador, escopo adulto: 28 obras, 45 capítulos, 19 páginas | `SourceBench --adulto` 09/12 |
+| 01 | Mangeek | `mangeek` | livre | API JSON assinada (`http://`) | 2,2 s | ok | 28 obras; 1.055 capítulos na ficha; 16 páginas. `/home` entrega 126.249 B em ~520 ms | `SourceBench` 09/12 · `SourceLive` |
+| 02 | Better Mangá | `bettermanga` | livre | API JSON aberta | 4,4 s | ok | 27 obras na página; 51 capítulos e 127 páginas na obra aberta. Catálogo completo: 1.030 obras | `SourceBench` 09/12 · `SourceLive` 7/7 |
+| 03 | Manhastro | `manhastro` | livre | API JSON | 6,0 s | ok | 100 obras; 46 gêneros com obra; 0,58 s quando a janela de limite da API está livre | `SourceBench` 09/12 |
+| 04 | MangaDex | `mangadex` | livre | API JSON + TLS próprio | 5,1 s | ok | Só `pt-br`; 28 obras, 4 capítulos, 18 páginas | `SourceBench` 09/12 |
+| 05 | MangaFlix | `mangaflix` | livre | HTML + API | 3,8 s | ok | 24 obras, 3.863 capítulos na ficha, 6 páginas | `SourceBench` 09/12 |
+| 06 | MangaLivre | `mangalivre` | livre | WordPress | 0,61 s | ok | 24 obras; 120 capítulos; lotes de 30 | `SourceBench` 09/12 |
+| 07 | GoMangas | `gomangas` | livre | SSR (RSC) | 0,97 s | ok | 28 obras; 48 capítulos; variantes até 1080 px | `SourceBench` 09/12 |
+| 08 | RebManga | `rebmanga` | livre | WordPress | >40 s | lento | Passou do limite de 40 s no catálogo e a medição foi cortada | `SourceBench` 09/12 |
+| 09 | Hanami Heaven | `hanami` | +18 | Madara/WordPress | 3,6 s | ok | 25 obras, 76 capítulos, 51 páginas | `SourceBench` 09/12 |
+| 10 | HQ Brasa | `hqbrasa` | +18 | HTML + CDN | 2,0 s | ok | 24 obras, 1 capítulo, 61 páginas | `SourceBench` 09/12 |
+| 11 | Melhor Hentai | `melhorhentai` | +18 | HTML | 1,3 s | ok | 20 obras; one-shot com as páginas na própria página (46) | `SourceBench` 09/12 |
+| 12 | Tia Manhwa | `tiamanhwa` | +18 | Madara/WordPress | 0,88 s | ok | 22 obras, 40 capítulos, 21 páginas | `SourceBench` 09/12 |
+| 13 | HQ Desejo | `hqdesejo` | +18 | HTML + CDN | 0,51 s | ok | 27 obras, sempre 1 capítulo; 34 páginas. A mais rápida do dia | `SourceBench` 09/12 |
+| 14 | MangaDex +18 | `mangadex18` | +18 | API JSON + TLS próprio | 2,0 s | ok | Mesmo adaptador, escopo adulto: 28 obras, 45 capítulos, 19 páginas | `SourceBench --adulto` 09/12 |
 
-**Agregado:** mediana **1,7 s** (1.722 ms), média **3,4 s** (3.358 ms), **4 de 13** acima de 3 s.
+**Agregado:** mediana **2,2 s** (2.171 ms), média **5,2 s** (5.243 ms), **6 de 14** acima de 3 s.
 
 ### Como o estado foi medido
 
 - Comando: `dotnet run --project tests\SourceBench -c Release -- --completo --adulto`.
 - Passos por fonte: catálogo → ficha → capítulos → páginas, com **40 s de limite por passo** e sem cache.
-- Saída bruta: `docs/medicao-fontes-2026-12-09.txt`.
+- Saída bruta: `docs/medicao-fontes-2026-12-09.txt` (primeira passada, 13 fontes) e `docs/medicao-fontes-2026-12-09-v2.txt` (14 fontes, 2.12.2).
 - O `--adulto` existe porque as fontes exclusivamente +18 recebem `Adult = true`; sem isso o adaptador busca a lista adulta e descarta tudo na saída, e o MangaDex +18 devolvia **0 obras** por erro do próprio medidor, não da fonte.
+- O `MangeekSource` voltou ao projeto de teste: `tests/SourceBench/LogStub.cs` supre o `Log` do app, que arrastava o `UpdateService` e o WPF para dentro da medição.
 
 ### O tempo é do site, não do código
 
@@ -39,21 +41,21 @@ Três execuções no mesmo dia, mesmo binário:
 
 | Fonte | Execução 1 | Execução 2 | Execução 3 |
 |---|---|---|---|
-| Manhastro | 6,1 s | 0,73 s | 6,6 s |
-| Hanami Heaven | 1,9 s | 6,3 s | 7,6 s |
-| MangaLivre (ficha) | 0,65 s | 13,1 s | 0,72 s |
-| RebManga | 13,7 s | 40 s (falhou) | 14,5 s |
+| Manhastro | 6,1 s | 0,73 s | 6,0 s |
+| Hanami Heaven | 1,9 s | 6,3 s | 3,6 s |
+| MangaLivre (ficha) | 0,65 s | 13,1 s | 0,85 s |
+| RebManga | 13,7 s | 40 s (falhou) | >40 s (falhou) |
 
 Por isso o site não promete tempo: mostra o valor de uma execução datada e, para o RebManga, a consequência visível — cronômetro a partir de 0,8 s e "Próxima fonte" a partir de 4 s.
 
-### Fontes removidas do registro em 09/12/2026
+### Fontes fora do registro em 09/12/2026
 
 | Fonte | O que aconteceu | Estado no app |
 |---|---|---|
-| Mangeek | `geekstation.com.br` não resolve no DNS; `geekstations.com.br` recusa conexão na porta 443 em 2,5 s | Fora do `SourceRegistry`; adaptador e `MangeekApi` continuam compilados |
+| Mangeek | **Voltou.** A primeira medição estava errada: testei `https://` (porta 443 fechada) e a rota sem `nonce`, que devolve `{"error":"Not Found","statusCode":404}`. Em `http://` com a assinatura do app original, `/home` devolve **126.249 B** | **Registrado em 01** desde a 2.12.2 / 1.3.1 |
 | Suki Mangás | Em 04/12/2026 o site cifrou as URLs de página; em 09/12/2026 três tentativas de 20 s sem resposta nem no catálogo | Fora do `SourceRegistry`; adaptador compilado |
 
-`SourceRegistry.DefaultKey` devolve a primeira fonte visível do modo atual, então quem tinha `mangeek` ou `suki` salvo cai no Better Mangá sem perder favoritos nem histórico.
+`SourceRegistry.DefaultKey` devolve a primeira fonte visível do modo atual, então quem tinha `suki` salvo cai no Mangeek sem perder favoritos nem histórico.
 
 ## 2. Universos — exemplo real da captura
 
@@ -101,6 +103,7 @@ principal · sequência · prequel · spin-off · história paralela · alternat
 
 | Versão | Data | Assunto | Verificação publicada |
 |---|---|---|---|
+| 2.12.2 | 09/12/2026 | Mangeek de volta em 01: a medição anterior estava errada | Build 0 avisos/0 erros · `--selftest` 12 telas (exit 0) · `SourceBench --completo --adulto` com **14 fontes** medidas |
 | 2.12.1 | 09/12/2026 | Filtros de gênero do Better só com formato que tem obra | Build 0 avisos/0 erros · `--selftest` 12 telas (exit 0) · `SourceLive` 7/7, com a contagem por formato conferida na API |
 | 2.12.0 | 09/12/2026 | Better Mangá no lugar de duas fontes fora do ar; movimento; relógio de espera | Build 0 avisos/0 erros · `--selftest` 12 telas · `MotionTest` 13 medidas · `StoreTests` todos · `SourceLive` 7/7 · `SourceBench` 13 fontes |
 | 2.11.0 | 04/12/2026 | Universos, relações e ordem de leitura | `66` asserções no `StoreTests`, `--selftest` com 11 telas, build 0 avisos |
@@ -133,5 +136,3 @@ Campos confirmados em `src/SoloMangas/LocalStore.cs`: favoritos, histórico, bus
 - Tempo de abertura medido em máquina de terceiro.
 - "Funciona em todas as redes" — o próprio app documenta o bloqueio por DNS.
 - Que Mangeek ou Suki voltaram — os dois saíram do registro em 09/12/2026.
-- Tempo estável para qualquer fonte: a seção 1 mostra a mesma fonte variando de 0,47 s a 7,6 s entre execuções.
-- Que o Android tem as 13 fontes — só a 1.3.0 tem; a 1.2.0 publicada antes listava 14.

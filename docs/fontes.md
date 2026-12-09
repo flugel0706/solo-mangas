@@ -159,18 +159,36 @@ nessa fonte é de percepção e de saída, não de velocidade.
 | **HQ Desejo** | `hqdesexo.com` | HQs brasileiras em história única; pranchas no CDN `static.hqdesexo.com` |
 | **MangaDex +18** | `api.mangadex.org` | mesma API, escopo adulto |
 
-## Fontes removidas do registro
+## Fontes que voltaram ou saíram do registro
 
-### Mangeek (`MangeekSource`) — fora do ar desde 09/12/2026
+### Mangeek (`MangeekSource`) — **de volta ao registro**, primeiro lugar
 
-`geekstation.com.br` não resolve no DNS e `geekstations.com.br` recusa conexão
-na porta 443 em 2,5 s. Era a única fonte com conta Google e sincronização entre
-aparelhos.
+A primeira medição de 09/12/2026 estava errada em dois pontos, e os dois
+escondiam uma fonte que funciona:
 
-O adaptador e o `MangeekApi` continuam compilados — o fluxo OAuth, a sessão em
-`%APPDATA%\MangeekPC\session.json` e a tela de login só aparecem se alguma fonte
-declarar `SupportsLogin`. Hoje nenhuma declara, então o botão "Conta" não é
-montado.
+| O que eu testei antes | Por que deu "fora do ar" | Como o app realmente fala |
+|---|---|---|
+| `https://geekstations.com.br` | a porta 443 está fechada mesmo (2,5 s sem resposta) | `MangeekApi` usa `http://`, porta 80 |
+| `/api/v2/pt/home` | rota sem assinatura devolve `{"error":"Not Found","statusCode":404}` | a rota é `/home/{nonce}/{md5("M<"+nonce+"#MANG33K>D")}` |
+
+Medido de novo em 09/12/2026, com a assinatura que o app original usa:
+
+- `GET http://geekstations.com.br/api/v2/pt/home/{nonce}/{key}` → **126.249 B
+  em ~520 ms**, com 9 categorias, 12 `tops`, 10 `trending`, 12 `news` e 12 em
+  leitura.
+- `GET …/manga/{nonce}/86/{key}` → ficha de *Tales Of Demons and Gods*,
+  **43.174 B, 1.055 capítulos**, em 183 ms.
+- `SourceBench --completo`: catálogo **2.171 ms** (28 obras), ficha 356 ms,
+  1.055 capítulos, 16 páginas por capítulo. É a fonte mais rápida do dia entre
+  as que usam API (o Better marcou 4.389 ms).
+- `geekstation.com.br` (singular) continua sem DNS — quem mudou de endereço foi
+  o domínio, e ele é o plural desde sempre.
+- `GET /api/v1/oauth/google/callback` devolve **403** (rota existe, falta o
+  `code`), não 404: o login Google do app original continua publicado.
+
+Consequência no app: o Mangeek declara `SupportsLogin => true`, então o botão
+**Conta** volta a ser montado — é a única fonte com conta Google e sincronização
+entre aparelhos. Sem login, catálogo, busca, ficha e páginas funcionam.
 
 ### Suki Mangás (`SukiSource`) — fora do ar desde 09/12/2026
 
@@ -178,9 +196,9 @@ Em 04/12/2026 o site cifrou as URLs de página; em 09/12/2026 não respondeu nem
 catálogo: três tentativas de 20 s sem resposta. O adaptador permanece compilado,
 fora do registro.
 
-Nenhuma outra fonte depende delas, e o app migra sozinho quem tinha `mangeek` ou
-`suki` salvo como última fonte: `SourceRegistry.DefaultKey` devolve a primeira
-fonte visível do modo atual.
+O app migra sozinho quem tinha `suki` salvo como última fonte:
+`SourceRegistry.DefaultKey` devolve a primeira fonte visível do modo atual — hoje
+o Mangeek.
 
 ## Adicionar uma fonte
 

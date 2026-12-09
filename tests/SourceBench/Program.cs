@@ -35,6 +35,7 @@ internal static class Program
 
         var fontes = new List<ISource>
         {
+            new MangeekSource(new MangeekApi(SessionStore.Instance)),
             new BetterMangaSource(),
             new ManhastroSource(new ManhastroApi()),
             new MangaDexSource(),

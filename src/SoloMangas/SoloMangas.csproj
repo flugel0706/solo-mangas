@@ -11,9 +11,9 @@
     <AssemblyName>SoloMangas</AssemblyName>
     <RootNamespace>SoloMangasNative</RootNamespace>
     <StartupObject>SoloMangasNative.Program</StartupObject>
-    <Version>2.12.1</Version>
-    <AssemblyVersion>2.12.1.0</AssemblyVersion>
-    <FileVersion>2.12.1.0</FileVersion>
+    <Version>2.12.2</Version>
+    <AssemblyVersion>2.12.2.0</AssemblyVersion>
+    <FileVersion>2.12.2.0</FileVersion>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <Product>Solo Mangás</Product>
     <AssemblyTitle>Solo Mangás</AssemblyTitle>

@@ -1,0 +1,9 @@
+2.12.2 — o Mangeek volta: ele nunca esteve fora do ar, a medição é que estava errada
+
+• Mangeek de volta na posição 01; Better Mangá passa a 02
+• Eu testava https:// (porta 443 fechada) e rota sem assinatura (404); o app usa http:// e assina com nonce+md5
+• Assinada, a /home devolve 126.249 B em ~520 ms, e a ficha 43 KB com 1.055 capítulos
+• SourceBench: catálogo 2.171 ms — mais rápido que o Better (4.389 ms)
+• Botão Conta volta: Mangeek é a única fonte com login Google
+• Suki continua fora; RebManga segue estourando 40 s, como antes
+• Nada mais muda: leitor, universos, atualizador e store.json iguais aos da 2.12.1

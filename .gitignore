@@ -31,3 +31,6 @@ Desktop.ini
 
 # Estado local do Cloudflare Pages (cache de deploy)
 .wrangler/
+
+# capturas do LayoutShot
+tests/LayoutShot/out/

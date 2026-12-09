@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>SoloMangasLayoutShot</RootNamespace>
+    <EnableDefaultCompileItems>true</EnableDefaultCompileItems>
+    <StartupObject>SoloMangasLayoutShot.Program</StartupObject>
+  </PropertyGroup>
+
+  <!--
+    Referencia o assembly COMPILADO do app. A captura monta a MangaPage de
+    verdade, com dados sinteticos injetados por reflexao: o PNG mostra o
+    codigo que o usuario abre, nao uma maquete paralela.
+  -->
+  <ItemGroup>
+    <Reference Include="SoloMangas">
+      <HintPath>..\..\src\SoloMangas\bin\Release\net8.0-windows\win-x64\SoloMangas.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+  </ItemGroup>
+
+</Project>

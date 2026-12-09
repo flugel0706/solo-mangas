@@ -37,9 +37,12 @@ namespace SoloMangasNative
         private List<Chapter> _chapters = new List<Chapter>();
         private bool _descOrder = true;
         private int _renderGen;
-        private WrapPanel _wrap;
+        private StackPanel _list;
         private List<Chapter> _renderList = new List<Chapter>();
         private int _renderShown;
+        private int _lastBucket = int.MinValue;
+        private Dictionary<int, int> _unreadByBucket = new Dictionary<int, int>();
+        private Dictionary<int, int> _newByBucket = new Dictionary<int, int>();
         private Button _showMore;
         private string _resumeChapterId = string.Empty;
 
@@ -527,8 +530,9 @@ namespace SoloMangasNative
             if (_manga == null) return;
             var gen = ++_renderGen;
             _chapterPanel.Children.Clear();
-            _wrap = null;
+            _list = null;
             _showMore = null;
+            _lastBucket = int.MinValue;
 
             var filtered = _chapters.AsEnumerable();
             var f = (_filter.Text ?? string.Empty).Trim();
@@ -537,12 +541,14 @@ namespace SoloMangasNative
             var list = filtered.ToList();
             if (_descOrder) list.Reverse();
 
-            _chapterCount.Text = f.Length > 0
-                ? list.Count + " de " + _chapters.Count
-                : _chapters.Count + " no total";
-
             _renderList = list;
             _renderShown = 0;
+
+            var lidos = list.Count(c => LocalStore.Instance.IsRead(_manga.Source, c.Id));
+            if (f.Length > 0)
+                _chapterCount.Text = list.Count + " de " + _chapters.Count + " · " + lidos + " lidos";
+            else
+                _chapterCount.Text = _chapters.Count + " capítulos · " + lidos + " lidos";
 
             if (list.Count == 0)
             {
@@ -550,8 +556,27 @@ namespace SoloMangasNative
                 return;
             }
 
-            _wrap = new WrapPanel();
-            _chapterPanel.Children.Add(_wrap);
+            // Quantos não lidos e quantos novos por faixa: a cabeça do grupo diz
+            // o que falta ali, em vez de repetir um selo em cada linha.
+            _unreadByBucket = new Dictionary<int, int>();
+            _newByBucket = new Dictionary<int, int>();
+            foreach (var c in list)
+            {
+                var bucket = ChapterIndex.Bucket(c.Number);
+                if (!LocalStore.Instance.IsRead(_manga.Source, c.Id))
+                {
+                    _unreadByBucket.TryGetValue(bucket, out var n);
+                    _unreadByBucket[bucket] = n + 1;
+                }
+                if (_newChapters.Contains(c.Id))
+                {
+                    _newByBucket.TryGetValue(bucket, out var k);
+                    _newByBucket[bucket] = k + 1;
+                }
+            }
+
+            _list = new StackPanel();
+            _chapterPanel.Children.Add(_list);
 
             _showMore = Theme.Btn("Mostrar mais", "GhostButton");
             _showMore.HorizontalAlignment = HorizontalAlignment.Center;
@@ -566,17 +591,31 @@ namespace SoloMangasNative
         /// <summary>
         /// Renderiza os capítulos em lotes. Obras com 1000+ capítulos abrem na hora:
         /// os primeiros aparecem e o restante fica sob o botão "Mostrar mais".
+        /// A cabeça de faixa entra na mesma passagem, então o lote nunca começa
+        /// no meio de um grupo sem dizer a que faixa ele pertence.
         /// </summary>
         private void AddMoreChapters()
         {
-            if (_wrap == null || _manga == null) return;
+            if (_list == null || _manga == null) return;
             const int chunk = 120;
             var gen = _renderGen;
             var end = Math.Min(_renderList.Count, _renderShown + chunk);
             for (var i = _renderShown; i < end; i++)
             {
                 if (gen != _renderGen) return;
-                _wrap.Children.Add(BuildChapterButton(_renderList[i]));
+                var chapter = _renderList[i];
+                var bucket = ChapterIndex.Bucket(chapter.Number);
+                if (bucket != _lastBucket)
+                {
+                    _unreadByBucket.TryGetValue(bucket, out var unread);
+                    _newByBucket.TryGetValue(bucket, out var news);
+                    _list.Children.Add(ChapterIndex.GroupHeader(bucket, unread, news, _list.Children.Count == 0));
+                    _lastBucket = bucket;
+                }
+                var read = LocalStore.Instance.IsRead(_manga.Source, chapter.Id);
+                var current = !string.IsNullOrEmpty(_resumeChapterId) && chapter.Id == _resumeChapterId;
+                var isNew = _newChapters.Contains(chapter.Id);
+                _list.Children.Add(ChapterIndex.Row(chapter, read, isNew, current, OpenChapter));
             }
             _renderShown = end;
 
@@ -589,43 +628,6 @@ namespace SoloMangasNative
             }
             _showMore.Visibility = Visibility.Visible;
             _showMore.Content = "Mostrar mais " + Math.Min(chunk, remaining) + "  (" + remaining + " restantes)";
-        }
-
-        private Button BuildChapterButton(Chapter chapter)
-        {
-            var b = new Button
-            {
-                Style = (Style)Application.Current.Resources["ChipButton"],
-                MinWidth = 156,
-                HorizontalContentAlignment = HorizontalAlignment.Left,
-                ToolTip = string.IsNullOrWhiteSpace(chapter.Date) ? null : "Lançado em " + chapter.Date,
-            };
-            b.Click += (_, _) => OpenChapter(chapter);
-            ApplyChapterStyle(b, chapter);
-            b.MouseEnter += (_, _) =>
-            {
-                b.BorderBrush = Theme.AccentLine;
-                b.Background = Theme.AccentSoft;
-                b.Foreground = Theme.Accent2;
-            };
-            b.MouseLeave += (_, _) => ApplyChapterStyle(b, chapter);
-            return b;
-        }
-
-        private void ApplyChapterStyle(Button b, Chapter chapter)
-        {
-            var read = LocalStore.Instance.IsRead(_manga.Source, chapter.Id);
-            var current = !string.IsNullOrEmpty(_resumeChapterId) && chapter.Id == _resumeChapterId;
-            var isNew = _newChapters.Contains(chapter.Id);
-
-            b.Content = (read ? "✓  " : "") + chapter.Title + (isNew ? "   NOVO" : string.Empty);
-            b.Background = isNew ? Theme.AccentSoft : (current ? Theme.AccentSoft : (read ? Theme.Panel : Theme.Panel2));
-            b.Foreground = isNew || current ? Theme.Accent2 : (read ? Theme.Muted : Theme.Text);
-            b.BorderBrush = isNew || current ? Theme.AccentLine : Theme.Line;
-            b.FontWeight = isNew || current ? FontWeights.SemiBold : FontWeights.Normal;
-            b.ToolTip = isNew
-                ? "Lançado depois da sua última visita"
-                : (string.IsNullOrWhiteSpace(chapter.Date) ? null : "Lançado em " + chapter.Date);
         }
 
         /// <summary>Marca quais capitulos vieram depois do ultimo que o usuario viu.</summary>

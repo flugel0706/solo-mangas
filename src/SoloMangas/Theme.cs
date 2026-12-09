@@ -383,6 +383,7 @@ namespace SoloMangasNative
             app.Resources["LinkButton"] = LinkStyle();
             app.Resources["NavButton"] = NavStyle();
             app.Resources["ChipButton"] = ChipStyle();
+            app.Resources["ChapterRowButton"] = ChapterRowStyle();
 
             app.Resources[typeof(TextBox)] = InputStyle();
             app.Resources[typeof(ScrollBar)] = ScrollBarStyle();
@@ -621,6 +622,64 @@ namespace SoloMangasNative
             style.Setters.Add(new Setter(Button.CursorProperty, System.Windows.Input.Cursors.Hand));
             style.Setters.Add(new Setter(Button.FocusVisualStyleProperty, null));
             style.Setters.Add(new Setter(Button.TemplateProperty, ButtonTemplate(16, _hoverChip)));
+            return style;
+        }
+
+        /// <summary>
+        /// Linha do índice de capítulos: sem moldura, sem pílula. O trilho de
+        /// 3 px à esquerda é o único acento — ele mostra o capítulo em que a
+        /// pessoa parou. O hover acende o fundo em Panel2 e nada se move, para
+        /// a lista não tremer quando o mouse passa.
+        /// </summary>
+        private static Style ChapterRowStyle()
+        {
+            var style = new Style(typeof(Button));
+            style.Setters.Add(new Setter(Button.BackgroundProperty, Brushes.Transparent));
+            style.Setters.Add(new Setter(Button.BorderBrushProperty, Brushes.Transparent));
+            style.Setters.Add(new Setter(Button.BorderThicknessProperty, new Thickness(0)));
+            style.Setters.Add(new Setter(Button.PaddingProperty, new Thickness(0)));
+            style.Setters.Add(new Setter(Button.MinHeightProperty, 46.0));
+            style.Setters.Add(new Setter(Button.HorizontalContentAlignmentProperty, HorizontalAlignment.Stretch));
+            style.Setters.Add(new Setter(Button.VerticalContentAlignmentProperty, VerticalAlignment.Center));
+            style.Setters.Add(new Setter(Button.FontFamilyProperty, Body));
+            style.Setters.Add(new Setter(Button.CursorProperty, System.Windows.Input.Cursors.Hand));
+            style.Setters.Add(new Setter(Button.FocusVisualStyleProperty, null));
+
+            var bd = new FrameworkElementFactory(typeof(Border));
+            bd.Name = "Bd";
+            bd.SetValue(Border.CornerRadiusProperty, new CornerRadius(8));
+            bd.SetBinding(Border.BackgroundProperty, new Binding("Background") { RelativeSource = RelativeSource.TemplatedParent });
+
+            var grid = new FrameworkElementFactory(typeof(Grid));
+
+            var rail = new FrameworkElementFactory(typeof(Border));
+            rail.Name = "Rail";
+            rail.SetValue(Border.WidthProperty, 3.0);
+            rail.SetValue(Border.CornerRadiusProperty, new CornerRadius(2));
+            rail.SetValue(Border.MarginProperty, new Thickness(0, 11, 0, 11));
+            rail.SetValue(Border.HorizontalAlignmentProperty, HorizontalAlignment.Left);
+            rail.SetValue(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Stretch);
+            rail.SetBinding(Border.BackgroundProperty, new Binding("BorderBrush") { RelativeSource = RelativeSource.TemplatedParent });
+            grid.AppendChild(rail);
+
+            var cp = new FrameworkElementFactory(typeof(ContentPresenter));
+            cp.SetBinding(ContentPresenter.MarginProperty, new Binding("Padding") { RelativeSource = RelativeSource.TemplatedParent });
+            cp.SetValue(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center);
+            cp.SetValue(FrameworkElement.HorizontalAlignmentProperty, HorizontalAlignment.Stretch);
+            grid.AppendChild(cp);
+
+            bd.AppendChild(grid);
+            var tpl = new ControlTemplate(typeof(Button)) { VisualTree = bd };
+
+            var over = new Trigger { Property = ButtonBase.IsMouseOverProperty, Value = true };
+            over.Setters.Add(new Setter(Border.BackgroundProperty, Panel2) { TargetName = "Bd" });
+            tpl.Triggers.Add(over);
+
+            var down = new Trigger { Property = ButtonBase.IsPressedProperty, Value = true };
+            down.Setters.Add(new Setter(UIElement.OpacityProperty, 0.85, "Bd"));
+            tpl.Triggers.Add(down);
+
+            style.Setters.Add(new Setter(Button.TemplateProperty, tpl));
             return style;
         }
 

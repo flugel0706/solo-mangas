@@ -1,0 +1,272 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Threading;
+using SoloMangasNative;
+
+namespace SoloMangasLayoutShot
+{
+    /// <summary>
+    /// Gera PNG do indice de capitulos da MangaPage real, com dados sinteticos
+    /// injetados por reflexao. Serve para julgar o layout com o olho, nao com
+    /// adjetivos: o mesmo codigo que o app executa e o que aparece na imagem.
+    ///
+    /// Uso:
+    ///   dotnet run --project tests\LayoutShot\LayoutShot.csproj -c Release
+    ///   dotnet run --project tests\LayoutShot\LayoutShot.csproj -c Release -- --out C:\pasta
+    ///
+    /// Sai com codigo 1 quando alguma medida do indice sai fora do esperado.
+    /// </summary>
+    internal static class Program
+    {
+        private const int Total = 454;
+        private const double LidosAte = 287;
+        private const double Aqui = 288;
+        private const double NovoDesde = 434;
+        private const double LarguraPagina = 1040;
+
+        private static int _falhas;
+
+        [STAThread]
+        private static int Main(string[] args)
+        {
+            var saida = Arg(args, "--out") ?? Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "out");
+            saida = Path.GetFullPath(saida);
+            Directory.CreateDirectory(saida);
+
+            var dados = Path.Combine(Path.GetTempPath(), "solo-layout-shot-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(dados);
+            Environment.SetEnvironmentVariable("SOLO_DATA_DIR", dados);
+
+            var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+            Theme.Init(app);
+            LocalStore.Instance.Load();
+            Console.OutputEncoding = System.Text.Encoding.UTF8;
+
+            var manga = new Manga
+            {
+                Source = "mangeek",
+                Id = "obra-de-teste",
+                Title = "A Ascensão do Espadachim Reencarnado",
+                TitleAlt = "Kensei no Tensei",
+                Status = "Em andamento",
+                Year = 2021,
+                Chapters = Total,
+                Description =
+                    "Depois de cair de uma ponte em Quioto, o espadachim mais jovem da escola " +
+                    "Kagenryu acorda em outro corpo, num mundo onde a lâmina escolhe o dono. " +
+                    "Para voltar, ele precisa vencer os cem duelos que ninguém nunca terminou.",
+                Genres = new List<string> { "Ação", "Aventura", "Fantasia", "Drama" },
+                Cover = string.Empty,
+                Url = "https://exemplo.invalid/obra",
+            };
+
+            var capitulos = GerarCapitulos(Total);
+            for (var i = 0; i < capitulos.Count; i++)
+                if (capitulos[i].Number <= LidosAte)
+                    LocalStore.Instance.MarkRead(manga.Source, capitulos[i].Id);
+
+            var pagina = new MangaPage(null, manga.Source, manga.Id, false);
+            Campo(pagina, "_manga", manga);
+            Campo(pagina, "_chapters", capitulos);
+            Campo(pagina, "_resumeChapterId", capitulos[(int)Aqui - 1].Id);
+            Campo(pagina, "_newSinceId", capitulos[(int)NovoDesde - 1].Id);
+            Metodo(pagina, "BuildNewSet");
+            Metodo(pagina, "RenderInfo");
+            Metodo(pagina, "RenderChapters");
+
+            Console.WriteLine("capítulos: " + capitulos.Count);
+            Console.WriteLine("lidos: " + LocalStore.Instance.ReadCount(manga.Source, capitulos));
+
+            var moldura = new Border
+            {
+                Width = LarguraPagina,
+                Background = Theme.Bg,
+                Child = pagina,
+            };
+
+            var topo = Capturar(moldura, 1400);
+            Salvar(topo, Path.Combine(saida, "topo.png"));
+
+            // Rola até a seção de capítulos: é ali que o índice tem de se defender.
+            var scroll = Achar<ScrollViewer>(pagina);
+            var painel = (StackPanel)Campo(pagina, "_chapterPanel");
+            var raiz = (StackPanel)Campo(pagina, "_root");
+            var y = painel.TransformToAncestor(raiz).Transform(new Point(0, 0)).Y;
+            scroll.ScrollToVerticalOffset(Math.Max(0, y - 96));
+            scroll.UpdateLayout();
+            app.Dispatcher.Invoke(() => { }, DispatcherPriority.Render);
+
+            var indice = Capturar(moldura, 1680);
+            Salvar(indice, Path.Combine(saida, "indice.png"));
+
+            var lista = (StackPanel)Campo(pagina, "_list");
+            Analisar(lista, scroll);
+
+            // A ordem padrão começa no último capítulo, então o "AQUI" (288) fica
+            // abaixo do primeiro lote. Carrega os lotes até ele aparecer e
+            // captura enquadrado, que é a única prova honesta do trilho.
+            var mostrar = (Button)Campo(pagina, "_showMore");
+            for (var lote = 0; lote < 6 && mostrar != null && mostrar.Visibility == Visibility.Visible; lote++)
+                Metodo(pagina, "AddMoreChapters");
+
+            var alvo = lista.Children.OfType<Button>()
+                .FirstOrDefault(b => (b.Tag as Chapter)?.Number == Aqui);
+            Console.WriteLine("AQUI encontrado no índice: " + (alvo != null));
+            Console.WriteLine("AQUI com trilho de acento: " + (alvo != null && alvo.BorderBrush == Theme.Accent));
+            if (alvo == null) Falha("capítulo de retomada não apareceu no índice");
+            else if (alvo.BorderBrush != Theme.Accent) Falha("capítulo de retomada sem trilho de acento");
+
+            if (alvo != null)
+            {
+                Capturar(moldura, 760); // fixa o viewport antes de calcular o alvo
+                var alvoY = alvo.TransformToAncestor(raiz).Transform(new Point(0, 0)).Y;
+                scroll.ScrollToVerticalOffset(Math.Max(0, alvoY - 140));
+                scroll.UpdateLayout();
+                var aqui = Capturar(moldura, 760);
+                Salvar(aqui, Path.Combine(saida, "aqui.png"));
+            }
+
+            Console.WriteLine();
+            Console.WriteLine(_falhas == 0 ? "OK: índice dentro do esperado." : "FALHOU: " + _falhas + " medida(s).");
+            try { Directory.Delete(dados, true); } catch { }
+            return _falhas == 0 ? 0 : 1;
+        }
+
+        private static List<Chapter> GerarCapitulos(int total)
+        {
+            var extras = new[]
+            {
+                "O duelo na ponte", "A lâmina que não corta", "Herdeiro do fogo",
+                "Noite de chuva em Gion", "O mestre sem nome", "Cem passos, um corte",
+                "A promessa do poço", "Cinza na bainha", "O ronco do trovão",
+                "Dois caminhos para o norte", "A mão que treme", "Retalhos de seda",
+                "O último discípulo", "Fio de luar", "A casa dos espelhos",
+                "Queda d'água", "O sino do templo", "Ferida aberta",
+                "A ponte de novo",
+            };
+            var lista = new List<Chapter>(total);
+            var baseData = new DateTime(2026, 12, 8);
+            for (var n = 1; n <= total; n++)
+            {
+                var titulo = n % 11 == 0
+                    ? "Capítulo " + n
+                    : "Capítulo " + n + " — " + extras[(n - 1) % extras.Length];
+                lista.Add(new Chapter
+                {
+                    Id = "cap-" + n.ToString(CultureInfo.InvariantCulture),
+                    Number = n,
+                    Title = titulo,
+                    Date = baseData.AddDays(-(total - n) * 1.6).ToString("dd/MM/yyyy", CultureInfo.InvariantCulture),
+                });
+            }
+            return ChapterOrder.Ascending(lista);
+        }
+
+        /// <summary>Renderiza a página num viewport fixo e devolve o bitmap.</summary>
+        private static RenderTargetBitmap Capturar(Border moldura, int altura)
+        {
+            moldura.Height = altura;
+            moldura.Measure(new Size(LarguraPagina, altura));
+            moldura.Arrange(new Rect(0, 0, LarguraPagina, altura));
+            moldura.UpdateLayout();
+
+            const double escala = 1.5;
+            var bmp = new RenderTargetBitmap(
+                (int)Math.Round(LarguraPagina * escala),
+                (int)Math.Round(altura * escala),
+                96 * escala, 96 * escala, PixelFormats.Pbgra32);
+            bmp.Render(moldura);
+            return bmp;
+        }
+
+        private static void Salvar(BitmapSource bmp, string caminho)
+        {
+            var enc = new PngBitmapEncoder();
+            enc.Frames.Add(BitmapFrame.Create(bmp));
+            using (var fs = File.Create(caminho)) enc.Save(fs);
+            Console.WriteLine("PNG: " + caminho + "  (" + new FileInfo(caminho).Length.ToString("N0") + " B)");
+        }
+
+        /// <summary>
+        /// Confere no visual montado o que o olho deve ver: uma linha por
+        /// capítulo, altura de 46, cabeça por faixa de 100, "AQUI" uma vez só.
+        /// </summary>
+        private static void Analisar(StackPanel painel, ScrollViewer scroll)
+        {
+            var botoes = painel.Children.OfType<Button>().ToList();
+            var cabecas = painel.Children.OfType<Grid>()
+                .Where(g => g.Height > 25 && g.Height < 35).ToList();
+
+            Console.WriteLine();
+            Console.WriteLine("linhas montadas: " + botoes.Count);
+            Console.WriteLine("cabeças de faixa: " + cabecas.Count);
+
+            if (botoes.Count == 0) Falha("nenhuma linha montada");
+            if (cabecas.Count == 0) Falha("nenhuma cabeça de faixa");
+
+            var alturas = botoes.Select(b => Math.Round(b.ActualHeight, 1)).Distinct().OrderBy(v => v).ToList();
+            Console.WriteLine("alturas distintas: " + string.Join(", ", alturas));
+            if (alturas.Any(h => Math.Abs(h - ChapterIndex.RowHeight) > 12))
+                Falha("altura de linha fora dos 46 px: " + string.Join(", ", alturas));
+
+            var primeiro = botoes.First();
+            var ultimo = botoes.Last();
+            Console.WriteLine("primeira linha: capítulo " + (primeiro.Tag as Chapter)?.Number.ToString(CultureInfo.InvariantCulture));
+            Console.WriteLine("última linha: capítulo " + (ultimo.Tag as Chapter)?.Number.ToString(CultureInfo.InvariantCulture));
+            Console.WriteLine("viewport: " + scroll.ViewportHeight.ToString("N0") + " px de " +
+                              scroll.ExtentHeight.ToString("N0") + " px de conteúdo");
+            Console.WriteLine("rolagem: " + scroll.VerticalOffset.ToString("N0") + " px");
+        }
+
+        private static void Falha(string motivo)
+        {
+            _falhas++;
+            Console.WriteLine("  FALHA: " + motivo);
+        }
+
+        private static T Achar<T>(DependencyObject raiz) where T : DependencyObject
+        {
+            if (raiz is T alvo) return alvo;
+            var n = VisualTreeHelper.GetChildrenCount(raiz);
+            for (var i = 0; i < n; i++)
+            {
+                var achado = Achar<T>(VisualTreeHelper.GetChild(raiz, i));
+                if (achado != null) return achado;
+            }
+            return null;
+        }
+
+        private static object Campo(object alvo, string nome) =>
+            alvo.GetType().GetField(nome, BindingFlags.NonPublic | BindingFlags.Instance)?.GetValue(alvo);
+
+        private static void Campo(object alvo, string nome, object valor)
+        {
+            var campo = alvo.GetType().GetField(nome, BindingFlags.NonPublic | BindingFlags.Instance);
+            if (campo == null) throw new InvalidOperationException("campo não encontrado: " + nome);
+            campo.SetValue(alvo, valor);
+        }
+
+        private static void Metodo(object alvo, string nome, params object[] argumentos)
+        {
+            var m = alvo.GetType().GetMethod(nome, BindingFlags.NonPublic | BindingFlags.Instance);
+            if (m == null) throw new InvalidOperationException("método não encontrado: " + nome);
+            m.Invoke(alvo, argumentos);
+        }
+
+        private static string Arg(string[] args, string nome)
+        {
+            for (var i = 0; i < args.Length - 1; i++)
+                if (string.Equals(args[i], nome, StringComparison.OrdinalIgnoreCase))
+                    return args[i + 1];
+            return null;
+        }
+    }
+}

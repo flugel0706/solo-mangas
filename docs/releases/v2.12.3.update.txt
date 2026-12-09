@@ -1,0 +1,9 @@
+2.12.3 — o índice de capítulos virou lista de leitura, com faixas de 100 e o ponto onde você parou
+• Cada capítulo é uma linha: número grande, título, data e estado por cor
+• Faixa a cada 100 capítulos com "N novos · N não lidos"
+• Trilho de acento e selo AQUI no capítulo onde a leitura parou
+• Selo NOVO em cada linha virou cor no número; a contagem fica na faixa
+• Corrigido: o capítulo 400 caía na faixa 401—500
+• Corrigido: a tela tinha duas barras de progresso, agora tem uma
+• Lotes de 120 com "Mostrar mais"; 1.055 capítulos abrem na hora
+• Nada mais muda: leitor, fontes, universos e atualizador iguais aos da 2.12.2

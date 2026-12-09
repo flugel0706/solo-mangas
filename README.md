@@ -13,7 +13,7 @@
 
 [Download](#download) · [Site](https://solo-mangas.pages.dev/) · [Recursos](#recursos) · [Fontes](#fontes) · [Atualizações](#atualizações-integradas) · [Compilar](#compilar-do-c%C3%B3digo-fonte) · [FAQ](docs/faq.md)
 
-<img src="site/assets/screenshots/home.png" alt="Tela inicial do Solo Mangás com o tema Call of Duty" width="900">
+<img src="site/assets/screenshots/home.png" alt="Tela inicial do Solo Mangás com o tema Azul marinho" width="900">
 
 </div>
 

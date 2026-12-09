@@ -1,7 +1,7 @@
 {
-    "version":  "2.12.0",
-    "url":  "https://github.com/flugel0706/solo-mangas/releases/download/v2.12.0/Solo-Mangas-2.12.0.exe",
-    "sha256":  "6FEC0A3B178FC221B8CF70C9DE25E21BA271F570FC5DF689995573DA84D48811",
-    "size":  83900531,
-    "notes":  "2.12.0 — Better Mangá entra, Mangeek e Suki saem\n\n• Better Mangá assume o primeiro lugar: API JSON aberta, 1.024 obras e as próprias rotas publicadas em /api/rotas\n• Mangeek e Suki saem do registro depois de caírem em 09/12/2026; quem tinha um deles salvo cai na primeira fonte visível\n• Movimento: os cards entram em onda (22 ms por posição) e a troca de página desliza 9 px, com chave em Configurações → Aparência → Movimento\n• Fonte lenta mostra cronômetro a partir de 0,8 s e oferece \"Próxima fonte\" a partir de 4 s\n• O botão Conta só é montado quando alguma fonte pede login — hoje nenhuma pede\n• A 2.11.0 continua incluída: universos, ordens de leitura, coleções e tema Azul marinho"
+    "version":  "2.12.1",
+    "url":  "https://github.com/flugel0706/solo-mangas/releases/download/v2.12.1/Solo-Mangas-2.12.1.exe",
+    "sha256":  "ED9F5FC39FBD4F353A53B4EE820DB4F876DABD88F9C2515F6BB6D539EC9E26FD",
+    "size":  83900421,
+    "notes":  "2.12.1 — filtros de gênero do Better Mangá só com formato que tem obra\n\n• Shounen, Seinen e Josei saem dos chips: a API devolve 0 obras nesses três\n• Ficam os 10 formatos com catálogo: Shoujo, Yaoi, Yuri, Manga, Manhwa, Manhua, Webtoon, Comic, Novel e Hentai\n• Nada mais muda em relação à 2.12.0 — fontes, leitor, universos e store.json iguais"
 }

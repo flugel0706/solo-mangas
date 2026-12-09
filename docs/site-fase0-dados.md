@@ -119,7 +119,7 @@ principal · sequência · prequel · spin-off · história paralela · alternat
 | Requisitos | Windows 10/11, x64 | Android 7.0+, universal |
 | Origem | `site/update.json` | `site/update-android.json` |
 
-O manifesto de 2.12.0 tem **983 bytes** e a assinatura **344 bytes**; a verificação foi feita com a chave pública embutida em `UpdateService.cs` (`VerifyData` → `True`).
+O manifesto de 2.12.1 tem **629 bytes** e a assinatura **344 bytes**; a verificação foi feita com a chave pública embutida em `UpdateService.cs` (`VerifyData` → `True`), sobre os bytes do `update.json` baixado de `solo-mangas.pages.dev`.
 
 O APK 1.3.0 sai com as mesmas 13 fontes do PC: Better Mangá em 01, Mangeek e Suki fora do registro.
 

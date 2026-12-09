@@ -125,7 +125,7 @@ principal · sequência · prequel · spin-off · história paralela · alternat
 
 O manifesto de 2.12.3 tem **936 bytes** e a assinatura **344 bytes**; a verificação foi feita com a chave pública embutida em `UpdateService.cs` (`VerifyData` → `True`), sobre os bytes do `update.json` baixado de `solo-mangas.pages.dev`.
 
-O APK 1.3.0 sai com as mesmas 13 fontes do PC: Better Mangá em 01, Mangeek e Suki fora do registro.
+O APK 1.3.1 sai com as **14 fontes do PC**, na mesma ordem: Mangeek em 01, Better Mangá em 02 e as seis +18 no fim. (A 1.3.0 tinha 13 e a 1.2.0 listava 14 em outra ordem.)
 
 ## 6. `store.json` — o que a página pode afirmar
 

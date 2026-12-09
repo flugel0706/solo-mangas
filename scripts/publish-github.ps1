@@ -203,7 +203,11 @@ try {
             throw "Executável $fileVersion não corresponde à versão $version do csproj."
         }
         Write-Host "==> Usando executável existente: $exe" -ForegroundColor Cyan
-        Copy-Item -LiteralPath $exe -Destination $releaseExe -Force
+        # Pode ser o proprio destino (dist\Solo-Mangas-<versao>.exe): copiar
+        # sobre si mesmo e IOException no PowerShell 5.1.
+        if ($exe -ne (Join-Path $dist $assetName)) {
+            Copy-Item -LiteralPath $exe -Destination $releaseExe -Force
+        }
     }
     else {
         $exe = Join-Path $dist 'SoloMangas.exe'

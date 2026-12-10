@@ -1,0 +1,8 @@
+2.12.4 — universo descoberto pelo app em qualquer fonte, e índice com superfície
+• Ao abrir a obra, o app busca a franquia na fonte e mostra a seção MESMO UNIVERSO
+• Junta as obras irmãs num universo automático: nada de caçar e adicionar à mão
+• Funciona nas 14 fontes (não só Mangeek); medida ao vivo em 6 delas
+• Segunda abertura não duplica; obra nova da franquia entra sozinha
+• Universo manual de mesmo nome nunca é editado
+• Índice num cartão com fio de 1 px entre capítulos e faixas de 100 em destaque
+• Nada mais muda: leitor, fontes, coleções e atualizador iguais aos da 2.12.3

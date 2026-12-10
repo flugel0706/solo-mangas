@@ -29,7 +29,7 @@ A versão pronta fica na página de **[Releases](releases/latest)**.
 
 | Edição | Arquivo | Tamanho | Requisito |
 |---|---|---|---|
-| Windows x64 | `Solo-Mangas-2.12.4.exe` | ~84 MB | Windows 10/11 x64 - nada para instalar |
+| Windows x64 | `Solo-Mangas-2.13.0.exe` | ~84 MB | Windows 10/11 x64 - nada para instalar |
 | Android | `Solo-Mangas-1.3.1-android.apk` | ~3,9 MB | Android 7.0+ — instalação manual |
 
 > O executável é autocontido: não precisa de .NET nem de runtime para instalar. O APK é universal, assinado e não depende do Play Store.
@@ -37,7 +37,7 @@ A versão pronta fica na página de **[Releases](releases/latest)**.
 **Verificar o hash (PowerShell):**
 
 ```powershell
-Get-FileHash .\Solo-Mangas-2.12.4.exe -Algorithm SHA256
+Get-FileHash .\Solo-Mangas-2.13.0.exe -Algorithm SHA256
 Get-FileHash .\Solo-Mangas-1.3.1-android.apk -Algorithm SHA256
 ```
 
@@ -95,8 +95,15 @@ O hash e o tamanho de cada versão ficam na release e no `update.json`.
   aviso opcional do Windows.
 - **Universos**: obras de uma mesma franquia ligadas por relação (principal, sequência,
   prequel, spin-off, paralela, alternativa, adaptação, extra), com página da franquia,
-  banner e quatro ordens de leitura — lançamento, cronológica, recomendada e personalizada.
+  banner e quatro ordens de leitura - lançamento, cronológica, recomendada e personalizada.
   As obras continuam sendo as mesmas da biblioteca.
+- **Universo automático (2.13)**: o app descobre a franquia sozinho e classifica a
+  relação com **duas provas independentes** - as regras de título (raiz + marcador) e
+  as arestas tipadas do grafo da MangaDex (`sequel`, `prequel`, `spin_off`,
+  `side_story`, `adaptation`). Mesmo autor ou nome parecido não associa sozinho;
+  doujinshi e fan work ficam fora; sem prova, a seção MESMO UNIVERSO não aparece.
+  Universo manual nunca é editado, e a correção de relação feita por você vence a
+  inferência.
 - **Coleções**: listas pessoais independentes dos favoritos, criadas pelo botão ▦
   na obra ou na linha do favorito, e incluídas no backup.
 - Filtros e ordenação em Favoritos (*com novidade*, *em andamento*, *não lidas*) e

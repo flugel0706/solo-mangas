@@ -4,6 +4,59 @@ Todas as mudanças relevantes do Solo Mangás são registradas aqui.
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/)
 e o projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [2.13.0] — 2026-12-10
+
+### Adicionado
+- **Universo com duas provas**: as regras de título (offline, conservadoras) e o
+  **grafo tipado da MangaDex** passam a decidir juntos. A relação vem
+  classificada — sequência, prequel, spin-off, paralela, alternativa, adaptação.
+- **Prova do grafo**: `MangaDexGraph` lê as arestas que a obra declara
+  (`sequel`, `prequel`, `spin_off`, `side_story`, `alternate_version`,
+  `adaptation`, `main_story`), em três requisições por universo — semente,
+  primeiro lote e segundo lote —, com 250 ms entre chamadas e cache de 10 minutos.
+- **Prova do título**: raiz + marcador, com confiança declarada (`Season 2` = 80,
+  número solto = 70, `(Novel)` = 65, subtítulo desconhecido = 55). Nome parecido
+  e mesmo autor nunca bastam; `Berserk of Gluttony` não arrasta `Berserk`.
+- **Trabalho de fã fica fora**: aresta `doujinshi` e marcador de doujinshi/fanbook
+  no título são recusados antes da classificação — não entram nem como extra.
+- **Selo e evidência na seção MESMO UNIVERSO**: cada obra mostra a relação e a
+  linha de prova (`MangaDex: sequência`, `obra com o título raiz da franquia`).
+- **Ordem de lançamento pelo ano** (`SetItemOrder`), em vez de ordem de inserção.
+
+### Corrigido
+- `SetMainWork` alternava a obra principal entre as obras a cada `Join`.
+- A inferência não sobrescreve mais o rótulo corrigido pelo usuário:
+  `RelationAuto` + `SetInferredRelation` só escrevem quando o rótulo anterior era
+  automático.
+
+### Provas
+- `tests/UniverseTest` **63/63**: 25 regras de título sem rede, 17 do resolver,
+  13 do store e 8 da MangaDex viva. Medido ao vivo em 10/12/2026: Solo Leveling →
+  Ragnarok (`sequel`), Arise (`side_story`), Book Version (`alternate_version`),
+  e a Novel entra pela regra de título (adaptação, 65); Tower of God com 2 obras;
+  *Berserk of Gluttony* sem aresta para *Berserk*.
+- Build 0 avisos · `--selftest` 12 telas (exit 0) · executável 83.919.829 bytes.
+
+## [2.12.0 a 2.12.4] — 2026-12-09
+
+### Adicionado
+- **2.12.4** — universo descoberto na fonte da própria obra (raiz do título +
+  título alternativo), seção MESMO UNIVERSO e universo automático; índice de
+  capítulos em cartão com fio de 1 px entre linhas e faixas de 100.
+- **2.12.3** — índice de capítulos como lista de leitura, com faixas de 100 e o
+  trilho no ponto de retomada.
+- **2.12.2** — Mangeek de volta à posição 01 depois de remedição (a medição
+  anterior estava errada).
+- **2.12.1** — filtros de gênero do Better Mangá só com formatos que têm obra.
+- **2.12.0** — Better Mangá no lugar de duas fontes fora do ar, movimento de
+  entrada dos cards e relógio de espera da fonte.
+
+### Provas
+- `UniverseTest` 19/19 e `LayoutShot` 3/3 irmãs (2.12.4) · `SourceBench
+  --completo --adulto` com 14 fontes (2.12.2) · `SourceLive` 7/7 (2.12.1) ·
+  `MotionTest` 13 medidas (2.12.0) · `--selftest` 12 telas e build 0 avisos em
+  todas.
+
 ## [2.11.0] — 2026-12-04
 
 ### Adicionado

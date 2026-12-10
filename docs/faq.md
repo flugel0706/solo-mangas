@@ -38,8 +38,11 @@ Abra a obra em **Continuar lendo** na tela inicial ou no **Histórico**. A posi�
 É uma franquia: um conjunto de obras que pertencem ao mesmo mundo, ligadas por
 relação (principal, sequência, prequel, spin-off, paralela, alternativa, adaptação
 e extra) e organizadas em quatro ordens de leitura — lançamento, cronológica,
-recomendada e personalizada. Fica em **◈ Universos** na barra lateral. Uma **lista**
-é só um agrupamento, sem relações nem ordens.
+recomendada e personalizada. Fica em **◈ Universos** na barra lateral. Desde a
+2.13.0, o app descobre a franquia sozinho ao abrir a obra e só liga o que tem prova:
+a regra de título (raiz + marcador) ou a aresta tipada do grafo da MangaDex. Mesmo
+autor e nome parecido não bastam. Uma **lista** é só um agrupamento, sem relações
+nem ordens.
 
 **Universo cria uma cópia da obra?**
 Não. O conjunto guarda apenas a referência `fonte:id`, a mesma usada por favoritos

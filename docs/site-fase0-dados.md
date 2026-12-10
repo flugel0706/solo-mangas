@@ -1,9 +1,10 @@
 # Fase 0 — dados verificados para o site "Registro"
 
-Levantamento de 09/12/2026 a partir do código do app, da medição das fontes e dos manifests.
+Levantamento de 09/12/2026 a partir do código do app, da medição das fontes e dos manifests;
+atualizado em 10/12/2026 com a 2.13.0.
 Nenhuma linha desta tabela foi estimada: cada uma aponta o arquivo de origem ou a execução que a produziu.
 
-## 1. As 14 fontes do app 2.12.4
+## 1. As 14 fontes do app 2.13.0
 
 Ordem de `src/SoloMangas/SourceRegistry.cs`: livres primeiro, +18 depois.
 O registro do Android é o mesmo da 1.3.1, com as 14 fontes na mesma ordem.
@@ -103,6 +104,7 @@ principal · sequência · prequel · spin-off · história paralela · alternat
 
 | Versão | Data | Assunto | Verificação publicada |
 |---|---|---|---|
+| 2.13.0 | 10/12/2026 | Universo com prova dupla: regras de título + arestas tipadas da MangaDex | `UniverseTest` 63/63 (25 regras, 17 resolver, 13 store, 8 MangaDex viva) · `--selftest` 12 telas (exit 0) · build 0 avisos · 83.919.829 bytes |
 | 2.12.4 | 09/12/2026 | Universo descoberto na fonte (qualquer fonte) e índice em cartão | `UniverseTest` 19/19 (11 regras, 7 fontes vivas, 7 de junção) · `LayoutShot` com 3/3 irmãs · `--selftest` 12 telas (exit 0) · build 0 avisos |
 | 2.12.3 | 09/12/2026 | Índice de capítulos vira lista de leitura: faixas de 100, trilho no ponto de retomada | `LayoutShot` no visual montado: 120 linhas de 46 px, 2 cabeças, 1 trilho · `--selftest` 12 telas (exit 0) · build 0 avisos |
 | 2.12.2 | 09/12/2026 | Mangeek de volta em 01: a medição anterior estava errada | Build 0 avisos/0 erros · `--selftest` 12 telas (exit 0) · `SourceBench --completo --adulto` com **14 fontes** medidas |
@@ -117,14 +119,14 @@ principal · sequência · prequel · spin-off · história paralela · alternat
 
 | Campo | Windows | Android |
 |---|---|---|
-| Versão | 2.12.4 | 1.3.1 (versionCode 9) |
-| Arquivo | `Solo-Mangas-2.12.4.exe` | `Solo-Mangas-1.3.1-android.apk` |
-| Tamanho | 83.905.706 bytes | 3.856.182 bytes |
-| SHA-256 | `480F6CD0F68FA3830060C6C1DC1271F5162B5E6ED7708B84D0EC0FD63B33EDFB` | `86C7138BE84EF4FE5D42DC6DD3545FE6FDA4F3BBF78F4EC605FF2C094A52B305` |
+| Versão | 2.13.0 | 1.3.1 (versionCode 9) |
+| Arquivo | `Solo-Mangas-2.13.0.exe` | `Solo-Mangas-1.3.1-android.apk` |
+| Tamanho | 83.919.829 bytes | 3.856.182 bytes |
+| SHA-256 | `F07089DCB890C54435F25D0D795FF4CFD5E714E0BD3334C257755BBDA0DE1AAE` | `86C7138BE84EF4FE5D42DC6DD3545FE6FDA4F3BBF78F4EC605FF2C094A52B305` |
 | Requisitos | Windows 10/11, x64 | Android 7.0+, universal |
 | Origem | `site/update.json` | `site/update-android.json` |
 
-O manifesto de 2.12.4 tem **891 bytes** e a assinatura **344 bytes**; a verificação foi feita com a chave pública embutida em `UpdateService.cs` (`VerifyData` → `True`), sobre os bytes do `update.json` baixado de `solo-mangas.pages.dev`.
+Na publicação da 2.12.4, o manifesto tinha **891 bytes** e a assinatura **344 bytes**; a verificação foi feita com a chave pública embutida em `UpdateService.cs` (`VerifyData` → `True`), sobre os bytes do `update.json` baixado de `solo-mangas.pages.dev`.
 
 O APK 1.3.1 sai com as **14 fontes do PC**, na mesma ordem: Mangeek em 01, Better Mangá em 02 e as seis +18 no fim. (A 1.3.0 tinha 13 e a 1.2.0 listava 14 em outra ordem.)
 

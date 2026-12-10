@@ -50,7 +50,7 @@ namespace SoloMangasNative
         // que elas foram juntadas. A secao e montada em RenderInfo (que roda de
         // novo no Refresh) e preenchida quando a busca termina.
         private readonly StackPanel _universeHost = new StackPanel { Margin = new Thickness(0, 0, 0, 14), MaxWidth = 780 };
-        private List<Manga> _siblings;
+        private UniverseDiscovery _discovery;
         private Collection _universeJoined;
         private int _universeGen;
 
@@ -682,21 +682,22 @@ namespace SoloMangasNative
                 var found = await UniverseFinder.DiscoverAsync(_source, _manga, adult).ConfigureAwait(true);
                 if (gen != _universeGen || _manga == null) return;
 
-                _siblings = found;
-                _universeJoined = found.Count > 0 ? UniverseFinder.Join(_manga, found) : null;
+                _discovery = found;
+                _universeJoined = found != null && found.Any ? UniverseFinder.Join(_manga, found) : null;
                 FillUniverseSection();
             }
             catch
             {
-                if (gen == _universeGen) _siblings = new List<Manga>();
+                if (gen == _universeGen) _discovery = new UniverseDiscovery();
             }
         }
 
         /// <summary>Secao "Mesmo universo": as obras que a fonte devolveu para a franquia.</summary>
+        /// <summary>Secao "Mesmo universo": obras confirmadas pelo titulo e pelo grafo da MangaDex.</summary>
         private void FillUniverseSection()
         {
             _universeHost.Children.Clear();
-            if (_manga == null || _siblings == null || _siblings.Count == 0) return;
+            if (_manga == null || _discovery == null || !_discovery.Any) return;
 
             var card = new Border
             {
@@ -724,11 +725,30 @@ namespace SoloMangasNative
                 VerticalAlignment = VerticalAlignment.Center,
                 Margin = new Thickness(8, 0, 0, 0),
             });
+            title.Children.Add(new Border
+            {
+                Background = Theme.AccentSoft,
+                CornerRadius = new CornerRadius(4),
+                Padding = new Thickness(5, 1, 5, 1),
+                Margin = new Thickness(8, 0, 0, 0),
+                VerticalAlignment = VerticalAlignment.Center,
+                Child = new TextBlock
+                {
+                    Text = "AUTOMATICO",
+                    FontSize = 8.5,
+                    FontWeight = FontWeights.Bold,
+                    Foreground = Theme.Accent2,
+                },
+            });
             head.Children.Add(title);
 
+            var total = _discovery.Links.Count + 1;
+            var where = total + (total == 1 ? " obra" : " obras");
+            if (_discovery.Sources > 1) where += "  -  " + _discovery.Sources + " fontes";
+            if (_discovery.GraphUsed) where += "  -  MangaDex";
             var count = new TextBlock
             {
-                Text = _siblings.Count + (_siblings.Count == 1 ? " obra na fonte" : " obras na fonte"),
+                Text = where,
                 FontSize = 11.5,
                 Foreground = Theme.Muted,
                 VerticalAlignment = VerticalAlignment.Center,
@@ -737,8 +757,18 @@ namespace SoloMangasNative
             head.Children.Add(count);
             stack.Children.Add(head);
 
-            var rootKey = UniverseFinder.Fold(UniverseFinder.RootTitle(_manga.Title));
-            for (var i = 0; i < _siblings.Count; i++)
+            if (!string.IsNullOrEmpty(_discovery.AnchorRelation) && _discovery.AnchorRelation != Relations.Main)
+            {
+                stack.Children.Add(new TextBlock
+                {
+                    Text = "Esta obra: " + Relations.Label(_discovery.AnchorRelation).ToLowerInvariant(),
+                    FontSize = 11,
+                    Foreground = Theme.Muted,
+                    Margin = new Thickness(15, -4, 15, 7),
+                });
+            }
+
+            for (var i = 0; i < _discovery.Links.Count; i++)
             {
                 if (i > 0)
                 {
@@ -751,12 +781,12 @@ namespace SoloMangasNative
                         IsHitTestVisible = false,
                     });
                 }
-                stack.Children.Add(BuildSiblingRow(_siblings[i], rootKey));
+                stack.Children.Add(BuildSiblingRow(_discovery.Links[i]));
             }
 
             if (_universeJoined != null)
             {
-                var open = Theme.Btn("Ver universo: " + _universeJoined.Name + "  →", "SoftButton");
+                var open = Theme.Btn("Ver universo: " + _universeJoined.Name, "SoftButton");
                 open.HorizontalAlignment = HorizontalAlignment.Left;
                 open.Margin = new Thickness(0);
                 open.Click += (_, _) => _host.ShowCollection(_universeJoined.Id);
@@ -773,17 +803,16 @@ namespace SoloMangasNative
             _universeHost.Children.Add(card);
         }
 
-        private FrameworkElement BuildSiblingRow(Manga work, string rootKey)
+        /// <summary>Uma obra do universo: capa, titulo, selo da relacao e a fonte onde abrir.</summary>
+        private FrameworkElement BuildSiblingRow(UniverseLink link)
         {
-            var isMain = UniverseFinder.Fold(work.Title) == rootKey;
-            var isNovel = UniverseFinder.IsNovel(work);
-
+            var work = link.Work;
             var row = new Border
             {
                 Background = Brushes.Transparent,
                 Padding = new Thickness(15, 8, 12, 8),
                 Cursor = Cursors.Hand,
-                ToolTip = "Abrir " + work.Title,
+                ToolTip = string.IsNullOrWhiteSpace(link.Evidence) ? "Abrir " + work.Title : link.Evidence,
             };
 
             var grid = new Grid();
@@ -802,7 +831,7 @@ namespace SoloMangasNative
                 VerticalAlignment = VerticalAlignment.Center,
             };
             Ui.RoundClip(coverBox, 7);
-            var letter = new TextBlock
+            coverBox.Child = new TextBlock
             {
                 Text = string.IsNullOrWhiteSpace(work.Title) ? "?" : work.Title.Trim().Substring(0, 1).ToUpperInvariant(),
                 FontSize = 18,
@@ -812,35 +841,48 @@ namespace SoloMangasNative
                 HorizontalAlignment = HorizontalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center,
             };
-            coverBox.Child = letter;
             _ = LoadSiblingCoverAsync(work, coverBox);
             grid.Children.Add(coverBox);
 
             var texts = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10, 0, 8, 0) };
-            texts.Children.Add(new TextBlock
+            var line = new StackPanel { Orientation = Orientation.Horizontal };
+            line.Children.Add(new TextBlock
             {
                 Text = work.Title,
                 FontSize = 14,
                 FontWeight = FontWeights.SemiBold,
                 Foreground = Theme.Text,
                 TextTrimming = TextTrimming.CharacterEllipsis,
+                MaxWidth = 420,
             });
+            line.Children.Add(RelationChip(link.Relation));
+            texts.Children.Add(line);
 
             var sub = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 2, 0, 0) };
-            sub.Children.Add(new TextBlock
-            {
-                Text = isMain ? "principal" : isNovel ? "novel" : "continuação",
-                FontSize = 10.5,
-                FontWeight = FontWeights.SemiBold,
-                Foreground = isMain ? Theme.Accent2 : Theme.Muted,
-            });
-            var chapters = work.Chapters > 0 ? work.Chapters.ToString() : string.Empty;
-            if (chapters.Length > 0)
+            var source = SourceRegistry.Instance.NameOf(work.Source);
+            if (!string.IsNullOrWhiteSpace(source))
+                sub.Children.Add(new TextBlock { Text = source, FontSize = 10.5, Foreground = Theme.Accent2 });
+            if (work.Chapters > 0)
                 sub.Children.Add(new TextBlock
                 {
-                    Text = "  ·  " + chapters + " capítulos",
+                    Text = "   -   " + work.Chapters + " capitulos",
                     FontSize = 10.5,
                     Foreground = Theme.Muted,
+                });
+            if (work.Year > 0)
+                sub.Children.Add(new TextBlock
+                {
+                    Text = "   -   " + work.Year,
+                    FontSize = 10.5,
+                    Foreground = Theme.Muted,
+                });
+            if (work.Adult)
+                sub.Children.Add(new TextBlock
+                {
+                    Text = "   -   +18",
+                    FontSize = 10.5,
+                    FontWeight = FontWeights.SemiBold,
+                    Foreground = Theme.Ember,
                 });
             texts.Children.Add(sub);
             Grid.SetColumn(texts, 1);
@@ -848,8 +890,8 @@ namespace SoloMangasNative
 
             var arrow = new TextBlock
             {
-                Text = "→",
-                FontSize = 14,
+                Text = ">",
+                FontSize = 13,
                 Foreground = Theme.Muted,
                 VerticalAlignment = VerticalAlignment.Center,
                 HorizontalAlignment = HorizontalAlignment.Right,
@@ -866,7 +908,35 @@ namespace SoloMangasNative
             return row;
         }
 
-        private static async Task LoadSiblingCoverAsync(Manga work, Border coverBox)
+        private static Border RelationChip(string relation)
+        {
+            var ink = relation == Relations.Main || relation == Relations.SpinOff ? Theme.Accent2
+                : relation == Relations.Sequel || relation == Relations.Prequel ? Theme.Good
+                : relation == Relations.Adaptation || relation == Relations.Alternative ? Theme.Gold
+                : Theme.Muted;
+
+            var chip = new Border
+            {
+                Background = Theme.Panel3,
+                BorderBrush = Theme.Line,
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(4),
+                Padding = new Thickness(5, 1, 5, 1),
+                Margin = new Thickness(8, 0, 0, 0),
+                VerticalAlignment = VerticalAlignment.Center,
+            };
+            chip.Child = new TextBlock
+            {
+                Text = Relations.Label(relation),
+                FontSize = 9.5,
+                FontWeight = FontWeights.SemiBold,
+                Foreground = ink,
+            };
+            return chip;
+        }
+
+
+        private static async Task LoadSiblingCoverAsync(UniverseWork work, Border coverBox)
         {
             if (string.IsNullOrWhiteSpace(work.Cover)) return;
             try

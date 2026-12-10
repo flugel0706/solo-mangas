@@ -1,0 +1,10 @@
+2.13.0 — universo com duas provas: título e grafo tipado da MangaDex
+- Relação classificada de verdade: sequência, prequel, spin-off, paralela, alternativa e adaptação
+- Grafo da MangaDex com arestas tipadas (sequel, prequel, spin_off, side_story, adaptation, main_story)
+- Três requisições por universo, não uma por obra; cache de 10 minutos
+- Mesmo autor ou nome parecido nunca associa sozinho; doujinshi e fan work ficam fora
+- Sem prova não existe universo: a seção MESMO UNIVERSO não aparece
+- A principal é a obra com o título raiz; a ordem de lançamento já vem pelo ano
+- Correção do usuário vence a inferência e não é desfeita ao reabrir a obra
+- Universo manual fica intocado; segunda abertura não duplica
+- UniverseTest 63/63 (25 regras, 17 resolver, 13 store, 8 MangaDex viva), --selftest 12 telas

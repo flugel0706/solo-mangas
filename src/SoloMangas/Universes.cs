@@ -5,8 +5,10 @@ using System.Linq;
 namespace SoloMangasNative
 {
     /// <summary>
-    /// Relacoes possiveis entre as obras de um universo. Sao rotulos do usuario,
-    /// nunca inferencia automatica: o app nao decide sozinho que uma obra e prequel.
+    /// Relacoes possiveis entre as obras de um universo. O app infere a relacao
+    /// quando tem prova (subtitulo com marcador, ou aresta tipada do grafo da
+    /// MangaDex) e grava a prova junto; o usuario pode corrigir depois, e a
+    /// correcao dele vence a inferencia.
     /// </summary>
     public static class Relations
     {
@@ -24,6 +26,95 @@ namespace SoloMangasNative
         {
             Main, Sequel, Prequel, SpinOff, Parallel, Alternative, Adaptation, Extra,
         };
+
+        // ------------------------------------------------------------------
+        // Inferencia: tipo de aresta do grafo da MangaDex -> relacao do app.
+        // ------------------------------------------------------------------
+
+        /// <summary>
+        /// Traduz o tipo de aresta do grafo da MangaDex. Vazio = a obra nao
+        /// entra no universo (doujinshi e fan work ficam de fora de proposito).
+        /// </summary>
+        public static string FromMangaDex(string related)
+        {
+            switch ((related ?? string.Empty).Trim().ToLowerInvariant())
+            {
+                case "prequel": return Prequel;
+                case "sequel": return Sequel;
+                case "spin_off": return SpinOff;
+                case "side_story": return Parallel;
+                case "same_franchise": return Parallel;
+                case "shared_universe": return Parallel;
+                case "alternate_version":
+                case "alternative":
+                case "alternate_story": return Alternative;
+                case "adaptation":
+                case "adapted_from": return Adaptation;
+                case "main_story": return Main;
+                case "colored":
+                case "monochrome":
+                case "serialization": return Adaptation;
+                case "preserialization": return Extra;
+                default: return string.Empty;
+            }
+        }
+
+        /// <summary>
+        /// Quanto uma aresta do grafo vale como prova. Continuidade direta vale
+        /// mais que "mesma franquia", que so agrupa sem afirmar ordem.
+        /// </summary>
+        public static int MangaDexConfidence(string related)
+        {
+            switch ((related ?? string.Empty).Trim().ToLowerInvariant())
+            {
+                case "sequel":
+                case "prequel":
+                case "spin_off":
+                case "side_story":
+                case "alternate_version":
+                case "alternative":
+                case "alternate_story":
+                case "adaptation":
+                case "adapted_from":
+                case "main_story":
+                    return 95;
+                case "colored":
+                case "monochrome":
+                case "serialization":
+                case "preserialization":
+                    return 65;
+                case "same_franchise":
+                case "shared_universe":
+                    return 55;
+                default:
+                    return 0;
+            }
+        }
+
+        /// <summary>Rotulo do tipo bruto, para a linha de prova exibida na tela.</summary>
+        public static string MangaDexLabel(string related)
+        {
+            switch ((related ?? string.Empty).Trim().ToLowerInvariant())
+            {
+                case "prequel": return "prequel";
+                case "sequel": return "sequ\u00eancia";
+                case "spin_off": return "spin-off";
+                case "side_story": return "hist\u00f3ria paralela";
+                case "same_franchise": return "mesma franquia";
+                case "shared_universe": return "universo compartilhado";
+                case "alternate_version": return "vers\u00e3o alternativa";
+                case "alternative": return "vers\u00e3o alternativa";
+                case "alternate_story": return "hist\u00f3ria alternativa";
+                case "adaptation": return "adapta\u00e7\u00e3o";
+                case "adapted_from": return "adaptada de";
+                case "main_story": return "obra principal";
+                case "colored": return "edi\u00e7\u00e3o colorida";
+                case "monochrome": return "edi\u00e7\u00e3o monocrom\u00e1tica";
+                case "serialization": return "vers\u00e3o serializada";
+                case "preserialization": return "pr\u00e9-serializa\u00e7\u00e3o";
+                default: return related ?? string.Empty;
+            }
+        }
 
         public static bool IsValid(string id) =>
             !string.IsNullOrWhiteSpace(id) &&

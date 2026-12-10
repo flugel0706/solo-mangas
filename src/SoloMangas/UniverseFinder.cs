@@ -1,118 +1,43 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
-using System.Globalization;
 using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
 
 namespace SoloMangasNative
 {
     /// <summary>
-    /// Descobre, na propria fonte da obra, as outras obras da mesma franquia.
+    /// Descobre o universo de uma obra sem pedir nada ao usuario.
     ///
-    /// Nenhuma das fontes do app expoe autor de forma uniforme (a ficha do
-    /// Mangeek nem tem o campo; as demais variam entre autor, artista e staff),
-    /// entao o denominador comum e o titulo. Todas as fontes aceitam texto em
-    /// <see cref="ISource.CatalogAsync"/> com SourceQuery.Q, e a busca de cada
-    /// uma ja devolve a franquia inteira — "solo leveling" volta com Ragnarok e
-    /// as novelas. O que este localizador faz e separar o que e da franquia do
-    /// que so apareceu na busca, sem depender de nenhuma fonte especifica.
+    /// Duas provas independentes, em paralelo:
+    ///   1. a busca da fonte da propria obra, para as irmas que ela cataloga;
+    ///   2. o grafo de relacoes da MangaDex, que diz o TIPO de cada aresta.
+    ///
+    /// O titulo sozinho so vale quando tem raiz + marcador conhecido; autor
+    /// igual ou nome parecido nunca associa nada. Quem decide o que entra e
+    /// <see cref="UniverseResolver"/>, e cada obra guarda a prova junto.
     /// </summary>
     public static class UniverseFinder
     {
-        /// <summary>
-        /// Palavras que, logo depois da raiz, ainda pertencem a mesma franquia
-        /// quando o titulo nao usa dois-pontos: "Solo Leveling Ragnarok",
-        /// "Tales of Demons and Gods Novel". Fora desta lista, prefixo nao basta:
-        /// "Berserk" nao pode engolir "Berserk of Gluttony".
-        /// </summary>
-        private static readonly string[] SequelMarkers =
-        {
-            "novel", "novela", "light", "ragnarok", "season", "part", "parte",
-            "side", "gaiden", "prequel", "sequel", "origins", "origin", "reboot",
-            "remake", "chronicles", "aftermath", "generations", "academy",
-            "spinoff", "anthology", "official", "oficial", "color", "colour",
-        };
-
-        private static readonly string[] TitleSeparators =
-        {
-            ":", " - ", " \u2014 ", " \u2013 ", " ~ ", " | ",
-        };
+        /// <summary>Maximo de obras que o grafo traz por universo. Franquia grande nao vira catalogo.</summary>
+        private const int MaxGraphWorks = 40;
 
         /// <summary>
         /// Titulo da franquia sem o subtitulo: "Solo Leveling: Ragnarok (Novel)"
         /// vira "Solo Leveling". Preserva a caixa original para servir de nome
         /// do universo; para comparar, use <see cref="Fold"/>.
         /// </summary>
-        public static string RootTitle(string title)
-        {
-            var text = (title ?? string.Empty).Trim();
-            if (text.Length == 0) return string.Empty;
+        public static string RootTitle(string title) => UniverseText.RootOf(title);
 
-            var cut = text.Length;
-            foreach (var separator in TitleSeparators)
-            {
-                var at = text.IndexOf(separator, StringComparison.Ordinal);
-                if (at > 0 && at < cut) cut = at;
-            }
-            text = text.Substring(0, cut).Trim();
-
-            // Parenteses finais: "(Novel)", "(Oficial)", "(Webtoon)", "(PT-BR)".
-            while (text.EndsWith(")", StringComparison.Ordinal))
-            {
-                var open = text.LastIndexOf('(');
-                if (open <= 0) break;
-                text = text.Substring(0, open).Trim();
-            }
-
-            // "Solo Leveling Novel" sem parenteses.
-            var space = text.LastIndexOf(' ');
-            if (space > 0)
-            {
-                var last = text.Substring(space + 1);
-                if (last.Equals("novel", StringComparison.OrdinalIgnoreCase) ||
-                    last.Equals("novela", StringComparison.OrdinalIgnoreCase))
-                    text = text.Substring(0, space).Trim();
-            }
-
-            return text;
-        }
-
-        /// <summary>
-        /// Chave de comparacao: minusculas, sem acento, so letras e digitos,
-        /// espacos colapsados. Mesma regra que o app usa para comparar titulos
-        /// entre fontes (<see cref="TitleTools.Fold"/>).
-        /// </summary>
-        public static string Fold(string text) => TitleTools.Fold(text);
+        /// <summary>Minusculas, sem acento, so letras e digitos. Mesma regra do resto do app.</summary>
+        public static string Fold(string text) => UniverseText.Fold(text);
 
         /// <summary>
         /// Verdadeiro quando o titulo (ou o titulo alternativo) pertence a raiz
-        /// informada. Raiz e sempre o <see cref="RootTitle"/> da obra atual.
+        /// informada E o subtitulo prova uma relacao.
         /// </summary>
-        public static bool Belongs(string title, string titleAlt, string rootTitle)
-        {
-            var rootKey = Fold(RootTitle(rootTitle));
-            if (rootKey.Length < 4) return false;
-            return Matches(title, rootKey) || Matches(titleAlt, rootKey);
-        }
-
-        private static bool Matches(string title, string rootKey)
-        {
-            if (string.IsNullOrWhiteSpace(title)) return false;
-
-            // Mesma raiz: "Solo Leveling: Ragnarok" -> "solo leveling".
-            if (Fold(RootTitle(title)) == rootKey) return true;
-
-            // Titulo exato.
-            var key = Fold(title);
-            if (key == rootKey) return true;
-
-            // Prefixo seguido de marcador de continuacao/produto derivado.
-            if (!key.StartsWith(rootKey + " ", StringComparison.Ordinal)) return false;
-            var rest = key.Substring(rootKey.Length + 1);
-            var firstWord = rest.Split(' ')[0];
-            return SequelMarkers.Contains(firstWord, StringComparer.Ordinal);
-        }
+        public static bool Belongs(string title, string titleAlt, string rootTitle) =>
+            UniverseText.Belongs(title, titleAlt, rootTitle);
 
         /// <summary>Novelas/light novels ficam no fim da lista: sao a mesma historia em outro meio.</summary>
         public static bool IsNovel(Manga manga)
@@ -122,29 +47,49 @@ namespace SoloMangasNative
         }
 
         /// <summary>
-        /// Busca as obras irmas na fonte da propria obra. Devolve lista vazia
-        /// quando a fonte nao responde, nao tem busca ou nao ha franquia — o
-        /// chamador simplesmente nao mostra a secao.
+        /// Junta fonte + grafo e devolve o universo resolvido. Nunca lanca para a
+        /// tela: fonte fora, MangaDex fora ou obra sem franquia devolvem descoberta
+        /// vazia, e a secao simplesmente nao aparece.
         /// </summary>
-        public static async Task<List<Manga>> DiscoverAsync(ISource source, Manga manga, bool adult)
+        public static async Task<UniverseDiscovery> DiscoverAsync(ISource source, Manga manga, bool adult)
         {
-            var found = new List<Manga>();
-            if (source == null || manga == null) return found;
+            var anchor = UniverseWork.FromManga(manga);
+            if (anchor == null) return new UniverseDiscovery();
 
+            var candidates = new ConcurrentBag<UniverseWork>();
+            var tasks = new List<Task>();
+
+            if (source != null) tasks.Add(SearchSourceAsync(source, manga, adult, candidates));
+            tasks.Add(SearchGraphAsync(anchor, adult, candidates));
+
+            try
+            {
+                await Task.WhenAll(tasks).ConfigureAwait(false);
+            }
+            catch
+            {
+                // Cada canal ja falha em silencio; aqui so garante que um erro
+                // inesperado nao derrube a pagina da obra.
+            }
+
+            return UniverseResolver.Resolve(anchor, candidates);
+        }
+
+        private static async Task SearchSourceAsync(ISource source, Manga manga, bool adult,
+            ConcurrentBag<UniverseWork> candidates)
+        {
             var root = RootTitle(manga.Title);
             var rootKey = Fold(root);
-            if (rootKey.Length < 4) return found;
+            if (rootKey.Length < 3) return;
 
             var queries = new List<string> { root };
             var altRoot = RootTitle(manga.TitleAlt);
-            if (altRoot.Length > 0 && Fold(altRoot) != rootKey &&
-                !queries.Any(q => Fold(q) == Fold(altRoot)))
+            if (altRoot.Length > 0 && Fold(altRoot) != rootKey && !queries.Any(q => Fold(q) == Fold(altRoot)))
                 queries.Add(altRoot);
 
             var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             if (!string.IsNullOrWhiteSpace(manga.Id)) seen.Add(manga.Id);
 
-            var byId = new Dictionary<string, Manga>(StringComparer.OrdinalIgnoreCase);
             foreach (var query in queries)
             {
                 CatalogResult page;
@@ -160,7 +105,7 @@ namespace SoloMangasNative
                 }
                 catch
                 {
-                    continue; // fonte fora ou sem busca: nao e erro de tela
+                    continue;
                 }
 
                 if (page?.Items == null) continue;
@@ -170,34 +115,83 @@ namespace SoloMangasNative
                     if (!seen.Add(item.Id)) continue;
                     if (string.IsNullOrWhiteSpace(item.Source)) item.Source = source.Key;
 
-                    var sameRoot = Belongs(item.Title, item.TitleAlt, root);
-                    var sameAlt = altRoot.Length > 0 && Belongs(item.Title, item.TitleAlt, altRoot);
-                    if (!sameRoot && !sameAlt) continue;
-
-                    byId[item.Id] = item;
+                    if (!SharesRoot(item, rootKey)) continue;
+                    candidates.Add(UniverseWork.FromManga(item));
                 }
             }
+        }
 
-            // Principal (titulo exato) primeiro, continuacoes depois, novelas no fim.
-            found.AddRange(byId.Values
-                .OrderBy(m => IsNovel(m) ? 2 : Fold(m.Title) == rootKey ? 0 : 1)
-                .ThenBy(m => m.Title, StringComparer.CurrentCultureIgnoreCase));
+        private static bool SharesRoot(Manga item, string rootKey)
+        {
+            var parts = UniverseText.Parse(item.Title);
+            if (parts.RootKey == rootKey) return true;
 
-            return found;
+            var alt = UniverseText.Parse(item.TitleAlt);
+            return alt.RootKey == rootKey;
+        }
+
+        private static async Task SearchGraphAsync(UniverseWork anchor, bool adult,
+            ConcurrentBag<UniverseWork> candidates)
+        {
+            try
+            {
+                string seedId = string.Empty;
+
+                if (string.Equals(anchor.Source, "mangadex", StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(anchor.Source, "mangadex18", StringComparison.OrdinalIgnoreCase))
+                {
+                    seedId = anchor.Id;
+                    anchor.MDId = anchor.Id;
+                }
+                else
+                {
+                    var seed = await MangaDexGraph.FindSeedAsync(anchor.Title, adult).ConfigureAwait(false);
+                    if (seed == null) return;
+
+                    // A semente e a propria obra do usuario quando os titulos batem:
+                    // nesse caso ela so empresta capa, autor e aliases ao universo.
+                    var sameWork = seed.AllAliases().Any(a => anchor.AllAliases().Contains(a));
+                    if (sameWork)
+                    {
+                        anchor.MDId = seed.MDId;
+                        anchor.Authors.AddRange(seed.Authors.Where(a => !anchor.Authors.Contains(a)));
+                        if (string.IsNullOrWhiteSpace(anchor.Cover)) anchor.Cover = seed.Cover;
+                        if (anchor.Year == 0) anchor.Year = seed.Year;
+                        foreach (var alias in seed.AllAliases())
+                            if (!anchor.Aliases.Contains(alias)) anchor.Aliases.Add(alias);
+                    }
+                    else
+                    {
+                        candidates.Add(seed);
+                    }
+                    seedId = seed.MDId;
+                }
+
+                if (string.IsNullOrWhiteSpace(seedId)) return;
+                var related = await MangaDexGraph.ExploreAsync(seedId, adult, MaxGraphWorks, Fold(anchor.Title))
+                    .ConfigureAwait(false);
+                foreach (var work in related) candidates.Add(work);
+            }
+            catch
+            {
+                // Grafo indisponivel: sobra a prova do titulo, que ja e suficiente
+                // para as irmas que a fonte cataloga.
+            }
         }
 
         /// <summary>
-        /// Junta a obra atual e as irmas num universo, criando-o na primeira vez.
+        /// Junta a obra atual e o universo descoberto numa colecao automatica,
+        /// gravando a relacao inferida e a ordem de lancamento por ano.
         /// So mexe sozinho em universo criado por ele mesmo (<see cref="Collection.Auto"/>);
         /// um universo manual de mesmo nome continua sendo do usuario.
         /// </summary>
-        public static Collection Join(Manga current, IReadOnlyList<Manga> siblings)
+        public static Collection Join(Manga current, UniverseDiscovery discovery)
         {
-            if (current == null) return null;
+            if (current == null || discovery == null) return null;
             var store = LocalStore.Instance;
 
-            var name = RootTitle(current.Title);
-            if (name.Length == 0) name = current.Title;
+            var name = string.IsNullOrWhiteSpace(discovery.Name) ? RootTitle(current.Title) : discovery.Name;
+            if (string.IsNullOrWhiteSpace(name)) name = current.Title;
             var nameKey = Fold(name);
 
             var target = store.Collections.FirstOrDefault(c => c.IsUniverse && c.Auto && Fold(c.Name) == nameKey)
@@ -206,8 +200,11 @@ namespace SoloMangasNative
             var created = false;
             if (target == null)
             {
+                var source = string.IsNullOrWhiteSpace(current.Source)
+                    ? string.Empty
+                    : SourceRegistry.Instance.NameOf(current.Source);
                 target = store.CreateCollection(name, true,
-                    "Descoberto automaticamente na fonte " + SourceRegistry.Instance.NameOf(current.Source) + ".",
+                    "Descoberto automaticamente" + (source.Length > 0 ? " a partir de " + source : string.Empty) + ".",
                     string.Empty);
                 target.Auto = true;
                 created = true;
@@ -216,26 +213,73 @@ namespace SoloMangasNative
             // Universo manual com o mesmo nome: so aponta para ele, sem editar a curadoria.
             if (!created && !target.Auto) return target;
 
-            var works = new List<Manga> { current };
-            if (siblings != null) works.AddRange(siblings);
+            var works = new List<UniverseWork> { discovery.Anchor };
+            works.AddRange(discovery.Links.Select(l => l.Work).Where(w => w != null));
 
             foreach (var work in works)
             {
-                if (work == null || string.IsNullOrWhiteSpace(work.Id)) continue;
+                if (work == null || string.IsNullOrWhiteSpace(work.Source) || string.IsNullOrWhiteSpace(work.Id))
+                    continue;
                 if (store.IsInCollection(target.Id, work.Source, work.Id)) continue;
-                store.ToggleInCollection(target.Id, work);
+                store.ToggleInCollection(target.Id, ToManga(work));
             }
 
-            if (string.IsNullOrWhiteSpace(target.MainKey))
+            var main = discovery.Main ?? discovery.Anchor;
+            if (main != null && !string.IsNullOrWhiteSpace(main.Id))
             {
-                var main = works.FirstOrDefault(m =>
-                    m != null && Fold(m.Title) == nameKey && store.IsInCollection(target.Id, m.Source, m.Id));
-                main ??= works.FirstOrDefault(m =>
-                    m != null && store.IsInCollection(target.Id, m.Source, m.Id));
-                if (main != null) store.SetMainWork(target.Id, main.Source, main.Id);
+                // SetMainWork alterna quando a chave ja e a principal; num Join
+                // repetido isso apagaria a obra principal do universo.
+                var key = main.Source + ":" + main.Id;
+                if (!string.Equals(target.MainKey, key, StringComparison.OrdinalIgnoreCase))
+                    store.SetMainWork(target.Id, main.Source, main.Id);
             }
+
+            foreach (var link in discovery.Links)
+            {
+                if (link?.Work == null) continue;
+                store.SetInferredRelation(target.Id, link.Work.Source, link.Work.Id, link.Relation);
+            }
+
+            if (!ReferenceEquals(main, discovery.Anchor) && !string.IsNullOrWhiteSpace(discovery.AnchorRelation))
+                store.SetInferredRelation(target.Id, discovery.Anchor.Source, discovery.Anchor.Id, discovery.AnchorRelation);
+
+            // Ordem de lancamento: o ano que a fonte ou a MangaDex informou.
+            var ordered = works
+                .Where(w => w != null && store.IsInCollection(target.Id, w.Source, w.Id))
+                .OrderBy(w => w.Year == 0 ? int.MaxValue : w.Year)
+                .ThenBy(w => w.Title, StringComparer.CurrentCultureIgnoreCase)
+                .ToList();
+            for (var i = 0; i < ordered.Count; i++)
+                store.SetItemOrder(target.Id, ordered[i].Source, ordered[i].Id, UniverseOrder.Release, i + 1);
+
+            UniverseOrder.Ensure(target);
+            store.SetCollectionOrder(target.Id, target.Order);
+
+            var graphCount = discovery.Links.Count(l => l.FromGraph);
+            var description = "Montado automaticamente com " + works.Count(w => w != null) + " obras";
+            if (graphCount > 0) description += ", " + graphCount + " com relacao confirmada pelo grafo da MangaDex";
+            description += ". " + (discovery.Links.Count) + " relacoes.";
+            store.SetCollectionDescription(target.Id, description);
 
             return target;
+        }
+
+        private static Manga ToManga(UniverseWork work)
+        {
+            return new Manga
+            {
+                Source = work.Source,
+                Id = work.Id,
+                Title = work.Title,
+                TitleAlt = work.TitleAlt,
+                Cover = work.Cover,
+                Description = work.Description,
+                Status = work.Status,
+                Url = work.Url,
+                Adult = work.Adult,
+                Year = work.Year,
+                Chapters = work.Chapters,
+            };
         }
     }
 }

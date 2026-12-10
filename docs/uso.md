@@ -133,6 +133,28 @@ A mesma obra pode estar em quantos universos e listas quiser, e não precisa est
 favoritos. Nada é copiado: o conjunto guarda só a referência `fonte:id`, então
 capítulos, progresso, lidos, favoritos e histórico continuam sendo os mesmos.
 
+**Universo automático (2.13.0)**
+
+Ao abrir uma obra, o app dispara duas buscas em paralelo: o catálogo da fonte (pela
+raiz do título e pelo título alternativo) e o grafo de relações da MangaDex. Só entra
+no universo o que uma das duas provas sustenta:
+
+- **título** — mesma raiz + marcador conhecido: `Season 2` e `Parte 2` viram
+  sequência, `Prequel` vira prequel, `Gaiden` vira spin-off, `(Novel)` vira adaptação;
+- **grafo** — a aresta que a obra declara na MangaDex: `sequel`, `prequel`,
+  `spin_off`, `side_story`, `alternate_version`, `adaptation`, `main_story`.
+
+Mesmo autor, nome parecido e obra vizinha **não** bastam; doujinshi e fan work ficam
+fora. Sem prova, a seção **MESMO UNIVERSO** não aparece. Quando aparece, cada obra traz
+o selo da relação e a linha de prova (`MangaDex: sequência`, `título: Season 2`).
+
+O universo criado pelo app é marcado como automático: a segunda abertura não duplica,
+obra nova da franquia entra sozinha e a principal é a obra com o título exato da raiz
+— se você abriu uma derivada, como *Solo Leveling: Arise*, a principal é *Solo
+Leveling*. A relação inferida pode ser corrigida pelo **✎**; a sua correção vence e
+não é desfeita na próxima abertura. Universo ou lista criados à mão nunca são editados
+pelo app.
+
 **Criar**
 
 1. **◈ Universos** na barra lateral, depois **＋ Novo**.
@@ -146,7 +168,8 @@ capítulos, progresso, lidos, favoritos e histórico continuam sendo os mesmos.
 Banner (ou a capa da obra principal, quando não há banner), nome, descrição e a lista
 das obras com número, capa, fonte, relação e anotação.
 
-**Relações** — escolhidas por você; o app não infere nada:
+**Relações** — nos conjuntos manuais são escolhidas por você; no universo automático
+vêm inferidas pelas duas provas e podem ser corrigidas:
 
 | Relação | Sentido |
 |---|---|

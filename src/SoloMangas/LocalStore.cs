@@ -74,6 +74,9 @@ namespace SoloMangasNative
         /// <summary>Relacao com o universo (ver <see cref="Relations"/>). Vazio = sem relacao.</summary>
         public string Relation { get; set; } = string.Empty;
 
+        /// <summary>Verdadeiro quando a relacao foi inferida pelo app (e pode ser refeita).</summary>
+        public bool RelationAuto { get; set; }
+
         // Posicao em cada ordem de leitura. Zero = ainda nao definida: a obra cai
         // para o fim da lista, ordenada pela data em que entrou no conjunto.
         public int ReleaseOrder { get; set; }
@@ -707,6 +710,7 @@ namespace SoloMangasNative
                 if (item == null) return;
 
                 item.Relation = Relations.Normalize(relation);
+                item.RelationAuto = false;
                 if (item.Relation == Relations.Main)
                 {
                     // So uma obra principal: a anterior perde o rotulo.
@@ -734,6 +738,74 @@ namespace SoloMangasNative
                     i.Source.Equals(source, StringComparison.OrdinalIgnoreCase) && i.Id == workId);
                 if (item == null) return;
                 item.Note = CleanText(note, 300);
+                SaveSoon();
+            }
+        }
+
+        /// <summary>Grava uma posicao so (a deteccao automatica usa a de lancamento).</summary>
+        public void SetItemOrder(string collectionId, string source, string workId, string order, int value)
+        {
+            lock (_gate)
+            {
+                var hit = _state.Collections.FirstOrDefault(c => c.Id == collectionId);
+                if (hit == null) return;
+                var item = hit.Items.FirstOrDefault(i =>
+                    i.Source.Equals(source, StringComparison.OrdinalIgnoreCase) && i.Id == workId);
+                if (item == null) return;
+
+                UniverseOrder.SetValue(item, order, value);
+                SaveSoon();
+            }
+        }
+
+        /// <summary>
+        /// Relacao inferida pelo app. Nao sobrescreve rotulo escolhido pelo
+        /// usuario: so preenche vazio ou substitui outra inferencia.
+        /// </summary>
+        public void SetInferredRelation(string collectionId, string source, string workId, string relation)
+        {
+            lock (_gate)
+            {
+                var hit = _state.Collections.FirstOrDefault(c => c.Id == collectionId);
+                if (hit == null) return;
+                var item = hit.Items.FirstOrDefault(i =>
+                    i.Source.Equals(source, StringComparison.OrdinalIgnoreCase) && i.Id == workId);
+                if (item == null) return;
+
+                var normalized = Relations.Normalize(relation);
+                if (normalized.Length == 0) return;
+                if (!item.RelationAuto && item.Relation.Length > 0) return;
+                if (item.Relation == normalized)
+                {
+                    item.RelationAuto = true;
+                    SaveSoon();
+                    return;
+                }
+
+                item.Relation = normalized;
+                item.RelationAuto = true;
+                if (normalized == Relations.Main)
+                {
+                    foreach (var other in hit.Items)
+                    {
+                        if (ReferenceEquals(other, item) || other.Relation != Relations.Main) continue;
+                        other.Relation = string.Empty;
+                        other.RelationAuto = false;
+                    }
+                    hit.MainKey = item.Key;
+                }
+                SaveSoon();
+            }
+        }
+
+        /// <summary>Descricao curta de uma colecao (o universo automatico escreve a prova).</summary>
+        public void SetCollectionDescription(string id, string description)
+        {
+            lock (_gate)
+            {
+                var hit = _state.Collections.FirstOrDefault(c => c.Id == id);
+                if (hit == null) return;
+                hit.Description = CleanText(description, 400);
                 SaveSoon();
             }
         }

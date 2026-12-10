@@ -46,6 +46,14 @@ namespace SoloMangasNative
         private Button _showMore;
         private string _resumeChapterId = string.Empty;
 
+        // Universo descoberto na propria fonte: as obras irmas e o universo em
+        // que elas foram juntadas. A secao e montada em RenderInfo (que roda de
+        // novo no Refresh) e preenchida quando a busca termina.
+        private readonly StackPanel _universeHost = new StackPanel { Margin = new Thickness(0, 0, 0, 14), MaxWidth = 780 };
+        private List<Manga> _siblings;
+        private Collection _universeJoined;
+        private int _universeGen;
+
         /// <summary>Ultimo capitulo que o usuario ja tinha visto; base do selo NOVO desta visita.</summary>
         private string _newSinceId = string.Empty;
         private readonly HashSet<string> _newChapters = new HashSet<string>(StringComparer.Ordinal);
@@ -241,6 +249,10 @@ namespace SoloMangasNative
             _status.Text = chapterError == null ? string.Empty : "Não foi possível carregar os capítulos: " + chapterError;
             if (chapterError != null) _host.Toast("Capítulos indisponíveis nesta fonte agora.", true);
 
+            // Depois da tela montada: a busca da franquia e uma rede a mais e
+            // nao pode segurar a abertura da obra. Se falhar, a secao nem aparece.
+            _ = DiscoverUniverseAsync(adult);
+
             if (favorite != null && _chapters.Count > 0)
             {
                 LocalStore.Instance.MarkFavoriteSeen(_manga.Source, _manga.Id, _chapters);
@@ -351,10 +363,15 @@ namespace SoloMangasNative
                 });
             }
 
+            // Universo descoberto na propria fonte (a secao aparece quando a busca
+            // termina). Antes dos universos manuais, que continuam sendo do usuario.
+            _info.Children.Add(_universeHost);
+            FillUniverseSection();
+
             // Universo: a obra nao sai da biblioteca, mas ganha um atalho para a
             // pagina da franquia, onde estao as relacionadas e a ordem de leitura.
             var universes = LocalStore.Instance.CollectionsOf(_manga.Source, _manga.Id)
-                .Where(c => c.IsUniverse)
+                .Where(c => c.IsUniverse && !c.Auto)
                 .ToList();
             if (universes.Count > 0)
             {
@@ -576,7 +593,19 @@ namespace SoloMangasNative
             }
 
             _list = new StackPanel();
-            _chapterPanel.Children.Add(_list);
+
+            // O índice vive num cartão: sem superfície, as linhas se dissolviam no
+            // fundo da página e a lista parecia não ter começo nem fim.
+            var cartao = new Border
+            {
+                Background = Theme.Panel,
+                BorderBrush = Theme.Line,
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(14),
+                Child = _list,
+            };
+            Ui.RoundClip(cartao, 14);
+            _chapterPanel.Children.Add(cartao);
 
             _showMore = Theme.Btn("Mostrar mais", "GhostButton");
             _showMore.HorizontalAlignment = HorizontalAlignment.Center;
@@ -638,6 +667,218 @@ namespace SoloMangasNative
             var known = _chapters.FindIndex(c => string.Equals(c.Id, _newSinceId, StringComparison.Ordinal));
             if (known < 0) return;
             for (var i = known + 1; i < _chapters.Count; i++) _newChapters.Add(_chapters[i].Id);
+        }
+
+        /// <summary>
+        /// Busca a franquia na fonte e junta as obras num universo automatico. Roda
+        /// em segundo plano: se a fonte nao tiver busca, estiver fora do ar ou nao
+        /// houver irma, a secao simplesmente nao aparece.
+        /// </summary>
+        private async Task DiscoverUniverseAsync(bool adult)
+        {
+            var gen = ++_universeGen;
+            try
+            {
+                var found = await UniverseFinder.DiscoverAsync(_source, _manga, adult).ConfigureAwait(true);
+                if (gen != _universeGen || _manga == null) return;
+
+                _siblings = found;
+                _universeJoined = found.Count > 0 ? UniverseFinder.Join(_manga, found) : null;
+                FillUniverseSection();
+            }
+            catch
+            {
+                if (gen == _universeGen) _siblings = new List<Manga>();
+            }
+        }
+
+        /// <summary>Secao "Mesmo universo": as obras que a fonte devolveu para a franquia.</summary>
+        private void FillUniverseSection()
+        {
+            _universeHost.Children.Clear();
+            if (_manga == null || _siblings == null || _siblings.Count == 0) return;
+
+            var card = new Border
+            {
+                Background = Theme.Panel,
+                BorderBrush = Theme.Line,
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(14),
+            };
+            Ui.RoundClip(card, 14);
+            var stack = new StackPanel();
+            card.Child = stack;
+
+            var head = new Grid { Margin = new Thickness(15, 12, 15, 8) };
+            head.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            head.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+            var title = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+            title.Children.Add(Ui.AccentBar(14, 3));
+            title.Children.Add(new TextBlock
+            {
+                Text = "MESMO UNIVERSO",
+                FontSize = 10.5,
+                FontWeight = FontWeights.Bold,
+                Foreground = Theme.Accent2,
+                VerticalAlignment = VerticalAlignment.Center,
+                Margin = new Thickness(8, 0, 0, 0),
+            });
+            head.Children.Add(title);
+
+            var count = new TextBlock
+            {
+                Text = _siblings.Count + (_siblings.Count == 1 ? " obra na fonte" : " obras na fonte"),
+                FontSize = 11.5,
+                Foreground = Theme.Muted,
+                VerticalAlignment = VerticalAlignment.Center,
+            };
+            Grid.SetColumn(count, 1);
+            head.Children.Add(count);
+            stack.Children.Add(head);
+
+            var rootKey = UniverseFinder.Fold(UniverseFinder.RootTitle(_manga.Title));
+            for (var i = 0; i < _siblings.Count; i++)
+            {
+                if (i > 0)
+                {
+                    stack.Children.Add(new Border
+                    {
+                        Height = 1,
+                        Background = Theme.Line,
+                        Opacity = 0.6,
+                        Margin = new Thickness(15, 0, 15, 0),
+                        IsHitTestVisible = false,
+                    });
+                }
+                stack.Children.Add(BuildSiblingRow(_siblings[i], rootKey));
+            }
+
+            if (_universeJoined != null)
+            {
+                var open = Theme.Btn("Ver universo: " + _universeJoined.Name + "  →", "SoftButton");
+                open.HorizontalAlignment = HorizontalAlignment.Left;
+                open.Margin = new Thickness(0);
+                open.Click += (_, _) => _host.ShowCollection(_universeJoined.Id);
+
+                stack.Children.Add(new Border
+                {
+                    BorderBrush = Theme.Line,
+                    BorderThickness = new Thickness(0, 1, 0, 0),
+                    Padding = new Thickness(13, 9, 13, 9),
+                    Child = open,
+                });
+            }
+
+            _universeHost.Children.Add(card);
+        }
+
+        private FrameworkElement BuildSiblingRow(Manga work, string rootKey)
+        {
+            var isMain = UniverseFinder.Fold(work.Title) == rootKey;
+            var isNovel = UniverseFinder.IsNovel(work);
+
+            var row = new Border
+            {
+                Background = Brushes.Transparent,
+                Padding = new Thickness(15, 8, 12, 8),
+                Cursor = Cursors.Hand,
+                ToolTip = "Abrir " + work.Title,
+            };
+
+            var grid = new Grid();
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(44) });
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(20) });
+
+            var coverBox = new Border
+            {
+                Width = 34,
+                Height = 46,
+                CornerRadius = new CornerRadius(7),
+                Background = Theme.Panel3,
+                ClipToBounds = true,
+                VerticalAlignment = VerticalAlignment.Center,
+            };
+            Ui.RoundClip(coverBox, 7);
+            var letter = new TextBlock
+            {
+                Text = string.IsNullOrWhiteSpace(work.Title) ? "?" : work.Title.Trim().Substring(0, 1).ToUpperInvariant(),
+                FontSize = 18,
+                FontWeight = FontWeights.Bold,
+                FontFamily = Theme.Display,
+                Foreground = Theme.AccentSoft,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center,
+            };
+            coverBox.Child = letter;
+            _ = LoadSiblingCoverAsync(work, coverBox);
+            grid.Children.Add(coverBox);
+
+            var texts = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10, 0, 8, 0) };
+            texts.Children.Add(new TextBlock
+            {
+                Text = work.Title,
+                FontSize = 14,
+                FontWeight = FontWeights.SemiBold,
+                Foreground = Theme.Text,
+                TextTrimming = TextTrimming.CharacterEllipsis,
+            });
+
+            var sub = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 2, 0, 0) };
+            sub.Children.Add(new TextBlock
+            {
+                Text = isMain ? "principal" : isNovel ? "novel" : "continuação",
+                FontSize = 10.5,
+                FontWeight = FontWeights.SemiBold,
+                Foreground = isMain ? Theme.Accent2 : Theme.Muted,
+            });
+            var chapters = work.Chapters > 0 ? work.Chapters.ToString() : string.Empty;
+            if (chapters.Length > 0)
+                sub.Children.Add(new TextBlock
+                {
+                    Text = "  ·  " + chapters + " capítulos",
+                    FontSize = 10.5,
+                    Foreground = Theme.Muted,
+                });
+            texts.Children.Add(sub);
+            Grid.SetColumn(texts, 1);
+            grid.Children.Add(texts);
+
+            var arrow = new TextBlock
+            {
+                Text = "→",
+                FontSize = 14,
+                Foreground = Theme.Muted,
+                VerticalAlignment = VerticalAlignment.Center,
+                HorizontalAlignment = HorizontalAlignment.Right,
+            };
+            Grid.SetColumn(arrow, 3);
+            grid.Children.Add(arrow);
+
+            row.Child = grid;
+            row.MouseEnter += (_, _) => row.Background = Theme.Panel2;
+            row.MouseLeave += (_, _) => row.Background = Brushes.Transparent;
+            row.MouseLeftButtonUp += (_, _) =>
+                _host.ShowManga(work.Source, work.Id, work.Adult || _adultHint, resetStack: false);
+
+            return row;
+        }
+
+        private static async Task LoadSiblingCoverAsync(Manga work, Border coverBox)
+        {
+            if (string.IsNullOrWhiteSpace(work.Cover)) return;
+            try
+            {
+                var bmp = await ImageLoader.LoadAsync(work.Cover, 76, MangaCard.RefererFor(work.Source)).ConfigureAwait(true);
+                if (bmp == null) return;
+                coverBox.Child = new Image { Source = bmp, Stretch = Stretch.UniformToFill };
+            }
+            catch
+            {
+                // capa e enfeite: sem ela a linha continua com a letra
+            }
         }
 
         private void OpenChapter(Chapter chapter)

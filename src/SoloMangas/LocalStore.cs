@@ -101,6 +101,13 @@ namespace SoloMangasNative
 
         public bool IsUniverse { get; set; }
 
+        /// <summary>
+        /// Universo montado pelo <see cref="UniverseFinder"/> a partir da busca da
+        /// fonte. So um universo automatico e editado pelo app; um universo manual
+        /// com o mesmo nome continua intocado.
+        /// </summary>
+        public bool Auto { get; set; }
+
         /// <summary>Descricao curta do universo, mostrada na pagina da franquia.</summary>
         public string Description { get; set; } = string.Empty;
 

@@ -82,6 +82,40 @@ namespace SoloMangasLayoutShot
             Metodo(pagina, "RenderInfo");
             Metodo(pagina, "RenderChapters");
 
+            // Universo descoberto: as tres irmas que a busca devolveria para esta
+            // franquia, injetadas antes da captura. O cartao tem de aparecer no
+            // painel de informacoes com principal, continuacao e novel.
+            var irmaos = new List<Manga>
+            {
+                new Manga
+                {
+                    Source = "mangeek", Id = "irma-1",
+                    Title = "A Ascensão do Espadachim Reencarnado: Ragnarok",
+                    Chapters = 88,
+                },
+                new Manga
+                {
+                    Source = "mangeek", Id = "irma-2",
+                    Title = "A Ascensão do Espadachim Reencarnado (Novel)",
+                    Chapters = 310,
+                },
+                new Manga
+                {
+                    Source = "mangeek", Id = "irma-3",
+                    Title = "A Ascensão do Espadachim Reencarnado: Lâmina Zero",
+                    Chapters = 24,
+                },
+            };
+            Campo(pagina, "_siblings", irmaos);
+            Campo(pagina, "_universeJoined", new Collection
+            {
+                Id = "universo-de-teste",
+                Name = "A Ascensão do Espadachim Reencarnado",
+                IsUniverse = true,
+                Auto = true,
+            });
+            Metodo(pagina, "FillUniverseSection");
+
             Console.WriteLine("capítulos: " + capitulos.Count);
             Console.WriteLine("lidos: " + LocalStore.Instance.ReadCount(manga.Source, capitulos));
 
@@ -99,6 +133,23 @@ namespace SoloMangasLayoutShot
             var scroll = Achar<ScrollViewer>(pagina);
             var painel = (StackPanel)Campo(pagina, "_chapterPanel");
             var raiz = (StackPanel)Campo(pagina, "_root");
+
+            // A seção "Mesmo universo" tem de estar montada no painel de informações.
+            var universo = (StackPanel)Campo(pagina, "_universeHost");
+            var linhasUniverso = irmaos.Count(m => ContarTexto(universo, m.Title) > 0);
+            var temCabeca = ContarTexto(universo, "MESMO UNIVERSO") == 1;
+            Console.WriteLine("seção mesmo universo: cartão " + (universo.Children.Count == 1) +
+                              ", irmãs desenhadas " + linhasUniverso + "/" + irmaos.Count);
+            if (universo.Children.Count != 1) Falha("cartão do universo não foi montado");
+            if (!temCabeca) Falha("cabeça MESMO UNIVERSO não encontrada");
+            if (linhasUniverso != irmaos.Count) Falha("irmãs faltando na seção do universo");
+
+            var secaoY = universo.TransformToAncestor(raiz).Transform(new Point(0, 0)).Y;
+            scroll.ScrollToVerticalOffset(Math.Max(0, secaoY - 40));
+            scroll.UpdateLayout();
+            app.Dispatcher.Invoke(() => { }, DispatcherPriority.Render);
+            Salvar(Capturar(moldura, 760), Path.Combine(saida, "universo.png"));
+
             var y = painel.TransformToAncestor(raiz).Transform(new Point(0, 0)).Y;
             scroll.ScrollToVerticalOffset(Math.Max(0, y - 96));
             scroll.UpdateLayout();
@@ -202,8 +253,7 @@ namespace SoloMangasLayoutShot
         private static void Analisar(StackPanel painel, ScrollViewer scroll)
         {
             var botoes = painel.Children.OfType<Button>().ToList();
-            var cabecas = painel.Children.OfType<Grid>()
-                .Where(g => g.Height > 25 && g.Height < 35).ToList();
+            var cabecas = painel.Children.OfType<Border>().ToList();
 
             Console.WriteLine();
             Console.WriteLine("linhas montadas: " + botoes.Count);
@@ -230,6 +280,17 @@ namespace SoloMangasLayoutShot
         {
             _falhas++;
             Console.WriteLine("  FALHA: " + motivo);
+        }
+
+        /// <summary>Quantos TextBlock da árvore exibem exatamente o texto pedido.</summary>
+        private static int ContarTexto(DependencyObject raiz, string texto)
+        {
+            if (raiz == null) return 0;
+            var total = raiz is TextBlock tb && tb.Text == texto ? 1 : 0;
+            var n = VisualTreeHelper.GetChildrenCount(raiz);
+            for (var i = 0; i < n; i++)
+                total += ContarTexto(VisualTreeHelper.GetChild(raiz, i), texto);
+            return total;
         }
 
         private static T Achar<T>(DependencyObject raiz) where T : DependencyObject

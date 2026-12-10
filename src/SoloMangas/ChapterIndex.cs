@@ -115,8 +115,8 @@ namespace SoloMangasNative
         {
             var grid = new Grid
             {
-                Height = 30,
-                Margin = new Thickness(0, first ? 4 : 12, 0, 2),
+                Height = 34,
+                Margin = new Thickness(15, 0, 15, 0),
             };
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
@@ -167,7 +167,14 @@ namespace SoloMangasNative
             Grid.SetColumn(status, 2);
             grid.Children.Add(status);
 
-            return grid;
+            // A faixa é uma barra de seção dentro do cartão: fundo Panel3 separa a
+            // centena sem precisar de linha desenhada.
+            return new Border
+            {
+                Background = Theme.Panel3,
+                Margin = new Thickness(0, first ? 0 : 10, 0, 0),
+                Child = grid,
+            };
         }
 
         private static TextBlock Seg(string text, Brush brush) => new TextBlock

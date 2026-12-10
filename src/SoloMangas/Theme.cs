@@ -668,6 +668,17 @@ namespace SoloMangasNative
             cp.SetValue(FrameworkElement.HorizontalAlignmentProperty, HorizontalAlignment.Stretch);
             grid.AppendChild(cp);
 
+            // Fio entre linhas: sem ele a lista some no fundo do cartão, e o olho
+            // perde a linha ao atravessar número, título e data.
+            var sep = new FrameworkElementFactory(typeof(Border));
+            sep.SetValue(Border.HeightProperty, 1.0);
+            sep.SetValue(Border.BackgroundProperty, Line);
+            sep.SetValue(UIElement.OpacityProperty, 0.6);
+            sep.SetValue(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Bottom);
+            sep.SetValue(FrameworkElement.MarginProperty, new Thickness(15, 0, 15, 0));
+            sep.SetValue(FrameworkElement.IsHitTestVisibleProperty, false);
+            grid.AppendChild(sep);
+
             bd.AppendChild(grid);
             var tpl = new ControlTemplate(typeof(Button)) { VisualTree = bd };
 

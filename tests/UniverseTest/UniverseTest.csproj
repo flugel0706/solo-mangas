@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>SoloMangasUniverseTest</RootNamespace>
+    <EnableDefaultCompileItems>true</EnableDefaultCompileItems>
+  </PropertyGroup>
+
+  <!--
+    Prova o UniverseFinder em dois niveis: as regras de titulo (sem rede) e a
+    descoberta em fontes vivas, usando o MESMO assembly que o app abre. O app e
+    WPF, entao o teste tambem e net8.0-windows com UseWPF.
+  -->
+  <ItemGroup>
+    <Reference Include="SoloMangas">
+      <HintPath>..\..\src\SoloMangas\bin\Release\net8.0-windows\win-x64\SoloMangas.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+  </ItemGroup>
+
+</Project>

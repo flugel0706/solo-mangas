@@ -1,7 +1,7 @@
 {
-    "version":  "2.12.4",
-    "url":  "https://github.com/flugel0706/solo-mangas/releases/download/v2.12.4/Solo-Mangas-2.12.4.exe",
-    "sha256":  "480F6CD0F68FA3830060C6C1DC1271F5162B5E6ED7708B84D0EC0FD63B33EDFB",
-    "size":  83905706,
-    "notes":  "2.12.4 — universo descoberto pelo app em qualquer fonte, e índice com superfície\n• Ao abrir a obra, o app busca a franquia na fonte e mostra a seção MESMO UNIVERSO\n• Junta as obras irmãs num universo automático: nada de caçar e adicionar à mão\n• Funciona nas 14 fontes (não só Mangeek); medida ao vivo em 6 delas\n• Segunda abertura não duplica; obra nova da franquia entra sozinha\n• Universo manual de mesmo nome nunca é editado\n• Índice num cartão com fio de 1 px entre capítulos e faixas de 100 em destaque\n• Nada mais muda: leitor, fontes, coleções e atualizador iguais aos da 2.12.3"
+    "version":  "2.13.0",
+    "url":  "https://github.com/flugel0706/solo-mangas/releases/download/v2.13.0/Solo-Mangas-2.13.0.exe",
+    "sha256":  "F07089DCB890C54435F25D0D795FF4CFD5E714E0BD3334C257755BBDA0DE1AAE",
+    "size":  83919829,
+    "notes":  "2.13.0 — universo com duas provas: título e grafo tipado da MangaDex\n- Relação classificada de verdade: sequência, prequel, spin-off, paralela, alternativa e adaptação\n- Grafo da MangaDex com arestas tipadas (sequel, prequel, spin_off, side_story, adaptation, main_story)\n- Três requisições por universo, não uma por obra; cache de 10 minutos\n- Mesmo autor ou nome parecido nunca associa sozinho; doujinshi e fan work ficam fora\n- Sem prova não existe universo: a seção MESMO UNIVERSO não aparece\n- A principal é a obra com o título raiz; a ordem de lançamento já vem pelo ano\n- Correção do usuário vence a inferência e não é desfeita ao reabrir a obra\n- Universo manual fica intocado; segunda abertura não duplica\n- UniverseTest 63/63 (25 regras, 17 resolver, 13 store, 8 MangaDex viva), --selftest 12 telas"
 }

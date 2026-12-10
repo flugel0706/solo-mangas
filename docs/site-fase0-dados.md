@@ -126,7 +126,7 @@ principal · sequência · prequel · spin-off · história paralela · alternat
 | Requisitos | Windows 10/11, x64 | Android 7.0+, universal |
 | Origem | `site/update.json` | `site/update-android.json` |
 
-Na publicação da 2.12.4, o manifesto tinha **891 bytes** e a assinatura **344 bytes**; a verificação foi feita com a chave pública embutida em `UpdateService.cs` (`VerifyData` → `True`), sobre os bytes do `update.json` baixado de `solo-mangas.pages.dev`.
+Na publicação da 2.13.0 (10/12/2026), o manifesto tem **1108 bytes** e a assinatura **344 bytes**, com SHA-256 do manifesto `1634C0E851453CDC1155130F992C9D30AE9AFFAEF9D3CFA95D1269F11EC4BF01`; na 2.12.4 eram **891 bytes** e **344 bytes**. A verificação é feita com a chave pública embutida em `UpdateService.cs` (`VerifyData` → `True`), sobre os bytes do `update.json` baixado de `solo-mangas.pages.dev`.
 
 O APK 1.3.1 sai com as **14 fontes do PC**, na mesma ordem: Mangeek em 01, Better Mangá em 02 e as seis +18 no fim. (A 1.3.0 tinha 13 e a 1.2.0 listava 14 em outra ordem.)
 

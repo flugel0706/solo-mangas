@@ -29,7 +29,7 @@ A versão pronta fica na página de **[Releases](releases/latest)**.
 
 | Edição | Arquivo | Tamanho | Requisito |
 |---|---|---|---|
-| Windows x64 | `Solo-Mangas-2.13.2.exe` | ~84 MB | Windows 10/11 x64 - nada para instalar |
+| Windows x64 | `Solo-Mangas-2.13.3.exe` | ~84 MB | Windows 10/11 x64 - nada para instalar |
 | Android | `Solo-Mangas-1.3.1-android.apk` | ~3,9 MB | Android 7.0+ — instalação manual |
 
 > O executável é autocontido: não precisa de .NET nem de runtime para instalar. O APK é universal, assinado e não depende do Play Store.
@@ -37,7 +37,7 @@ A versão pronta fica na página de **[Releases](releases/latest)**.
 **Verificar o hash (PowerShell):**
 
 ```powershell
-Get-FileHash .\Solo-Mangas-2.13.2.exe -Algorithm SHA256
+Get-FileHash .\Solo-Mangas-2.13.3.exe -Algorithm SHA256
 Get-FileHash .\Solo-Mangas-1.3.1-android.apk -Algorithm SHA256
 ```
 
@@ -101,7 +101,7 @@ O hash e o tamanho de cada versão ficam na release e no `update.json`.
   relação com **duas provas independentes** - as regras de título (raiz + marcador) e
   as arestas tipadas do grafo da MangaDex (`sequel`, `prequel`, `spin_off`,
   `side_story`, `adaptation`). Mesmo autor ou nome parecido não associa sozinho;
-  doujinshi e fan work ficam fora; sem irmãs, a seção MESMO UNIVERSO diz o que foi consultado em vez de sumir.
+  doujinshi e fan work ficam fora; sem irmãs, a seção MESMO UNIVERSO diz o que foi consultado em vez de sumir, e o cartão fica depois dos botões de leitura, recolhido quando o universo é grande.
   Universo manual nunca é editado, e a correção de relação feita por você vence a
   inferência.
 - **Coleções**: listas pessoais independentes dos favoritos, criadas pelo botão ▦
@@ -284,4 +284,5 @@ Leia **[CONTRIBUTING.md](CONTRIBUTING.md)**. Para vulnerabilidades, veja **[SECU
 ## Licença
 
 [MIT](LICENSE) © 2026 Solo Mangás
+
 

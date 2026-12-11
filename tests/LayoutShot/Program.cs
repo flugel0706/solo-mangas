@@ -186,6 +186,16 @@ namespace SoloMangasLayoutShot
             if (!temCabeca) Falha("cabeça MESMO UNIVERSO não encontrada");
             if (linhasUniverso != irmaos.Count) Falha("irmãs faltando na seção do universo");
 
+            // Os botões de leitura vêm antes do universo: abrir a obra é ler.
+            var info = (StackPanel)Campo(pagina, "_info");
+            var readBtn = (Button)Campo(pagina, "_readBtn");
+            WrapPanel acoes = null;
+            foreach (var child in info.Children)
+                if (child is WrapPanel w && w.Children.Contains(readBtn)) acoes = w;
+            var acoesAntes = acoes != null && info.Children.IndexOf(acoes) < info.Children.IndexOf(universo);
+            Console.WriteLine("botões de leitura antes do universo: " + acoesAntes);
+            if (!acoesAntes) Falha("universo não ficou depois dos botões de leitura");
+
             var secaoY = universo.TransformToAncestor(raiz).Transform(new Point(0, 0)).Y;
             scroll.ScrollToVerticalOffset(Math.Max(0, secaoY - 40));
             scroll.UpdateLayout();
@@ -225,6 +235,62 @@ namespace SoloMangasLayoutShot
             scroll.UpdateLayout();
             app.Dispatcher.Invoke(() => { }, DispatcherPriority.Render);
             Salvar(Capturar(moldura, 560), Path.Combine(saida, "universo-idle.png"));
+
+            // O caso Batman: 149 obras não podem abrir abertas. O cartão abre
+            // recolhido, com o cabeçalho e o botão Mostrar, e só o clique do
+            // usuário constrói as linhas.
+            var grande = new UniverseDiscovery
+            {
+                Anchor = UniverseWork.FromManga(manga),
+                Name = "Batman",
+                AnchorRelation = Relations.Main,
+                Sources = 2,
+                GraphUsed = true,
+            };
+            for (var n = 1; n <= 148; n++)
+            {
+                grande.Links.Add(new UniverseLink
+                {
+                    Work = UniverseWork.FromManga(new Manga
+                    {
+                        Source = "mangeek",
+                        Id = "grande-" + n.ToString(CultureInfo.InvariantCulture),
+                        Title = "Batman - Obra " + n.ToString("00", CultureInfo.InvariantCulture),
+                    }),
+                    Relation = Relations.Sequel,
+                    Confidence = 85,
+                });
+            }
+            Campo(pagina, "_discovery", grande);
+            Campo(pagina, "_universeToggled", false);
+            Campo(pagina, "_universeExpanded", false);
+            Metodo(pagina, "FillUniverseSection");
+
+            var recolhido = ContemTexto(universo, "149 obras") &&
+                            ContarBotao(universo, "Mostrar") == 1 &&
+                            ContarTexto(universo, "Batman - Obra 01") == 0;
+            Console.WriteLine("universo grande recolhido (149 obras): " + recolhido);
+            if (!recolhido) Falha("universo grande não abriu recolhido");
+
+            var secaoGrandeY = universo.TransformToAncestor(raiz).Transform(new Point(0, 0)).Y;
+            scroll.ScrollToVerticalOffset(Math.Max(0, secaoGrandeY - 40));
+            scroll.UpdateLayout();
+            app.Dispatcher.Invoke(() => { }, DispatcherPriority.Render);
+            Salvar(Capturar(moldura, 380), Path.Combine(saida, "universo-recolhido.png"));
+
+            Campo(pagina, "_universeToggled", true);
+            Campo(pagina, "_universeExpanded", true);
+            Metodo(pagina, "FillUniverseSection");
+            var abertoGrande = ContarTexto(universo, "Batman - Obra 07") == 1 &&
+                               ContarBotao(universo, "Recolher") == 1;
+            Console.WriteLine("universo grande aberto ao pedir: " + abertoGrande);
+            if (!abertoGrande) Falha("universo grande não abriu ao pedir");
+
+            var secaoGrande2Y = universo.TransformToAncestor(raiz).Transform(new Point(0, 0)).Y;
+            scroll.ScrollToVerticalOffset(Math.Max(0, secaoGrande2Y - 40));
+            scroll.UpdateLayout();
+            app.Dispatcher.Invoke(() => { }, DispatcherPriority.Render);
+            Salvar(Capturar(moldura, 620), Path.Combine(saida, "universo-149.png"));
 
             var y = painel.TransformToAncestor(raiz).Transform(new Point(0, 0)).Y;
             scroll.ScrollToVerticalOffset(Math.Max(0, y - 96));

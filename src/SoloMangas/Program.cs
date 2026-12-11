@@ -26,11 +26,21 @@ namespace SoloMangasNative
             // "mangeek://oauth/google/<jwt>" (handler registrado em HKCU).
             var callback = OAuthReturn.FindCallback(args);
 
-            // Instancia unica: o handler do protocolo nao pode abrir uma segunda
-            // janela. A URL (ou um pedido de foco) vai para a instancia aberta.
-            var primary = OAuthReturn.ClaimInstance();
-            if (!primary && OAuthReturn.SendToRunning(callback ?? OAuthReturn.ActivateMessage))
-                return;
+            // O autoteste nao abre janela nem registra protocolo, entao nao
+            // disputa a instancia unica. Ficava preso nela: com o app aberto,
+            // "--selftest" entregava a mensagem para a instancia viva e saia
+            // com codigo 0 sem testar nada - um verde falso.
+            var selfTest = args != null && Array.Exists(args,
+                a => string.Equals(a, "--selftest", StringComparison.OrdinalIgnoreCase));
+
+            if (!selfTest)
+            {
+                // Instancia unica: o handler do protocolo nao pode abrir uma segunda
+                // janela. A URL (ou um pedido de foco) vai para a instancia aberta.
+                var primary = OAuthReturn.ClaimInstance();
+                if (!primary && OAuthReturn.SendToRunning(callback ?? OAuthReturn.ActivateMessage))
+                    return;
+            }
 
             var app = new Application
             {
@@ -72,8 +82,7 @@ namespace SoloMangasNative
 
             // Monta as telas sem abrir janela. Usado pelo script de verificacao
             // para garantir que nenhuma pagina quebra na construcao.
-            if (args != null && Array.Exists(args,
-                    a => string.Equals(a, "--selftest", StringComparison.OrdinalIgnoreCase)))
+            if (selfTest)
             {
                 Environment.ExitCode = SelfTest.Run();
                 return;

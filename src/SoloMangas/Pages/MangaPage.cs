@@ -55,6 +55,8 @@ namespace SoloMangasNative
         private int _universeGen;
         private bool _adultMode;
         private bool _universeSearching;
+        private bool _universeExpanded;
+        private bool _universeToggled;
 
         /// <summary>Ultimo capitulo que o usuario ja tinha visto; base do selo NOVO desta visita.</summary>
         private string _newSinceId = string.Empty;
@@ -366,11 +368,6 @@ namespace SoloMangasNative
                 });
             }
 
-            // Universo descoberto na propria fonte (a secao aparece quando a busca
-            // termina). Antes dos universos manuais, que continuam sendo do usuario.
-            _info.Children.Add(_universeHost);
-            FillUniverseSection();
-
             // Universo: a obra nao sai da biblioteca, mas ganha um atalho para a
             // pagina da franquia, onde estao as relacionadas e a ordem de leitura.
             var universes = LocalStore.Instance.CollectionsOf(_manga.Source, _manga.Id)
@@ -471,6 +468,12 @@ namespace SoloMangasNative
             }
 
             _info.Children.Add(actions);
+
+            // O universo vem depois dos botoes de leitura: abrir a obra e ler, e
+            // uma lista grande nao pode empurrar "Continuar leitura" para fora
+            // da tela. Recolhido em universo grande, ele ocupa uma linha.
+            _info.Children.Add(_universeHost);
+            FillUniverseSection();
 
             if (!string.IsNullOrEmpty(_manga.Cover)) LoadCover();
         }
@@ -827,58 +830,82 @@ namespace SoloMangasNative
             var where = total + (total == 1 ? " obra" : " obras");
             if (_discovery.Sources > 1) where += "  -  " + _discovery.Sources + " fontes";
             if (_discovery.GraphUsed) where += "  -  MangaDex";
-            var count = new TextBlock
+
+            // Universo grande abre recolhido: uma lista de 149 obras nao pode
+            // empurrar o botao de leitura. Quem decide abrir e o usuario.
+            var expanded = _universeToggled ? _universeExpanded : _discovery.Links.Count <= 6;
+
+            var right = new StackPanel
+            {
+                Orientation = Orientation.Horizontal,
+                VerticalAlignment = VerticalAlignment.Center,
+            };
+            right.Children.Add(new TextBlock
             {
                 Text = where,
                 FontSize = 11.5,
                 Foreground = Theme.Muted,
                 VerticalAlignment = VerticalAlignment.Center,
+            });
+            var toggle = Theme.Btn(expanded ? "Recolher" : "Mostrar", "GhostButton");
+            toggle.FontSize = 11;
+            toggle.Padding = new Thickness(9, 3, 9, 3);
+            toggle.Margin = new Thickness(10, 0, 0, 0);
+            toggle.Click += (_, _) =>
+            {
+                _universeToggled = true;
+                _universeExpanded = !expanded;
+                FillUniverseSection();
             };
-            Grid.SetColumn(count, 1);
-            head.Children.Add(count);
+            right.Children.Add(toggle);
+            Grid.SetColumn(right, 1);
+            head.Children.Add(right);
             stack.Children.Add(head);
 
-            if (!string.IsNullOrEmpty(_discovery.AnchorRelation) && _discovery.AnchorRelation != Relations.Main)
+            if (expanded)
             {
-                stack.Children.Add(new TextBlock
+                if (!string.IsNullOrEmpty(_discovery.AnchorRelation) && _discovery.AnchorRelation != Relations.Main)
                 {
-                    Text = "Esta obra: " + Relations.Label(_discovery.AnchorRelation).ToLowerInvariant(),
-                    FontSize = 11,
-                    Foreground = Theme.Muted,
-                    Margin = new Thickness(15, -4, 15, 7),
-                });
-            }
-
-            for (var i = 0; i < _discovery.Links.Count; i++)
-            {
-                if (i > 0)
-                {
-                    stack.Children.Add(new Border
+                    stack.Children.Add(new TextBlock
                     {
-                        Height = 1,
-                        Background = Theme.Line,
-                        Opacity = 0.6,
-                        Margin = new Thickness(15, 0, 15, 0),
-                        IsHitTestVisible = false,
+                        Text = "Esta obra: " + Relations.Label(_discovery.AnchorRelation).ToLowerInvariant(),
+                        FontSize = 11,
+                        Foreground = Theme.Muted,
+                        Margin = new Thickness(15, -4, 15, 7),
                     });
                 }
-                stack.Children.Add(BuildSiblingRow(_discovery.Links[i]));
-            }
 
-            if (_universeJoined != null)
-            {
-                var open = Theme.Btn("Ver universo: " + _universeJoined.Name, "SoftButton");
-                open.HorizontalAlignment = HorizontalAlignment.Left;
-                open.Margin = new Thickness(0);
-                open.Click += (_, _) => _host.ShowCollection(_universeJoined.Id);
-
-                stack.Children.Add(new Border
+                for (var i = 0; i < _discovery.Links.Count; i++)
                 {
-                    BorderBrush = Theme.Line,
-                    BorderThickness = new Thickness(0, 1, 0, 0),
-                    Padding = new Thickness(13, 9, 13, 9),
-                    Child = open,
-                });
+                    if (i > 0)
+                    {
+                        stack.Children.Add(new Border
+                        {
+                            Height = 1,
+                            Background = Theme.Line,
+                            Opacity = 0.6,
+                            Margin = new Thickness(15, 0, 15, 0),
+                            IsHitTestVisible = false,
+                        });
+                    }
+                    stack.Children.Add(BuildSiblingRow(_discovery.Links[i]));
+                }
+
+                if (_universeJoined != null)
+                {
+                    var open = Theme.Btn("Ver universo: " + _universeJoined.Name, "SoftButton");
+                    open.HorizontalAlignment = HorizontalAlignment.Left;
+                    open.Margin = new Thickness(0);
+                    open.Click += (_, _) => _host.ShowCollection(_universeJoined.Id);
+
+                    stack.Children.Add(new Border
+                    {
+                        BorderBrush = Theme.Line,
+                        BorderThickness = new Thickness(0, 1, 0, 0),
+                        Padding = new Thickness(13, 9, 13, 9),
+                        Child = open,
+                    });
+                }
             }
 
             _universeHost.Children.Add(card);

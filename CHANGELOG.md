@@ -4,6 +4,33 @@ Todas as mudanças relevantes do Solo Mangás são registradas aqui.
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/)
 e o projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [2.13.3] - 2026-12-11
+
+### Alterado
+- **Cartão MESMO UNIVERSO recolhível e depois dos botões de leitura**: em
+  universo grande a lista inteira era montada acima das ações e obrigava a
+  rolar para chegar em **Continuar leitura** (caso Batman, 149 obras). Até 6
+  obras abre expandido; acima disso abre recolhido, com a contagem e o botão
+  **Mostrar**. O botão alterna **Mostrar**/**Recolher** e vence o automático
+  pelo resto da visita. As linhas só são construídas com o cartão aberto.
+
+### Corrigido
+- **`--selftest` dava falso verde com o app aberto**: o autoteste rodava depois
+  da instância única, então entregava a mensagem `activate` à instância viva e
+  saía com código 0 sem montar tela nenhuma. Agora é detectado antes da
+  instância e roda ao lado do app.
+
+### Provas
+- Antes/depois ao vivo com a 2.13.2 aberta: 2.13.2 saiu **0 em 1,9 s sem
+  relatório**; 2.13.3 saiu **0 em 6,5 s com 12 PASS** e `TODAS AS TELAS
+  MONTARAM`, sem tocar na instância aberta.
+- `tests/LayoutShot`: ações antes do universo, caso 149 obras recolhido
+  (`universo-recolhido.png`) e aberto ao pedir (`universo-149.png`) — `OK`;
+  `tests/UniverseTest` **68/68**; `tests/KeyProbe` `TECLADO OK`; build **0
+  avisos**.
+- Executável **83.926.341 bytes**, SHA-256
+  `9c75317104e1e03c0dc8276086189668329a45d577aadc3fb95c7ea985f24dac`.
+
 ## [2.13.2] - 2026-12-11
 
 ### Alterado

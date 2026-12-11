@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
@@ -72,7 +72,77 @@ namespace SoloMangasNative
                 // inesperado nao derrube a pagina da obra.
             }
 
-            return UniverseResolver.Resolve(anchor, candidates);
+            var discovery = UniverseResolver.Resolve(anchor, candidates);
+            if (source != null && !string.IsNullOrWhiteSpace(source.Name))
+                discovery.Checked.Add(source.Name);
+            if (!discovery.Checked.Any(n => string.Equals(n, "MangaDex", StringComparison.OrdinalIgnoreCase)))
+                discovery.Checked.Add("MangaDex");
+            return discovery;
+        }
+
+        /// <summary>
+        /// Titulos pelos quais vale procurar a obra na MangaDex e no catalogo da
+        /// fonte: titulo, conteudo dos parenteses, titulo alternativo e raiz.
+        /// "King Account System (It Starts with a Kingpin Account)" e achado
+        /// pelo parenteses, nao pela raiz.
+        /// </summary>
+        private static List<string> TitleCandidates(string title, string titleAlt)
+        {
+            var list = new List<string>();
+
+            void Add(string text)
+            {
+                if (string.IsNullOrWhiteSpace(text)) return;
+                var value = text.Trim();
+                var key = Fold(value);
+                if (key.Length < 3) return;
+                if (IsGenericTitle(key)) return;
+                if (list.Any(existing => Fold(existing) == key)) return;
+                list.Add(value);
+            }
+
+            Add(title);
+            var parts = UniverseText.Parse(title);
+            Add(parts.Tag);
+            Add(titleAlt);
+            Add(parts.Root);
+
+            var open = (title ?? string.Empty).LastIndexOf('(');
+            if (open > 0) Add(title.Substring(0, open));
+            return list;
+        }
+
+        /// <summary>
+        /// Formato ou rotulo de edicao nao identifica obra: buscar "novel" na
+        /// MangaDex acharia qualquer coisa e contaminaria o universo.
+        /// </summary>
+        private static bool IsGenericTitle(string key)
+        {
+            switch (key)
+            {
+                case "novel":
+                case "novela":
+                case "light novel":
+                case "lightnovel":
+                case "web novel":
+                case "webnovel":
+                case "oficial":
+                case "official":
+                case "pt-br":
+                case "pt br":
+                case "colorido":
+                case "colored":
+                case "colour":
+                case "webtoon":
+                case "one shot":
+                case "oneshot":
+                case "manga":
+                case "manhwa":
+                case "manhua":
+                    return true;
+                default:
+                    return false;
+            }
         }
 
         private static async Task SearchSourceAsync(ISource source, Manga manga, bool adult,
@@ -86,6 +156,17 @@ namespace SoloMangasNative
             var altRoot = RootTitle(manga.TitleAlt);
             if (altRoot.Length > 0 && Fold(altRoot) != rootKey && !queries.Any(q => Fold(q) == Fold(altRoot)))
                 queries.Add(altRoot);
+
+            // O catalogo da fonte pode guardar a obra pelo titulo entre parenteses
+            // ou pelo titulo completo, formas que a raiz nao cobre.
+            foreach (var extra in TitleCandidates(manga.Title, manga.TitleAlt))
+            {
+                var key = Fold(extra);
+                if (key.Length < 3) continue;
+                if (queries.Any(q => Fold(q) == key)) continue;
+                queries.Add(extra);
+                if (queries.Count >= 5) break;
+            }
 
             var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             if (!string.IsNullOrWhiteSpace(manga.Id)) seen.Add(manga.Id);
@@ -115,10 +196,29 @@ namespace SoloMangasNative
                     if (!seen.Add(item.Id)) continue;
                     if (string.IsNullOrWhiteSpace(item.Source)) item.Source = source.Key;
 
-                    if (!SharesRoot(item, rootKey)) continue;
+                    if (!SharesRoot(item, rootKey) && !MatchesQuery(item, queries)) continue;
                     candidates.Add(UniverseWork.FromManga(item));
                 }
             }
+        }
+
+        /// <summary>
+        /// Aceita o item quando o titulo ou o alternativo e exatamente um dos
+        /// candidatos derivados do titulo da obra. Nome parecido nao entra:
+        /// a comparacao e por igualdade dobrada, nunca por prefixo.
+        /// </summary>
+        private static bool MatchesQuery(Manga item, List<string> queries)
+        {
+            foreach (var query in queries)
+            {
+                var key = Fold(query);
+                if (key.Length < 3) continue;
+                if (Fold(item.Title) == key) return true;
+                if (Fold(item.TitleAlt) == key) return true;
+                if (UniverseText.Parse(item.Title).RootKey == key) return true;
+                if (UniverseText.Parse(item.TitleAlt).RootKey == key) return true;
+            }
+            return false;
         }
 
         private static bool SharesRoot(Manga item, string rootKey)
@@ -145,7 +245,28 @@ namespace SoloMangasNative
                 }
                 else
                 {
-                    var seed = await MangaDexGraph.FindSeedAsync(anchor.Title, adult).ConfigureAwait(false);
+                    // Um titulo so nao basta: a MangaDex pode guardar a obra pelo
+                    // titulo coreano ou pelo que esta entre parenteses. Tenta os
+                    // candidatos e fica com o primeiro seed que tiver arestas.
+                    UniverseWork seed = null;
+                    List<UniverseWork> exploredLinks = null;
+
+                    foreach (var candidate in TitleCandidates(anchor.Title, anchor.TitleAlt))
+                    {
+                        var found = await MangaDexGraph.FindSeedAsync(candidate, adult).ConfigureAwait(false);
+                        if (found == null) continue;
+                        if (seed == null) seed = found;
+
+                        var explored = await MangaDexGraph.ExploreAsync(found.Id, adult, MaxGraphWorks,
+                            Fold(candidate)).ConfigureAwait(false);
+                        if (explored.Count > 0)
+                        {
+                            seed = found;
+                            exploredLinks = explored;
+                            break;
+                        }
+                    }
+
                     if (seed == null) return;
 
                     // A semente e a propria obra do usuario quando os titulos batem:
@@ -164,7 +285,15 @@ namespace SoloMangasNative
                     {
                         candidates.Add(seed);
                     }
+
                     seedId = seed.MDId;
+                    if (exploredLinks == null)
+                    {
+                        exploredLinks = await MangaDexGraph.ExploreAsync(seedId, adult, MaxGraphWorks, Fold(anchor.Title))
+                            .ConfigureAwait(false);
+                    }
+                    foreach (var work in exploredLinks) candidates.Add(work);
+                    return;
                 }
 
                 if (string.IsNullOrWhiteSpace(seedId)) return;

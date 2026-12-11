@@ -46,6 +46,17 @@ namespace SoloMangasNative
             {
                 UniverseText.AddAlias(Aliases, Title);
                 UniverseText.AddAlias(Aliases, TitleAlt);
+
+                // "(It Starts with a Kingpin Account)" e o mesmo titulo em outra
+                // forma, nao uma obra diferente: entra como alias para a copia
+                // em outra fonte ser reconhecida e descartada.
+                var tag = UniverseText.Parse(Title).Tag;
+                if (!string.IsNullOrWhiteSpace(tag))
+                {
+                    var key = UniverseText.Fold(tag);
+                    if (key.Length >= 8 && !key.Contains("novel") && !key.Contains("novela"))
+                        UniverseText.AddAlias(Aliases, tag);
+                }
             }
             return Aliases;
         }
@@ -98,6 +109,12 @@ namespace SoloMangasNative
         public List<UniverseLink> Links = new List<UniverseLink>();
         public bool GraphUsed;
         public int Sources;
+
+        /// <summary>Fontes efetivamente consultadas (fonte da obra + MangaDex).</summary>
+        public List<string> Checked = new List<string>();
+
+        /// <summary>Verdadeiro quando a verificacao nao pode ser concluida (rede fora).</summary>
+        public bool Failed;
 
         public bool Any => Links.Count > 0;
     }

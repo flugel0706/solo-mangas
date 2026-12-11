@@ -53,6 +53,7 @@ namespace SoloMangasNative
         private UniverseDiscovery _discovery;
         private Collection _universeJoined;
         private int _universeGen;
+        private bool _adultMode;
 
         /// <summary>Ultimo capitulo que o usuario ja tinha visto; base do selo NOVO desta visita.</summary>
         private string _newSinceId = string.Empty;
@@ -677,6 +678,7 @@ namespace SoloMangasNative
         private async Task DiscoverUniverseAsync(bool adult)
         {
             var gen = ++_universeGen;
+            _adultMode = adult;
             try
             {
                 var found = await UniverseFinder.DiscoverAsync(_source, _manga, adult).ConfigureAwait(true);
@@ -688,7 +690,9 @@ namespace SoloMangasNative
             }
             catch
             {
-                if (gen == _universeGen) _discovery = new UniverseDiscovery();
+                if (gen != _universeGen) return;
+                _discovery = new UniverseDiscovery { Failed = true };
+                FillUniverseSection();
             }
         }
 
@@ -697,7 +701,15 @@ namespace SoloMangasNative
         private void FillUniverseSection()
         {
             _universeHost.Children.Clear();
-            if (_manga == null || _discovery == null || !_discovery.Any) return;
+            if (_manga == null) return;
+
+            // Sem descoberta ainda, com falha ou sem irmas: mostra o que o app
+            // fez. Silencio total era lido como funcionalidade quebrada.
+            if (_discovery == null || _discovery.Failed || !_discovery.Any)
+            {
+                _universeHost.Children.Add(BuildUniverseStatus());
+                return;
+            }
 
             var card = new Border
             {
@@ -801,6 +813,85 @@ namespace SoloMangasNative
             }
 
             _universeHost.Children.Add(card);
+        }
+
+        /// <summary>
+        /// Estado da verificacao quando nao ha cartao: procurando, sem irmas ou
+        /// sem rede. Diz em quais fontes o app olhou, para "nada" nao parecer
+        /// "nao implementado".
+        /// </summary>
+        private FrameworkElement BuildUniverseStatus()
+        {
+            var failed = _discovery != null && _discovery.Failed;
+            var loading = _discovery == null;
+
+            var card = new Border
+            {
+                Background = Theme.Panel,
+                BorderBrush = Theme.Line,
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(14),
+                Padding = new Thickness(15, 12, 15, 12),
+            };
+            Ui.RoundClip(card, 14);
+
+            var stack = new StackPanel();
+
+            var head = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+            head.Children.Add(Ui.AccentBar(14, 3));
+            head.Children.Add(new TextBlock
+            {
+                Text = "MESMO UNIVERSO",
+                FontSize = 10.5,
+                FontWeight = FontWeights.Bold,
+                Foreground = Theme.Accent2,
+                VerticalAlignment = VerticalAlignment.Center,
+                Margin = new Thickness(8, 0, 0, 0),
+            });
+            stack.Children.Add(head);
+
+            var message = loading
+                ? "Procurando outras obras desta franquia…"
+                : failed
+                    ? "Não foi possível verificar a franquia agora."
+                    : "Nenhuma outra obra desta franquia nas fontes consultadas.";
+            stack.Children.Add(new TextBlock
+            {
+                Text = message,
+                FontSize = 12.5,
+                Foreground = loading ? Theme.Muted : Theme.Text,
+                TextWrapping = TextWrapping.Wrap,
+                Margin = new Thickness(0, 7, 0, 0),
+            });
+
+            if (!loading && !failed && _discovery.Checked.Count > 0)
+            {
+                stack.Children.Add(new TextBlock
+                {
+                    Text = "Consultado: " + string.Join(" · ", _discovery.Checked),
+                    FontSize = 11,
+                    Foreground = Theme.Muted,
+                    TextWrapping = TextWrapping.Wrap,
+                    Margin = new Thickness(0, 3, 0, 0),
+                });
+            }
+
+            if (!loading)
+            {
+                var retry = Theme.Btn("Verificar de novo", "GhostButton");
+                retry.HorizontalAlignment = HorizontalAlignment.Left;
+                retry.Margin = new Thickness(0, 9, 0, 0);
+                retry.Click += (_, _) =>
+                {
+                    _discovery = null;
+                    FillUniverseSection();
+                    _ = DiscoverUniverseAsync(_adultMode || LocalStore.Instance.Settings.Adult);
+                };
+                stack.Children.Add(retry);
+            }
+
+            card.Child = stack;
+            return card;
         }
 
         /// <summary>Uma obra do universo: capa, titulo, selo da relacao e a fonte onde abrir.</summary>

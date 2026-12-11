@@ -163,6 +163,16 @@ internal static class Program
         var semFa = UniverseResolver.Resolve(anchor, new List<UniverseWork> { faGrafo, faTitulo });
         Check("aresta doujinshi fica fora", null, Link(semFa, "mangadex:md-fa")?.Relation);
         Check("titulo de doujinshi fica fora", null, Link(semFa, "mangeek:6")?.Relation);
+
+        // "King Account System (It Starts with a Kingpin Account)" e a mesma obra
+        // que "It Starts with a Kingpin Account" no Manhastro: o parenteses entra
+        // como alias, entao a copia nao vira uma segunda obra do universo.
+        var king = Work("mangeek", "4633", "King Account System (It Starts with a Kingpin Account)");
+        Check("parenteses entra nos aliases",
+            true, king.AllAliases().Contains("it starts with a kingpin account"));
+        var copiaKing = Work("manhastro", "18053", "It Starts with a Kingpin Account");
+        var semCopia = UniverseResolver.Resolve(king, new List<UniverseWork> { copiaKing });
+        Check("copia pelo titulo entre parenteses nao vira relacao", 0, semCopia.Links.Count);
     }
 
     // ----------------------------------------------------------------------
@@ -267,6 +277,19 @@ internal static class Program
             Console.WriteLine("  Tower of God: " + torre.Count + " obras ligadas");
             Check("Tower of God tem universo proprio", true, torre.Count >= 2);
         }
+
+        // Descoberta completa pela mesma porta da pagina da obra: a lista de
+        // fontes consultadas tem de dizer onde o app olhou.
+        var fonte = SourceRegistry.Instance.Get("mangeek");
+        var viva = await WithTimeout(UniverseFinder.DiscoverAsync(fonte,
+            new Manga { Source = "mangeek", Id = "278", Title = "Solo Leveling" }, false), 120000)
+            .ConfigureAwait(false);
+        Check("descoberta viva acha o universo de Solo Leveling",
+            true, viva != null && viva.Links.Count >= 3);
+        Check("descoberta viva consulta a MangaDex",
+            true, viva != null && viva.Checked.Contains("MangaDex"));
+        Check("descoberta viva consulta a fonte da obra",
+            true, viva != null && viva.Checked.Contains("Mangeek"));
     }
 
     // ----------------------------------------------------------------------

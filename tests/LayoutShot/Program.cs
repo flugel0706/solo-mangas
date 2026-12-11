@@ -82,9 +82,18 @@ namespace SoloMangasLayoutShot
             Metodo(pagina, "RenderInfo");
             Metodo(pagina, "RenderChapters");
 
+            // Antes de a descoberta terminar, a seção já diz que está procurando:
+            // o usuário vê o recurso trabalhando em vez de uma página sem universo.
+            var universo = (StackPanel)Campo(pagina, "_universeHost");
+            Metodo(pagina, "FillUniverseSection");
+            var estadoProcurando = ContarTexto(universo, "Procurando outras obras desta franquia…") == 1;
+            Console.WriteLine("estado procurando: " + estadoProcurando);
+            if (!estadoProcurando) Falha("estado de busca do universo não apareceu");
+
             // Universo descoberto: as tres irmas que a busca devolveria para esta
-            // franquia, injetadas antes da captura. O cartao tem de aparecer no
-            // painel de informacoes com principal, continuacao e novel.
+            // franquia, injetadas no mesmo _discovery que o codigo real le. O
+            // cartao tem de aparecer no painel de informacoes com continuacao,
+            // novel e spin-off, e cada linha tem de abrir a obra.
             var irmaos = new List<Manga>
             {
                 new Manga
@@ -106,7 +115,28 @@ namespace SoloMangasLayoutShot
                     Chapters = 24,
                 },
             };
-            Campo(pagina, "_siblings", irmaos);
+            var relacoes = new[] { Relations.Sequel, Relations.Adaptation, Relations.SpinOff };
+            var discovery = new UniverseDiscovery
+            {
+                Anchor = UniverseWork.FromManga(manga),
+                Name = "A Ascensão do Espadachim Reencarnado",
+                AnchorRelation = Relations.Main,
+                Sources = 2,
+                GraphUsed = true,
+            };
+            for (var i = 0; i < irmaos.Count; i++)
+            {
+                discovery.Links.Add(new UniverseLink
+                {
+                    Work = UniverseWork.FromManga(irmaos[i]),
+                    Relation = relacoes[i],
+                    Evidence = "MangaDex: " + Relations.Label(relacoes[i]),
+                    Confidence = 95,
+                    FromGraph = true,
+                });
+            }
+            discovery.Main = discovery.Links[0].Work;
+            Campo(pagina, "_discovery", discovery);
             Campo(pagina, "_universeJoined", new Collection
             {
                 Id = "universo-de-teste",
@@ -135,7 +165,6 @@ namespace SoloMangasLayoutShot
             var raiz = (StackPanel)Campo(pagina, "_root");
 
             // A seção "Mesmo universo" tem de estar montada no painel de informações.
-            var universo = (StackPanel)Campo(pagina, "_universeHost");
             var linhasUniverso = irmaos.Count(m => ContarTexto(universo, m.Title) > 0);
             var temCabeca = ContarTexto(universo, "MESMO UNIVERSO") == 1;
             Console.WriteLine("seção mesmo universo: cartão " + (universo.Children.Count == 1) +
@@ -149,6 +178,24 @@ namespace SoloMangasLayoutShot
             scroll.UpdateLayout();
             app.Dispatcher.Invoke(() => { }, DispatcherPriority.Render);
             Salvar(Capturar(moldura, 760), Path.Combine(saida, "universo.png"));
+
+            // Sem irmãs: a seção tem de dizer o que foi consultado, não sumir.
+            Campo(pagina, "_discovery", new UniverseDiscovery
+            {
+                Checked = new List<string> { "Mangeek", "Manhastro", "MangaDex" },
+            });
+            Metodo(pagina, "FillUniverseSection");
+            var estadoVazio = ContarTexto(universo, "Nenhuma outra obra desta franquia nas fontes consultadas.") == 1;
+            var estadoFontes = ContarTexto(universo, "Consultado: Mangeek · Manhastro · MangaDex") == 1;
+            Console.WriteLine("estado sem irmãs: " + estadoVazio + ", fontes consultadas: " + estadoFontes);
+            if (!estadoVazio) Falha("estado sem irmãs não apareceu");
+            if (!estadoFontes) Falha("fontes consultadas não apareceram");
+
+            var secaoVaziaY = universo.TransformToAncestor(raiz).Transform(new Point(0, 0)).Y;
+            scroll.ScrollToVerticalOffset(Math.Max(0, secaoVaziaY - 40));
+            scroll.UpdateLayout();
+            app.Dispatcher.Invoke(() => { }, DispatcherPriority.Render);
+            Salvar(Capturar(moldura, 560), Path.Combine(saida, "sem-irmaos.png"));
 
             var y = painel.TransformToAncestor(raiz).Transform(new Point(0, 0)).Y;
             scroll.ScrollToVerticalOffset(Math.Max(0, y - 96));
@@ -184,6 +231,58 @@ namespace SoloMangasLayoutShot
                 var aqui = Capturar(moldura, 760);
                 Salvar(aqui, Path.Combine(saida, "aqui.png"));
             }
+
+            // ---------------- tela Universos ----------------
+            // Prova os tres estados que o operador ve: biblioteca vazia, busca
+            // concluida sem universo e universo automatico com o selo AUTO.
+            Console.WriteLine();
+            Console.WriteLine("=== tela Universos ===");
+
+            var vazio = new CollectionsPage(null);
+            Salvar(CapturarPagina(vazio, 620), Path.Combine(saida, "universos-vazio.png"));
+            if (ContarTexto(vazio, "Sua biblioteca ainda está vazia.") != 1)
+                Falha("estado de biblioteca vazia não apareceu");
+
+            LocalStore.Instance.ToggleFavorite(new Manga
+            {
+                Source = "mangeek",
+                Id = "obra-teste",
+                Title = "A Ascensão do Espadachim Reencarnado",
+            });
+            UniverseScan.State.HasRun = true;
+            UniverseScan.State.Running = false;
+            UniverseScan.State.Finished = true;
+            UniverseScan.State.Total = 7;
+            UniverseScan.State.Universes = 0;
+
+            var semUniverso = new CollectionsPage(null);
+            Salvar(CapturarPagina(semUniverso, 620), Path.Combine(saida, "universos-sem-universo.png"));
+            var semTitulo = ContarTexto(semUniverso, "Nenhum universo encontrado ainda.") == 1;
+            var semCorpo = ContemTexto(semUniverso, "O app verificou 7 obras");
+            Console.WriteLine("universos sem resultado: " + semTitulo + " / corpo: " + semCorpo);
+            if (!semTitulo) Falha("estado sem universo não apareceu");
+            if (!semCorpo) Falha("texto do que foi verificado não apareceu");
+
+            var auto = LocalStore.Instance.CreateCollection("Overgeared", true,
+                "Montado automaticamente com 2 obras", string.Empty);
+            auto.Auto = true;
+            LocalStore.Instance.ToggleInCollection(auto.Id, new Manga
+            {
+                Source = "mangeek", Id = "1796", Title = "Overgeared (Team Argo)",
+            });
+            LocalStore.Instance.ToggleInCollection(auto.Id, new Manga
+            {
+                Source = "mangadex", Id = "6ef19044-70d3-4e87-994b-4cc07ccd0810", Title = "Overgeared",
+            });
+            UniverseScan.State.Universes = 1;
+
+            var comAuto = new CollectionsPage(null);
+            Salvar(CapturarPagina(comAuto, 620), Path.Combine(saida, "universos-auto.png"));
+            var temNome = ContemTexto(comAuto, "Overgeared");
+            var temSelo = ContemTexto(comAuto, "UNIVERSO · AUTO");
+            Console.WriteLine("universo automático: nome " + temNome + " / selo " + temSelo);
+            if (!temNome) Falha("card do universo automático não apareceu");
+            if (!temSelo) Falha("selo AUTO não apareceu");
 
             Console.WriteLine();
             Console.WriteLine(_falhas == 0 ? "OK: índice dentro do esperado." : "FALHOU: " + _falhas + " medida(s).");
@@ -280,6 +379,24 @@ namespace SoloMangasLayoutShot
         {
             _falhas++;
             Console.WriteLine("  FALHA: " + motivo);
+        }
+
+        /// <summary>Renderiza uma página inteira (Universos) na mesma largura do app.</summary>
+        private static RenderTargetBitmap CapturarPagina(FrameworkElement pagina, int altura)
+        {
+            var moldura = new Border { Width = LarguraPagina, Background = Theme.Bg, Child = pagina };
+            return Capturar(moldura, altura);
+        }
+
+        /// <summary>Verdadeiro quando algum TextBlock da árvore contém o trecho.</summary>
+        private static bool ContemTexto(DependencyObject raiz, string trecho)
+        {
+            if (raiz == null) return false;
+            if (raiz is TextBlock tb && tb.Text != null && tb.Text.Contains(trecho, StringComparison.Ordinal)) return true;
+            var n = VisualTreeHelper.GetChildrenCount(raiz);
+            for (var i = 0; i < n; i++)
+                if (ContemTexto(VisualTreeHelper.GetChild(raiz, i), trecho)) return true;
+            return false;
         }
 
         /// <summary>Quantos TextBlock da árvore exibem exatamente o texto pedido.</summary>

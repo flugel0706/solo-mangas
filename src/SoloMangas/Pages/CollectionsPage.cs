@@ -682,7 +682,10 @@ namespace SoloMangasNative
         private readonly WrapPanel _filters;
         private readonly TextBlock _subtitle;
         private readonly TextBlock _stats;
+        private readonly StackPanel _scanHost = new StackPanel();
         private string _filter = "all";
+        private bool _scanHooked;
+        private bool _scanWasRunning;
 
         public CollectionsPage(MainWindow host)
         {
@@ -729,11 +732,142 @@ namespace SoloMangasNative
             };
             root.Children.Add(_stats);
 
+            _scanHost.Margin = new Thickness(0, 0, 0, 12);
+            root.Children.Add(_scanHost);
+
             _grid = new WrapPanel();
             root.Children.Add(_grid);
 
             Content = Ui.Scroll(root);
             Render();
+
+            Loaded += (_, _) =>
+            {
+                HookScan();
+                UpdateScan();
+                _scanWasRunning = UniverseScan.State.Running;
+                _ = UniverseScan.EnsureAsync(LocalStore.Instance.Settings.Adult, false);
+            };
+            Unloaded += (_, _) => UnhookScan();
+        }
+
+        private void HookScan()
+        {
+            if (_scanHooked) return;
+            UniverseScan.Changed += OnScanChanged;
+            _scanHooked = true;
+        }
+
+        private void UnhookScan()
+        {
+            if (!_scanHooked) return;
+            UniverseScan.Changed -= OnScanChanged;
+            _scanHooked = false;
+        }
+
+        private void OnScanChanged()
+        {
+            if (!Dispatcher.CheckAccess())
+            {
+                Dispatcher.BeginInvoke(new Action(OnScanChanged));
+                return;
+            }
+
+            var state = UniverseScan.State;
+            var started = !_scanWasRunning && state.Running;
+            var finished = _scanWasRunning && !state.Running && state.Finished;
+            _scanWasRunning = state.Running;
+
+            UpdateScan();
+            if (started || finished) Render();
+        }
+
+        /// <summary>Linha de progresso da varredura automatica, sem tocar na grade.</summary>
+        private void UpdateScan()
+        {
+            _scanHost.Children.Clear();
+            var state = UniverseScan.State;
+            if (!state.Running && !state.Finished && !state.HasRun) return;
+
+            var card = new Border
+            {
+                Background = Theme.Panel,
+                BorderBrush = Theme.Line,
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(12),
+                Padding = new Thickness(14, 11, 14, 11),
+                Margin = new Thickness(0, 0, 0, 14),
+            };
+
+            var stack = new StackPanel();
+
+            var line = new TextBlock
+            {
+                FontSize = 12.5,
+                Foreground = Theme.Muted,
+                TextWrapping = TextWrapping.Wrap,
+            };
+
+            if (state.Running)
+            {
+                line.Text = "Procurando universos…  " + state.Done + " de " + state.Total +
+                            (string.IsNullOrWhiteSpace(state.Current) ? string.Empty : "  ·  " + state.Current);
+            }
+            else if (state.Finished)
+            {
+                line.Text = state.Total + (state.Total == 1 ? " obra analisada · " : " obras analisadas · ") +
+                            state.Universes + (state.Universes == 1 ? " universo encontrado" : " universos encontrados");
+            }
+            else
+            {
+                line.Text = "Procurando universos…";
+            }
+
+            stack.Children.Add(line);
+
+            if (state.Running)
+            {
+                stack.Children.Add(new ProgressBar
+                {
+                    Height = 3,
+                    Margin = new Thickness(0, 8, 0, 0),
+                    Minimum = 0,
+                    Maximum = Math.Max(1, state.Total),
+                    Value = state.Done,
+                    Foreground = Theme.Accent,
+                    Background = Theme.Panel3,
+                    BorderThickness = new Thickness(0),
+                });
+            }
+
+            var actions = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 8, 0, 0) };
+            var scan = Theme.Btn(state.Running ? "Procurando…" : "Procurar agora", "SoftButton");
+            scan.IsEnabled = !state.Running;
+            scan.Click += (_, _) =>
+            {
+                _scanWasRunning = true;
+                UpdateScan();
+                _ = UniverseScan.EnsureAsync(LocalStore.Instance.Settings.Adult, true);
+            };
+            actions.Children.Add(scan);
+
+            if (!string.IsNullOrWhiteSpace(state.Error))
+            {
+                actions.Children.Add(new TextBlock
+                {
+                    Text = "Uma obra não respondeu: " + state.Error,
+                    FontSize = 11.5,
+                    Foreground = Theme.Muted,
+                    VerticalAlignment = VerticalAlignment.Center,
+                    Margin = new Thickness(10, 0, 0, 0),
+                    TextTrimming = TextTrimming.CharacterEllipsis,
+                    MaxWidth = 420,
+                });
+            }
+
+            stack.Children.Add(actions);
+            card.Child = stack;
+            _scanHost.Children.Add(card);
         }
 
         public void Refresh() => Render();
@@ -759,43 +893,24 @@ namespace SoloMangasNative
             var universes = collections.Count(c => c.IsUniverse);
             var lists = collections.Count - universes;
             var works = collections.Sum(c => c.Items.Count);
+            var auto = collections.Count(c => c.IsUniverse && c.Auto);
 
             _subtitle.Text = collections.Count == 0
-                ? "Franquias, continuações e listas pessoais"
+                ? "O app procura a franquia de cada obra sozinho"
                 : "Abra um universo para ver as obras relacionadas e a ordem de leitura.";
 
             _stats.Text = collections.Count == 0
                 ? string.Empty
                 : universes + (universes == 1 ? " universo" : " universos") + " · " +
                   lists + (lists == 1 ? " lista" : " listas") + " · " +
-                  works + (works == 1 ? " obra guardada" : " obras guardadas");
+                  works + (works == 1 ? " obra guardada" : " obras guardadas") +
+                  (auto > 0 ? " · " + auto + (auto == 1 ? " automático" : " automáticos") : "");
 
             RenderFilters(collections.Count, universes, lists);
 
             if (collections.Count == 0)
             {
-                var empty = new StackPanel { Margin = new Thickness(0, 16, 0, 0), HorizontalAlignment = HorizontalAlignment.Left };
-                empty.Children.Add(new TextBlock
-                {
-                    Text = "Nenhum universo ainda.",
-                    FontSize = 16,
-                    FontWeight = FontWeights.SemiBold,
-                    Foreground = Theme.Text,
-                });
-                empty.Children.Add(new TextBlock
-                {
-                    Text = "Crie um universo e adicione obras pelo botão ＋ Novo, ou pelo botão ▦ na página de uma obra.",
-                    FontSize = 13,
-                    Foreground = Theme.Muted,
-                    TextWrapping = TextWrapping.Wrap,
-                    MaxWidth = 560,
-                    Margin = new Thickness(0, 6, 0, 14),
-                });
-                var start = Theme.Btn("Criar universo", "PrimaryButton");
-                start.HorizontalAlignment = HorizontalAlignment.Left;
-                start.Click += (_, _) => Create();
-                empty.Children.Add(start);
-                _grid.Children.Add(empty);
+                _grid.Children.Add(BuildEmptyLibrary());
                 return;
             }
 
@@ -814,6 +929,74 @@ namespace SoloMangasNative
 
             foreach (var collection in shown)
                 _grid.Children.Add(BuildCard(collection));
+        }
+
+        /// <summary>
+        /// Biblioteca sem universo nenhum: explica que a busca e automatica e
+        /// deixa o botao de repetir. O fluxo manual (＋ Novo) continua existindo,
+        /// mas deixa de ser o caminho principal.
+        /// </summary>
+        private FrameworkElement BuildEmptyLibrary()
+        {
+            var state = UniverseScan.State;
+            var hasLibrary = LocalStore.Instance.Favorites.Count > 0 || LocalStore.Instance.History.Count > 0;
+
+            var stack = new StackPanel
+            {
+                Margin = new Thickness(0, 16, 0, 0),
+                HorizontalAlignment = HorizontalAlignment.Left,
+            };
+
+            var title = !hasLibrary
+                ? "Sua biblioteca ainda está vazia."
+                : !state.Finished
+                    ? "Procurando universos na sua biblioteca…"
+                    : "Nenhum universo encontrado ainda.";
+
+            stack.Children.Add(new TextBlock
+            {
+                Text = title,
+                FontSize = 16,
+                FontWeight = FontWeights.SemiBold,
+                Foreground = Theme.Text,
+            });
+
+            var body = !hasLibrary
+                ? "Favorite ou abra uma obra. O app procura sozinho a franquia dela e mostra aqui quando existir outra obra relacionada."
+                : !state.Finished
+                    ? "O app está verificando as suas obras nas fontes e na MangaDex. Isso roda uma vez por biblioteca."
+                    : "O app verificou " + state.Total + (state.Total == 1 ? " obra" : " obras") +
+                      " nas fontes e na MangaDex. Quando uma obra tiver continuação, spin-off ou versão alternativa publicada, o universo aparece aqui sozinho.";
+
+            stack.Children.Add(new TextBlock
+            {
+                Text = body,
+                FontSize = 13,
+                Foreground = Theme.Muted,
+                TextWrapping = TextWrapping.Wrap,
+                MaxWidth = 640,
+                Margin = new Thickness(0, 6, 0, 14),
+            });
+
+            var actions = new StackPanel { Orientation = Orientation.Horizontal };
+            var scan = Theme.Btn(state.Running ? "Procurando…" : "Procurar agora", "PrimaryButton");
+            scan.IsEnabled = !state.Running;
+            scan.Click += (_, _) =>
+            {
+                _scanWasRunning = true;
+                UpdateScan();
+                Render();
+                _ = UniverseScan.EnsureAsync(LocalStore.Instance.Settings.Adult, true);
+            };
+            actions.Children.Add(scan);
+
+            var create = Theme.Btn("Criar universo", "GhostButton");
+            create.Margin = new Thickness(8, 0, 0, 0);
+            create.Click += (_, _) => Create();
+            actions.Children.Add(create);
+
+            stack.Children.Add(actions);
+            return stack;
         }
 
         private void RenderFilters(int total, int universes, int lists)
@@ -1000,7 +1183,9 @@ namespace SoloMangasNative
                 Margin = new Thickness(10),
                 Child = new TextBlock
                 {
-                    Text = collection.IsUniverse ? "◈  UNIVERSO" : "▦  LISTA",
+                    Text = collection.IsUniverse
+                        ? (collection.Auto ? "◈  UNIVERSO · AUTO" : "◈  UNIVERSO")
+                        : "▦  LISTA",
                     FontSize = 9.5,
                     FontWeight = FontWeights.Bold,
                     Foreground = collection.IsUniverse ? Theme.Accent2 : Theme.Muted,

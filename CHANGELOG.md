@@ -4,7 +4,37 @@ Todas as mudanças relevantes do Solo Mangás são registradas aqui.
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/)
 e o projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
-## [2.13.0] — 2026-12-10
+## [2.13.1] - 2026-12-11
+
+### Adicionado
+- **Universos automáticos na tela Universos**: `UniverseScan.cs` varre favoritos
+  e histórico (só fontes que ainda existem no app), roda a descoberta e cria os
+  universos sozinho. Nada de adicionar obra por obra.
+- **Progresso e controle**: linha *"Procurando universos… 3 de 7"*, botão
+  **Procurar agora**, resultado válido por 6 h e gravado em `universe-scan.json`.
+- **Selo UNIVERSO · AUTO** no cartão dos universos criados pelo scanner.
+- **Estado honesto na seção MESMO UNIVERSO**: procurando, sem irmãs (com a lista
+  de fontes consultadas) e falhou (com **Verificar de novo**). A seção não some
+  mais quando a descoberta devolve zero links.
+
+### Corrigido
+- **Semente por vários títulos**: título completo, conteúdo dos parênteses,
+  título alternativo e raiz. *"King Account System (It Starts with a Kingpin
+  Account)"* passa a achar a semente pelo parênteses.
+- **Parênteses como alias**: a cópia da mesma obra em outra fonte é descartada,
+  em vez de virar uma segunda obra do universo.
+- **Rótulos genéricos** (`Novel`, `Webtoon`, `Oficial`, `One-shot`) não geram
+  mais semente falsa.
+- Falha na descoberta agora redesenha a seção, em vez de deixá-la vazia.
+
+### Provas
+- `tests/UniverseTest` **68/68**; `tests/LayoutShot` com os três estados da tela
+  Universos e os três estados da seção; UI de ponta a ponta com o `store.json`
+  real: 7 obras abertas, 1 universo automático (`Overgeared`), 0 erros.
+- `--selftest` 12 telas (exit 0); build 0 avisos; executável 83.925.175 bytes,
+  SHA-256 `7cdc3ca729623dd36b6332391ba56df73cfb97f3a091d0757232c4a05d401d01`.
+
+## [2.13.0] - 2026-12-10
 
 ### Adicionado
 - **Universo com duas provas**: as regras de título (offline, conservadoras) e o

@@ -1,0 +1,806 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Solo Mangás — registro de manutenção</title>
+  <meta name="description" content="Registro do leitor Solo Mangás: quatorze fontes com estado medido em 09/12/2026, universo com prova dupla, atalhos e a ficha dos artefatos 2.13.3 e 1.3.1.">
+  <meta name="theme-color" content="#08101d">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:title" content="Solo Mangás — registro de manutenção">
+  <meta property="og:description" content="Quatorze fontes, uma delas lenta em 09/12/2026. Universo com prova dupla no app e no grafo da MangaDex, atalhos reais e a ficha dos artefatos 2.13.3 e 1.3.1.">
+  <meta property="og:image" content="assets/screenshots/home.png">
+  <link rel="icon" href="assets/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" href="assets/marca.png">
+  <link rel="apple-touch-icon" href="assets/marca.png">
+  <link rel="stylesheet" href="styles.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+<div class="progresso" aria-hidden="true"></div>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+<header class="topo">
+  <div class="topo-interno">
+    <a class="marca" href="#capa" aria-label="Solo Mangás — início">
+      <img src="assets/marca.png" width="28" height="28" alt="">
+      <span class="marca-nome">Solo Mangás</span>
+      <span class="marca-versao">2.13.3</span>
+    </a>
+
+    <button class="indice-botao" type="button" aria-expanded="false" aria-controls="indice">
+      <span>Índice</span>
+      <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+    </button>
+
+    <nav class="indice" id="indice" aria-label="Entradas do registro">
+      <a href="#fontes"><span>001</span>Fontes</a>
+      <a href="#universos"><span>002</span>Universos</a>
+      <a href="#leitor"><span>003</span>Leitor</a>
+      <a href="#instalar"><span>004</span>Instalação</a>
+      <a href="#atualizacoes"><span>005</span>Atualizações</a>
+      <a href="#perguntas"><span>006</span>Perguntas</a>
+    </nav>
+
+    <a class="botao botao-topo" href="#atualizacoes">
+      Baixar
+      <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M8 2v8m0 0 3.2-3.2M8 10 4.8 6.8M2.5 13.5h11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg>
+    </a>
+  </div>
+</header>
+
+<main id="conteudo">
+
+  <!-- capa ------------------------------------------------------------ -->
+  <section class="capa" id="capa">
+    <div class="capa-texto">
+      <p class="rotulo">Registro de manutenção · atualizado em 11/12/2026</p>
+      <h1>Solo Mangás</h1>
+      <p class="capa-frase">Leitor de mangás em português para Windows e Android, com quatorze fontes e histórico local.</p>
+
+      <p class="dados">
+        <span>v2.13.3</span><span>83.926.341 B</span><span>Windows 10/11 · x64</span><span>Android 7.0+</span><span>MIT</span>
+      </p>
+
+      <div class="capa-acoes">
+        <a class="botao botao-primario" href="https://github.com/flugel0706/solo-mangas/releases/download/v2.13.3/Solo-Mangas-2.13.3.exe" download>
+          Windows
+          <span class="botao-nota">.exe · 83,9 MB</span>
+        </a>
+        <a class="botao botao-secundario" href="https://github.com/flugel0706/solo-mangas/releases/download/android-1.3.1/Solo-Mangas-1.3.1-android.apk" download>
+          Android
+          <span class="botao-nota">.apk · 3,86 MB</span>
+        </a>
+      </div>
+
+      <p class="capa-nota">Sem instalador no PC: um executável único, portátil. O APK instala por cima e preserva favoritos, histórico e posições.</p>
+    </div>
+
+    <figure class="capa-figura">
+      <button class="captura" type="button" data-shot
+              data-full="assets/screenshots/home.png"
+              data-titulo="Início"
+              data-legenda="Tela inicial da 2.11.0 no tema Azul marinho. Destaque da Suki Mangás e a faixa Continuar lendo.">
+        <img src="assets/screenshots/home.png" width="1366" height="768" alt="Tela inicial do Solo Mangás 2.11.0, tema Azul marinho, com marina noturna ao fundo.">
+      </button>
+      <figcaption>
+        <span class="fig-num">Fig. 1</span>
+        Início, 2.11.0. Captura de 04/12/2026 · 1366 × 768.
+      </figcaption>
+    </figure>
+  </section>
+
+  <!-- 001 fontes ------------------------------------------------------- -->
+  <section class="entrada" id="fontes" data-reveal>
+    <header class="entrada-topo">
+      <p class="entrada-num">001</p>
+      <h2>Fontes</h2>
+      <p class="entrada-data">verificado em 09/12/2026</p>
+    </header>
+
+    <div class="entrada-corpo fontes-corpo">
+      <div class="fontes-principal">
+        <p class="entrada-lead">Quatorze adaptadores atrás do mesmo contrato. Oito entram na lista; seis só aparecem com o modo +18 ligado, como no app. Na medição de 09/12/2026, <strong>quatorze responderam</strong> — treze com dados e o RebManga só acima de 40 s.</p>
+
+        <div class="fontes-barra">
+          <label class="chave" for="filtro-18">
+            <input type="checkbox" id="filtro-18" role="switch">
+            <span class="chave-trilho" aria-hidden="true"><span class="chave-marca"></span></span>
+            <span class="chave-texto">Mostrar fontes +18</span>
+          </label>
+          <p class="contador" aria-live="polite"><span id="contador-visiveis">8</span> de 14 visíveis</p>
+        </div>
+
+        <div class="tabela-area">
+          <table class="tabela fontes-tabela">
+            <caption class="oculto">Estado das quatorze fontes em 9 de dezembro de 2026</caption>
+            <thead>
+              <tr>
+                <th scope="col" class="col-num">#</th>
+                <th scope="col">Fonte</th>
+                <th scope="col">Tipo</th>
+                <th scope="col" class="col-acesso">Acesso</th>
+                <th scope="col">Estado</th>
+                <th scope="col" class="col-obs">Observação</th>
+              </tr>
+            </thead>
+            <tbody id="corpo-fontes">
+              <tr>
+                <td class="col-num">01</td>
+                <td class="col-nome"><strong>Mangeek</strong></td>
+                <td>livre</td>
+                <td class="col-acesso">API JSON assinada</td>
+                <td><span class="estado ok">ok</span></td>
+                <td class="col-obs">Voltou em 09/12/2026: a API responde em <code>http://</code>, e a rota só entrega dado quando vai assinada com <code>nonce</code> + <code>md5</code>. 126.249 B de home em ~520 ms; ficha com 1.055 capítulos. 2,1 s no catálogo — a fonte de API mais rápida do dia.</td>
+              </tr>
+              <tr>
+                <td class="col-num">02</td>
+                <td class="col-nome"><strong>Better Mangá</strong></td>
+                <td>livre</td>
+                <td class="col-acesso">API JSON aberta</td>
+                <td><span class="estado ok">ok</span></td>
+                <td class="col-obs">1.030 obras e as próprias rotas publicadas em <code>/api/rotas</code>. 4,4 s para 27 obras em 09/12/2026.</td>
+              </tr>
+              <tr>
+                <td class="col-num">03</td>
+                <td class="col-nome"><strong>Manhastro</strong></td>
+                <td>livre</td>
+                <td class="col-acesso">público</td>
+                <td><span class="estado ok">ok</span></td>
+                <td class="col-obs">API JSON; escopo <code>/adulta</code> no modo +18. 46 gêneros com obra; 6,0 s nesta medição, 0,58 s com a janela de limite livre.</td>
+              </tr>
+              <tr>
+                <td class="col-num">04</td>
+                <td class="col-nome"><strong>MangaDex</strong></td>
+                <td>livre</td>
+                <td class="col-acesso">público</td>
+                <td><span class="estado ok">ok</span></td>
+                <td class="col-obs">Só capítulos em <code>pt-br</code>; ≈230 ms entre requisições, 3 tentativas em 429/5xx. A API entrega um desafio Cloudflare a cliente comum; o app fala TLS próprio.</td>
+              </tr>
+              <tr>
+                <td class="col-num">05</td>
+                <td class="col-nome"><strong>MangaFlix</strong></td>
+                <td>livre</td>
+                <td class="col-acesso">público</td>
+                <td><span class="estado ok">ok</span></td>
+                <td class="col-obs">Categorias adultas ficam escondidas até o modo +18 ligar.</td>
+              </tr>
+              <tr>
+                <td class="col-num">06</td>
+                <td class="col-nome"><strong>MangaLivre</strong></td>
+                <td>livre</td>
+                <td class="col-acesso">público</td>
+                <td><span class="estado ok">ok</span></td>
+                <td class="col-obs">Capítulos em lotes de 30 pelo REST do tema. 0,61 s em 09/12/2026.</td>
+              </tr>
+              <tr>
+                <td class="col-num">07</td>
+                <td class="col-nome"><strong>GoMangas</strong></td>
+                <td>livre</td>
+                <td class="col-acesso">público</td>
+                <td><span class="estado ok">ok</span></td>
+                <td class="col-obs">Serve a maior variante até 1080 px para gastar menos banda.</td>
+              </tr>
+              <tr>
+                <td class="col-num">08</td>
+                <td class="col-nome"><strong>RebManga</strong></td>
+                <td>livre</td>
+                <td class="col-acesso">público</td>
+                <td><span class="estado lento">lento</span></td>
+                <td class="col-obs">Passou de 40 s no catálogo em 09/12/2026 e o banco de provas cortou a medição — é a fonte lenta que o app já anuncia. Nonce público reaproveitado por 8 minutos.</td>
+              </tr>
+
+              <tr class="linha-18" data-adulto="1">
+                <td class="col-num">09</td>
+                <td class="col-nome"><strong>Hanami Heaven</strong></td>
+                <td>+18</td>
+                <td class="col-acesso">público</td>
+                <td><span class="estado ok">ok</span></td>
+                <td class="col-obs">Madara/WordPress com DNS real em 09/12/2026: 93 capítulos na ficha. Catálogo entre 1,9 s e 7,6 s na mesma tarde.</td>
+              </tr>
+              <tr class="linha-18" data-adulto="1">
+                <td class="col-num">10</td>
+                <td class="col-nome"><strong>HQ Brasa</strong></td>
+                <td>+18</td>
+                <td class="col-acesso">público</td>
+                <td><span class="estado ok">ok</span></td>
+                <td class="col-obs">HQs brasileiras em CDN próprio, sem exigir Referer.</td>
+              </tr>
+              <tr class="linha-18" data-adulto="1">
+                <td class="col-num">11</td>
+                <td class="col-nome"><strong>Melhor Hentai</strong></td>
+                <td>+18</td>
+                <td class="col-acesso">público</td>
+                <td><span class="estado ok">ok</span></td>
+                <td class="col-obs">Obra única: todas as páginas ficam na própria página.</td>
+              </tr>
+              <tr class="linha-18" data-adulto="1">
+                <td class="col-num">12</td>
+                <td class="col-nome"><strong>Tia Manhwa</strong></td>
+                <td>+18</td>
+                <td class="col-acesso">público</td>
+                <td><span class="estado ok">ok</span></td>
+                <td class="col-obs">Madara/WordPress, 0,88 s em 09/12/2026. O dedupe corrigiu 19 repetidas em 47 na paginação.</td>
+              </tr>
+              <tr class="linha-18" data-adulto="1">
+                <td class="col-num">13</td>
+                <td class="col-nome"><strong>HQ Desejo</strong></td>
+                <td>+18</td>
+                <td class="col-acesso">público</td>
+                <td><span class="estado ok">ok</span></td>
+                <td class="col-obs">História única, sempre um capítulo; pranchas no CDN estático. 0,51 s em 09/12/2026 — a mais rápida do dia.</td>
+              </tr>
+              <tr class="linha-18" data-adulto="1">
+                <td class="col-num">14</td>
+                <td class="col-nome"><strong>MangaDex +18</strong></td>
+                <td>+18</td>
+                <td class="col-acesso">público</td>
+                <td><span class="estado ok">ok</span></td>
+                <td class="col-obs">Mesmo adaptador do MangaDex, com escopo adulto: 28 obras, 45 capítulos e 19 páginas em 2,0 s de catálogo.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p class="legenda-tabela">
+          <span class="estado ok">ok</span> respondeu no teste ·
+          <span class="estado lento">lento</span> respondeu acima de 10 s ·
+          nenhuma das quatorze ficou fora do ar em 09/12/2026.
+        </p>
+      </div>
+
+      <aside class="margem">
+        <p class="nota-margem"><strong>Uma saiu, uma voltou.</strong> O Mangeek tinha saído na 2.12.0 por uma medição errada minha: testei <code>https://</code> (porta 443 fechada) e a rota sem assinatura, que devolve 404. Com o <code>nonce</code> que o app já gerava, a API responde — ele voltou em 01 na 2.12.2. O Suki continua fora: em 09/12/2026 não atendeu nem o catálogo.</p>
+        <p class="nota-margem"><strong>Uma conta, opcional.</strong> O Mangeek é a única fonte com login Google e sincronização entre aparelhos, então o botão <em>Conta</em> voltou a ser montado. Sem entrar, catálogo, busca, ficha e leitura funcionam; favoritos, histórico e posições ficam no <code>store.json</code>.</p>
+        <p class="nota-margem"><strong>Sobre o DNS.</strong> Hanami, Tia Manhwa e HQ Desejo responderam 200 com DNS real em 09/12/2026. O bloqueio de 30/11 era da rede daquele dia, não das fontes — a tabela antiga acusava os três por engano.</p>
+        <p class="nota-margem"><strong>Como o estado é medido.</strong> <code>tests/SourceBench --completo</code> em 09/12/2026: catálogo, ficha, capítulos e páginas de cada adaptador, com limite de 40 s por passo e sem cache. A saída bruta ficou em <code>docs/medicao-fontes-2026-12-09.txt</code>.</p>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 002 universos ---------------------------------------------------- -->
+  <section class="entrada" id="universos" data-reveal>
+    <header class="entrada-topo">
+      <p class="entrada-num">002</p>
+      <h2>Universos</h2>
+      <p class="entrada-data">entrada da 2.11.0 · 04/12/2026 · descoberta automática na 2.13.0 · universos da biblioteca na 2.13.1 · busca sob demanda na 2.13.2 · cartão recolhível na 2.13.3</p>
+    </header>
+
+    <div class="entrada-corpo universos-corpo">
+      <div class="universos-texto">
+        <p class="entrada-lead">Obras de uma mesma franquia ligadas por relação, sem criar um segundo catálogo. A obra continua sendo a mesma da biblioteca: capítulos, lidos, favoritos e histórico não são copiados.</p>
+
+        <p class="nota-margem nota-inline"><strong>Descoberta automática (2.13.0 a 2.13.3).</strong> O app só liga duas obras quando uma das duas provas fecha: o <strong>título</strong> (raiz + marcador — <em>Season 2</em>, <em>(Novel)</em>, <em>Gaiden</em>) ou a <strong>aresta tipada do grafo da MangaDex</strong> (<code>sequel</code>, <code>prequel</code>, <code>spin_off</code>, <code>side_story</code>, <code>adaptation</code>, <code>main_story</code>). Mesmo autor, nome parecido e obra vizinha não bastam. A tela <strong>Universos</strong> varre favoritos e histórico sozinha e monta os universos com selo <strong>AUTO</strong>; a seção <strong>MESMO UNIVERSO</strong> só consulta quando você clica em <strong>Procurar outras obras</strong> (universo já conhecido aparece sem rede) e nunca some — ela diz <em>procurando</em>, <em>nenhuma outra obra desta franquia nas fontes consultadas</em> (com a lista de fontes) ou <em>falhou</em>, com <strong>Verificar de novo</strong>. A correção de relação feita por você vence a inferência, e universo manual nunca é editado.</p>
+
+        <h3 class="sub">Relações</h3>
+        <ul class="relacoes">
+          <li><span class="rel-selo">principal</span> a âncora do conjunto, marcada com ★</li>
+          <li><span class="rel-selo">sequência</span> continua a história principal</li>
+          <li><span class="rel-selo">prequel</span> vem antes, mesmo lançada depois</li>
+          <li><span class="rel-selo">spin-off</span> mesmo mundo, outro foco</li>
+          <li><span class="rel-selo">paralela</span> história lateral</li>
+          <li><span class="rel-selo">alternativa</span> outra versão da mesma obra</li>
+          <li><span class="rel-selo">adaptação</span> outra mídia ou formato</li>
+          <li><span class="rel-selo">extra</span> bônus, one-shot, especial</li>
+        </ul>
+
+        <h3 class="sub">Quatro ordens, independentes</h3>
+        <ol class="ordens">
+          <li><strong>Lançamento</strong><span>a data original de publicação</span></li>
+          <li><strong>Cronológica</strong><span>a ordem dos acontecimentos dentro da história</span></li>
+          <li><strong>Recomendada</strong><span>a ordem que você indica para quem começa</span></li>
+          <li><strong>Personalizada</strong><span>ordem livre, com ↑ ↓ e numeração refeita</span></li>
+        </ol>
+
+        <p class="nota-margem nota-inline">A cronologia pode começar numa prequel — por isso a obra principal não é forçada ao topo. Uma obra pode participar de vários conjuntos mantendo um único progresso.</p>
+      </div>
+
+      <figure class="universos-figura">
+        <div class="figura-chamadas">
+          <button class="captura" type="button" data-shot
+                  data-full="assets/screenshots/universos.png"
+                  data-titulo="Universos — Blue Lock"
+                  data-legenda="Página da franquia com quatro obras e quatro relações, criada em 20/11/2026.">
+            <img src="assets/screenshots/universos.png" width="1366" height="768" alt="Página do universo Blue Lock no app 2.11.0, com banner, descrição, abas de ordem e a lista de obras relacionadas.">
+          </button>
+          <span class="chamada" style="left:34%;top:33%" aria-hidden="true">1</span>
+          <span class="chamada" style="left:30%;top:53%" aria-hidden="true">2</span>
+          <span class="chamada" style="left:40%;top:69%" aria-hidden="true">3</span>
+          <span class="chamada" style="left:77%;top:53%" aria-hidden="true">4</span>
+        </div>
+        <figcaption>
+          <span class="fig-num">Fig. 2</span>
+          <ol class="chamadas-legenda">
+            <li>Banner, nome e a contagem: 4 obras, 4 relações, criado em 20/11/2026.</li>
+            <li>As quatro ordens. A troca é imediata e não altera o lançamento.</li>
+            <li>Selo de relação em cada obra; ★ marca a principal.</li>
+            <li>Adicionar obras busca nos favoritos e no histórico, com busca por título.</li>
+          </ol>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 003 leitor ------------------------------------------------------- -->
+  <section class="entrada" id="leitor" data-reveal>
+    <header class="entrada-topo">
+      <p class="entrada-num">003</p>
+      <h2>Leitor</h2>
+      <p class="entrada-data">páginas decodificadas em C#</p>
+    </header>
+
+    <div class="entrada-corpo leitor-corpo">
+      <div class="leitor-controles">
+        <p class="entrada-lead">Rolagem contínua ou página a página, com a largura da página ajustável. As imagens são decodificadas por <code>Magick.NET-Q8-x64</code>; o leitor desenha as páginas em WPF, sem navegador embutido no meio.</p>
+
+        <div class="controle">
+          <label for="largura">Largura da página</label>
+          <input type="range" id="largura" min="45" max="100" value="86" step="1">
+          <output id="largura-saida" for="largura">86%</output>
+        </div>
+
+        <h3 class="sub">Atalhos no leitor</h3>
+        <ul class="keycaps">
+          <li><kbd>F11</kbd><span>tela cheia</span></li>
+          <li><kbd>Esc</kbd><span>sai da tela cheia, fecha a gaveta, volta</span></li>
+          <li><kbd>C</kbd><span>gaveta de capítulos</span></li>
+          <li><kbd>M</kbd><span>contínuo ↔ página a página</span></li>
+          <li><kbd>←</kbd><kbd>→</kbd><span>página anterior e próxima</span></li>
+          <li><kbd>PgDn</kbd><kbd>Espaço</kbd><span>avança 0,88 de tela</span></li>
+          <li><kbd>PgUp</kbd><span>volta 0,88 de tela</span></li>
+          <li><kbd>Home</kbd><kbd>End</kbd><span>início e fim do capítulo</span></li>
+        </ul>
+
+        <h3 class="sub">Na janela</h3>
+        <ul class="keycaps">
+          <li><kbd>Ctrl</kbd><kbd>F</kbd><span>catálogo com a busca focada</span></li>
+          <li><kbd>Ctrl</kbd><kbd>H</kbd><span>histórico</span></li>
+          <li><kbd>Ctrl</kbd><kbd>,</kbd><span>configurações</span></li>
+          <li><kbd>Alt</kbd><kbd>←</kbd><span>voltar</span></li>
+        </ul>
+      </div>
+
+      <figure class="leitor-figura">
+        <div class="leitor-moldura" id="leitor-moldura">
+          <button class="captura" type="button" data-shot
+                  data-full="assets/screenshots/leitor.png"
+                  data-titulo="Leitor"
+                  data-legenda="Leitura contínua no capítulo, com a barra de progresso na base.">
+            <img src="assets/screenshots/leitor.png" width="1366" height="768" alt="Leitor do Solo Mangás exibindo uma página de mangá com a barra de progresso na base.">
+          </button>
+        </div>
+        <figcaption>
+          <span class="fig-num">Fig. 3</span>
+          O slider acima muda a largura desta figura, do mesmo jeito que muda a coluna de leitura no app.
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 004 instalação --------------------------------------------------- -->
+  <section class="entrada" id="instalar" data-reveal>
+    <header class="entrada-topo">
+      <p class="entrada-num">004</p>
+      <h2>Instalação</h2>
+      <p class="entrada-data">dois caminhos, quatro passos cada</p>
+    </header>
+
+    <div class="entrada-corpo">
+      <p class="entrada-lead">Cada passo traz o resultado esperado, não uma promessa. Se o resultado não aparecer, a pergunta correspondente está na entrada 006.</p>
+
+      <div class="instalar-grade">
+        <article class="instalar-coluna">
+          <h3 class="sub">Windows 10/11 · x64</h3>
+          <ol class="passos">
+            <li>
+              <span class="passo-num">1</span>
+              <p>Baixe <code>Solo-Mangas-2.13.3.exe</code> (83.926.341 bytes).</p>
+              <p class="resultado">Resultado: o arquivo tem exatamente esse tamanho e o SHA-256 da entrada 005.</p>
+            </li>
+            <li>
+              <span class="passo-num">2</span>
+              <p>Execute o arquivo. Não há instalador nem pasta em <code>Program Files</code>.</p>
+              <p class="resultado">Resultado: a janela do app abre e a barra lateral mostra sete fontes.</p>
+            </li>
+            <li>
+              <span class="passo-num">3</span>
+              <p>Se o SmartScreen aparecer, clique em <em>Mais informações</em> e depois em <em>Executar assim mesmo</em>.</p>
+              <p class="resultado">Resultado: o app abre. O executável não tem certificado comercial pago — a integridade é conferida pelo SHA-256.</p>
+              <span class="selo">sem certificado comercial</span>
+            </li>
+            <li>
+              <span class="passo-num">4</span>
+              <p>Escolha uma fonte e abra uma obra. O catálogo da fonte é baixado uma vez e reaproveitado por 5 minutos.</p>
+              <p class="resultado">Resultado: a capa aparece e o botão <em>Atualizar</em> ignora o cache.</p>
+            </li>
+          </ol>
+        </article>
+
+        <article class="instalar-coluna">
+          <h3 class="sub">Android 7.0+ · universal</h3>
+          <ol class="passos">
+            <li>
+              <span class="passo-num">1</span>
+              <p>Baixe <code>Solo-Mangas-1.3.1-android.apk</code> (3.856.182 bytes).</p>
+              <p class="resultado">Resultado: o SHA-256 bate com o da entrada 005.</p>
+            </li>
+            <li>
+              <span class="passo-num">2</span>
+              <p>Permita a instalação de fontes desconhecidas para o navegador ou gerenciador de arquivos que abriu o APK.</p>
+              <p class="resultado">Resultado: o Android mostra o instalador do pacote <code>br.com.solomangas</code>.</p>
+            </li>
+            <li>
+              <span class="passo-num">3</span>
+              <p>Instale por cima da versão anterior, sem desinstalar.</p>
+              <p class="resultado">Resultado: favoritos, histórico, progresso e posições continuam lá.</p>
+              <span class="selo">dados preservados</span>
+            </li>
+            <li>
+              <span class="passo-num">4</span>
+              <p>Abra o app e ligue o modo +18 em Configurações se quiser as seis fontes adultas.</p>
+              <p class="resultado">Resultado: a lista lateral passa de oito para quatorze fontes.</p>
+            </li>
+          </ol>
+        </article>
+      </div>
+
+      <div class="ficha">
+        <div class="ficha-linha"><span>Requisito no PC</span><strong>Windows 10 ou 11, x64, .NET 8 embutido</strong></div>
+        <div class="ficha-linha"><span>Requisito no Android</span><strong>7.0 ou mais novo, qualquer ABI</strong></div>
+        <div class="ficha-linha"><span>Conta</span><strong>nenhuma fonte pede login; os dados ficam no computador</strong></div>
+        <div class="ficha-linha"><span>Onde ficam os dados</span><strong><code>store.json</code> local, gravação atômica com backup</strong></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 005 atualizações ------------------------------------------------- -->
+  <section class="entrada" id="atualizacoes" data-reveal>
+    <header class="entrada-topo">
+      <p class="entrada-num">005</p>
+      <h2>Atualizações</h2>
+      <p class="entrada-data">artefatos e registro de versões</p>
+    </header>
+
+    <div class="entrada-corpo">
+      <h3 class="sub">Artefatos publicados</h3>
+      <div class="tabela-area">
+        <table class="tabela artefatos">
+          <caption class="oculto">Arquivos publicados, tamanho e SHA-256</caption>
+          <thead>
+            <tr>
+              <th scope="col">Plataforma</th>
+              <th scope="col">Arquivo</th>
+              <th scope="col">Tamanho</th>
+              <th scope="col">SHA-256</th>
+              <th scope="col"><span class="oculto">Copiar</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Windows</td>
+              <td><code>Solo-Mangas-2.13.3.exe</code></td>
+              <td class="num">83.926.341 B</td>
+              <td><code class="hash">9C75317104E1E03C0DC8276086189668329A45D577AADC3FB95C7EA985F24DAC</code></td>
+              <td><button class="copiar" type="button" data-copy="9C75317104E1E03C0DC8276086189668329A45D577AADC3FB95C7EA985F24DAC">Copiar</button></td>
+            </tr>
+            <tr>
+              <td>Android</td>
+              <td><code>Solo-Mangas-1.3.1-android.apk</code></td>
+              <td class="num">3.856.182 B</td>
+              <td><code class="hash">86C7138BE84EF4FE5D42DC6DD3545FE6FDA4F3BBF78F4EC605FF2C094A52B305</code></td>
+              <td><button class="copiar" type="button" data-copy="86C7138BE84EF4FE5D42DC6DD3545FE6FDA4F3BBF78F4EC605FF2C094A52B305">Copiar</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="acoes-linha">
+        <a class="botao botao-primario" href="https://github.com/flugel0706/solo-mangas/releases/download/v2.13.3/Solo-Mangas-2.13.3.exe" download>Baixar o executável</a>
+        <a class="botao botao-secundario" href="https://github.com/flugel0706/solo-mangas/releases/download/android-1.3.1/Solo-Mangas-1.3.1-android.apk" download>Baixar o APK</a>
+        <a class="link-seta" href="https://github.com/flugel0706/solo-mangas/releases">Todas as releases →</a>
+      </div>
+
+      <h3 class="sub">Registro de versões</h3>
+      <ol class="registro">
+        <li>
+          <div class="registro-cabeca">
+            <h4>2.13.3</h4>
+            <span class="registro-data">11/12/2026</span>
+          </div>
+          <p class="registro-titulo">Cartão do universo recolhível e <code>--selftest</code> honesto</p>
+          <ul>
+            <li>O cartão <strong>MESMO UNIVERSO</strong> agora vem <strong>depois</strong> dos botões de leitura e abre <strong>recolhido</strong> quando o universo é grande. O caso real: <strong>Batman (1940)</strong> com <strong>149 obras</strong> montava a lista inteira acima das ações e obrigava a rolar para chegar em <em>Continuar leitura</em>.</li>
+            <li>Até 6 obras abre expandido; acima disso, uma linha com a contagem (<em>149 obras · 2 fontes · MangaDex</em>) e o botão <strong>Mostrar</strong>. O botão alterna <strong>Mostrar</strong>/<strong>Recolher</strong> e vence o automático pelo resto da visita; as linhas das obras só são construídas com o cartão aberto.</li>
+            <li>O <code>--selftest</code> rodava depois da instância única: com o app aberto, entregava a mensagem à instância viva e saía com código <strong>0 sem testar nada</strong>. Agora é detectado antes da instância e roda ao lado do app.</li>
+          </ul>
+          <p class="registro-prova">Provado: antes/depois ao vivo com a 2.13.2 aberta — a 2.13.2 saiu <strong>0 em 1,9 s sem relatório</strong> (falso verde) e a 2.13.3 saiu <strong>0 em 6,5 s com 12 PASS</strong> e <em>TODAS AS TELAS MONTARAM</em>, sem tocar na instância aberta · caso 149 obras recolhido (<code>universo-recolhido.png</code>) e aberto ao pedir (<code>universo-149.png</code>) no <code>LayoutShot</code> · <code>UniverseTest</code> 68/68 · <code>KeyProbe</code> <code>TECLADO OK</code> · build 0 avisos · executável 83.926.341 bytes, SHA-256 <code>9c753171…4dac</code>.</p>
+        </li>
+        <li>
+          <div class="registro-cabeca">
+            <h4>2.13.2</h4>
+            <span class="registro-data">11/12/2026</span>
+          </div>
+          <p class="registro-titulo">Busca do universo sob demanda e atalho do leitor corrigido</p>
+          <ul>
+            <li>A seção <strong>MESMO UNIVERSO</strong> não dispara mais nada ao abrir a obra: ela abre ociosa, com o botão <strong>Procurar outras obras</strong>, e só consulta fonte e MangaDex quando você clica. Universo já conhecido (varredura da tela Universos ou busca anterior) aparece na hora, sem rede.</li>
+            <li>O atalho do leitor parava preso na janela depois de sair do capítulo — <code>M</code> digitado numa busca virava <em>"Modo webtoon: rolagem contínua"</em>. Agora o handler é solto no <code>Unloaded</code> pela referência guardada, o leitor fora da tela não responde a tecla nenhuma e, com foco em campo de texto, <code>C</code>, <code>M</code>, setas e espaço pertencem ao texto.</li>
+          </ul>
+          <p class="registro-prova">Provado: <code>KeyProbe</code> com WPF real — handler preso no attach, solto no unload, <code>M</code> alterna no leitor e não faz nada fora dele nem digitando — <code>TECLADO OK</code> · <code>LayoutShot</code> com o estado ocioso (<code>universo-idle.png</code>) e o estado procurando · <code>UniverseTest</code> 68/68 · <code>--selftest</code> 12 telas (exit 0) · build 0 avisos · executável 83.926.118 bytes, SHA-256 <code>46860eaf…13</code>.</p>
+        </li>
+        <li>
+          <div class="registro-cabeca">
+            <h4>2.13.1</h4>
+            <span class="registro-data">11/12/2026</span>
+          </div>
+          <p class="registro-titulo">Universos automáticos na biblioteca e estado honesto na obra</p>
+          <ul>
+            <li>A tela <strong>Universos</strong> varre favoritos e histórico sozinha (só fontes que ainda existem no app), mostra o progresso e cria os universos com selo <strong>AUTO</strong> — sem adicionar obra por obra. O resultado vale 6 h ou até <strong>Procurar agora</strong>.</li>
+            <li>A seção <strong>MESMO UNIVERSO</strong> não some mais: enquanto procura, mostra o aviso; sem irmãs, diz <em>"Nenhuma outra obra desta franquia nas fontes consultadas"</em> e lista as fontes; se falhar, oferece <strong>Verificar de novo</strong>.</li>
+            <li>A semente é procurada pelo título completo, pelo conteúdo dos parênteses, pelo título alternativo e pela raiz; o parênteses também conta como alias, então a cópia em outra fonte não vira uma segunda obra. Rótulos genéricos não geram semente falsa.</li>
+          </ul>
+          <p class="registro-prova">Provado: <code>UniverseTest</code> 68/68 · <code>LayoutShot</code> com os três estados da tela Universos e os três da seção · UI de ponta a ponta com o <code>store.json</code> real: 7 obras abertas, 1 universo automático (<em>Overgeared</em>), 0 erros · <code>--selftest</code> 12 telas (exit 0) · build 0 avisos · executável 83.925.175 bytes, SHA-256 <code>7cdc3ca7…01</code>.</p>
+        </li>
+        <li>
+          <div class="registro-cabeca">
+            <h4>2.13.0</h4>
+            <span class="registro-data">10/12/2026</span>
+          </div>
+          <p class="registro-titulo">Universo com prova dupla: título e grafo da MangaDex</p>
+          <ul>
+            <li>Duas provas independentes: as <strong>regras de título</strong> (raiz + marcador, com confiança declarada) e as <strong>arestas tipadas do grafo da MangaDex</strong> — <code>sequel</code>, <code>prequel</code>, <code>spin_off</code>, <code>side_story</code>, <code>alternate_version</code>, <code>adaptation</code>, <code>main_story</code>. A relação chega classificada: sequência, prequel, spin-off, paralela, alternativa, adaptação.</li>
+            <li>Mesmo autor ou nome parecido <strong>nunca associa sozinho</strong>; doujinshi e fan work ficam fora. Sem prova, o universo não existe e a seção MESMO UNIVERSO não aparece.</li>
+            <li>Três requisições por universo (semente, primeiro lote e segundo lote), com 250 ms entre chamadas e cache de 10 minutos — não uma por obra. A principal é a obra com o título raiz; a aba <em>Lançamento</em> já vem pelo ano.</li>
+            <li>A correção de relação feita por você vence a inferência e não é desfeita ao reabrir; o universo manual fica intocado; a segunda abertura não duplica. Corrigido o <code>SetMainWork</code>, que alternava a principal a cada junção.</li>
+          </ul>
+          <p class="registro-prova">Provado: <code>UniverseTest</code> 63/63 (25 regras de título, 17 do resolver, 13 do store, 8 da MangaDex viva) — ao vivo, a semente devolveu 4 obras: Ragnarok <code>sequel</code>, Arise <code>side_story</code>, Book Version <code>alternate_version</code>, e a Novel entrou pela regra de título (adaptação, 65); Tower of God com 2 obras; "Berserk of Gluttony" sem aresta para "Berserk" · build 0 avisos · <code>--selftest</code> 12 telas (exit 0) · executável 83.919.829 bytes.</p>
+        </li>
+        <li>
+          <div class="registro-cabeca">
+            <h4>2.12.4</h4>
+            <span class="registro-data">09/12/2026</span>
+          </div>
+          <p class="registro-titulo">Universo descoberto pelo app — em qualquer fonte</p>
+          <ul>
+            <li>Ao abrir a obra, o app tira a raiz do título, busca a franquia <strong>na fonte da própria obra</strong> e mostra a seção <strong>MESMO UNIVERSO</strong> com capa, estado e contagem.</li>
+            <li>As obras irmãs entram sozinhas num universo automático — ninguém caça nem adiciona obra por obra. Segunda abertura não duplica; obra nova da franquia entra sozinha; universo manual de mesmo nome nunca é editado.</li>
+            <li>Vale para as <strong>14 fontes</strong>: o localizador usa <code>CatalogAsync(Q)</code>, não código de Mangeek. Medido ao vivo com "Solo Leveling": Mangeek 3 irmãs, MangaDex 2 (pelo título alternativo), Better Mangá, MangaLivre, GoMangás e Manhastro 1 cada.</li>
+            <li>O índice ganhou superfície: cartão com fundo <code>Panel</code>, borda e <strong>fio de 1 px entre capítulos</strong>, faixas de 100 em <code>Panel3</code>. As linhas não se dissolvem mais no fundo.</li>
+            <li>Limite declarado: a ficha do Mangeek não tem autor; o agrupamento é por título/franquia (e título alternativo), o denominador comum das 14 fontes.</li>
+          </ul>
+          <p class="registro-prova">Provado: <code>UniverseTest</code> 19/19 (11 regras de título, 7 fontes vivas, 7 de junção), <code>LayoutShot</code> com 3/3 irmãs desenhadas, build 0 avisos · <code>--selftest</code> 12 telas (exit 0).</p>
+        </li>
+        <li>
+          <div class="registro-cabeca">
+            <h4>2.12.3</h4>
+            <span class="registro-data">09/12/2026</span>
+          </div>
+          <p class="registro-titulo">O índice de capítulos vira lista de leitura</p>
+          <ul>
+            <li>Cada capítulo era um botão de 156 px de largura mínima, todos iguais: numa obra de 454 capítulos, 454 caixas sem hierarquia. Agora é uma linha por capítulo — número em corpo 17,5 com dígitos tabulares, título sem o "Capítulo N" repetido, data à direita e estado por cor.</li>
+            <li><strong>Faixa a cada 100 capítulos</strong> com o resumo da centena: <code>401 — 500 · 20 novos · 54 não lidos</code>.</li>
+            <li><strong>Trilho de acento de 3 px</strong> e fundo de acento no capítulo onde a leitura parou, com selo AQUI. Um por tela.</li>
+            <li>Sem parede de selos: 55 capítulos novos marcados um a um viravam 55 caixinhas vermelhas. O número ficou em acento e a contagem subiu para a cabeça da faixa.</li>
+            <li>Corrigido: o capítulo 400 caía na faixa <code>401 — 500</code> (conta usava <code>número / 100</code>). Corrigido também: a tela tinha duas barras de progresso; ficou a que já existia no painel de informações.</li>
+            <li>Lotes de 120 com "Mostrar mais", como antes: obras de 1.055 capítulos continuam abrindo na hora.</li>
+          </ul>
+          <p class="registro-prova">Medido no visual montado: 120 linhas de 46 px, 2 cabeças de faixa, exatamente 1 trilho de acento, capítulo de retomada encontrado. Cor em pixel: lido <code>#C6A2A9</code> (luminância 174), não lido <code>#FFF5F1</code> (248), fundo <code>#0A0204</code> (5). Build sem avisos · <code>--selftest</code> 12 telas (exit 0).</p>
+        </li>
+        <li>
+          <div class="registro-cabeca">
+            <h4>Android 1.3.1</h4>
+            <span class="registro-data">09/12/2026</span>
+          </div>
+          <p class="registro-titulo">Mangeek volta ao APK, em 01</p>
+          <ul>
+            <li>O APK passa a ter as <strong>14 fontes do PC</strong>, na mesma ordem: Mangeek em 01, Better Mangá em 02 e as seis +18 no fim.</li>
+            <li><strong>Mangeek</strong>: a API responde em <code>http://geekstations.com.br/api/v2/pt</code> desde que a rota vá assinada com <code>nonce</code> + <code>md5</code>, como o app original faz. A <code>/home</code> entrega 126.249 B em ~520 ms com 9 categorias, 12 tops, 10 trending, 12 news e 12 em leitura — a home mais barata do app.</li>
+            <li><strong>Ficha</strong>: obra e capítulos na mesma resposta; 1.055 capítulos na obra medida, em 183 ms.</li>
+            <li>Quem tinha <code>suki</code> salvo cai na primeira fonte visível, que agora é o Mangeek; quem tinha <code>mangeek</code> volta a ele.</li>
+          </ul>
+          <p class="registro-prova"><code>versionCode 9</code>, assinado com o mesmo certificado da 1.3.0 (<code>08a739cf…af12c8</code>), instalando por cima sem perder favoritos, histórico e posições.</p>
+        </li>
+        <li>
+          <div class="registro-cabeca">
+            <h4>2.12.2</h4>
+            <span class="registro-data">09/12/2026</span>
+          </div>
+          <p class="registro-titulo">O Mangeek volta: a medição é que estava errada</p>
+          <ul>
+            <li>Eu testava <code>https://</code> (porta 443 fechada) e a rota sem assinatura, que devolve <code>404</code>. O app usa <code>http://</code> e assina cada chamada com <code>nonce</code> + <code>md5("M&lt;" + nonce + "#MANG33K&gt;D")</code>. Com a assinatura, a mesma <code>/home</code> devolve <strong>126.249 B</strong>.</li>
+            <li><strong>Mangeek de volta em 01</strong>; Better Mangá passa a 02.</li>
+            <li><code>SourceBench --completo</code>: catálogo 2.171 ms com 28 obras, ficha 356 ms, 1.055 capítulos, 16 páginas. É a fonte de API mais rápida do dia — o Better marcou 4.389 ms.</li>
+            <li>O botão <strong>Conta</strong> volta a ser montado: o Mangeek é a única fonte com login Google e sincronização entre aparelhos. Sem entrar, catálogo, busca, ficha e leitura funcionam.</li>
+            <li>O <code>SourceBench</code> voltou a medir o Mangeek: um <code>LogStub.cs</code> de 25 linhas supre o <code>Log</code> do app, e o projeto de teste deixa de excluir o adaptador.</li>
+            <li>O Suki continua fora — não atendeu nem o catálogo em 09/12/2026.</li>
+          </ul>
+          <p class="registro-prova">Build sem avisos · <code>--selftest</code> 12 telas (exit 0) · <code>SourceBench --completo --adulto</code>: 14 fontes medidas, RebManga estourando o limite de 40 s como antes.</p>
+        </li>
+        <li>
+          <div class="registro-cabeca">
+            <h4>Android 1.3.0</h4>
+            <span class="registro-data">09/12/2026</span>
+          </div>
+          <p class="registro-titulo">Better Mangá entra no APK, Mangeek e Suki saem</p>
+          <ul>
+            <li>O APK passa a ter as <strong>13 fontes do PC</strong>, na mesma ordem: Better Mangá em 01 e as seis +18 no fim.</li>
+            <li><strong>Better Mangá</strong>: catálogo, busca, formato, ficha com capítulos na mesma resposta e leitor de imagem ou texto. Catálogo com 1.026 obras na consulta de 09/12.</li>
+            <li>Home do Better em seções (Atualizações, Manga, Manhwa, Comic, Novel, Yaoi e Hentai com +18): o catálogo puro é 100% Shoujo nas duas primeiras páginas.</li>
+            <li>Obra +18 do Better lista e abre com o aviso do próprio site — as páginas ficam lá, com conta.</li>
+            <li>Quem tinha <code>mangeek</code> ou <code>suki</code> salvo cai na primeira fonte visível, sem tela de erro.</li>
+          </ul>
+          <p class="registro-prova">Adaptador executado contra a API ao vivo a partir das classes do APK: 27 itens no catálogo, busca com 3 resultados, 10 formatos com obra, ficha de 51 capítulos, 8 páginas no capítulo 1. APK assinado com o certificado de sempre.</p>
+        </li>
+        <li>
+          <div class="registro-cabeca">
+            <h4>2.12.1</h4>
+            <span class="registro-data">09/12/2026</span>
+          </div>
+          <p class="registro-titulo">Filtros de gênero do Better Mangá sem formato vazio</p>
+          <ul>
+            <li>Saem dos chips <strong>Shounen, Seinen e Josei</strong>: o servidor devolve <code>total: 0</code> nesses três e o filtro abria um catálogo vazio.</li>
+            <li>Ficam os 10 formatos com obra: Shoujo (240), Yaoi (61), Yuri (3), Manga (246), Manhwa (108), Manhua (32), Webtoon (7), Comic (185), Novel (39) e Hentai (71).</li>
+            <li>A validação do parâmetro <code>formato</code> usa a mesma lista — nenhum pedido sai com formato sem obra.</li>
+            <li>Nada mais muda: fontes, leitor, universos, atualizador e <code>store.json</code> iguais aos da 2.12.0.</li>
+          </ul>
+          <p class="registro-prova">Contagem por formato conferida contra <code>bettermanga.net/api/obras?formato=…</code> em 09/12/2026; build sem avisos.</p>
+        </li>
+        <li>
+          <div class="registro-cabeca">
+            <h4>2.12.0</h4>
+            <span class="registro-data">09/12/2026</span>
+          </div>
+          <p class="registro-titulo">Better Mangá entra, Mangeek e Suki saem</p>
+          <ul>
+            <li><strong>Better Mangá</strong> assume o primeiro lugar: API JSON aberta, 1.024 obras e as próprias rotas publicadas em <code>/api/rotas</code>.</li>
+            <li>Mangeek e Suki saem do registro depois de caírem; quem tinha um deles salvo cai na primeira fonte visível.</li>
+            <li>Movimento: os cards entram em onda (22 ms por posição, 260 ms de subida) e a troca de página desliza 9 px. Chave em Configurações → Aparência → Movimento.</li>
+            <li>Fonte lenta mostra cronômetro a partir de 0,8 s e oferece <em>Próxima fonte</em> a partir de 4 s.</li>
+            <li>O botão <em>Conta</em> só é montado quando alguma fonte pede login — hoje nenhuma pede.</li>
+          </ul>
+          <p class="registro-prova">Build 0 avisos · <code>--selftest</code> com 12 telas · <code>MotionTest</code> com 13 medidas · <code>SourceLive</code> 7/7 no Better Mangá.</p>
+        </li>
+        <li>
+          <div class="registro-cabeca">
+            <h4>2.11.0</h4>
+            <span class="registro-data">04/12/2026</span>
+          </div>
+          <p class="registro-titulo">Universos, relações e ordem de leitura</p>
+          <ul>
+            <li>Página da franquia com banner, descrição, obra principal e todas as relacionadas.</li>
+            <li>Oito relações tipadas e quatro ordens independentes, com ↑ ↓ na personalizada.</li>
+            <li>Nada é copiado: capítulos, lidos, favoritos e histórico continuam únicos.</li>
+          </ul>
+          <p class="registro-prova">66 asserções no <code>StoreTests</code> · <code>--selftest</code> com 11 telas · build 0 avisos.</p>
+        </li>
+        <li>
+          <div class="registro-cabeca">
+            <h4>2.10.0</h4>
+            <span class="registro-data">04/12/2026</span>
+          </div>
+          <p class="registro-titulo">Novidades nos favoritos, coleções e tema Azul marinho</p>
+          <ul>
+            <li>Selo de capítulos novos na barra lateral, na obra e no capítulo, com varredura em segundo plano.</li>
+            <li>Coleções, filtros com contagem e ordenação em Favoritos e Histórico.</li>
+            <li>Tema Azul marinho com o papel de parede, substituindo o tema anterior.</li>
+          </ul>
+          <p class="registro-prova">27 asserções novas · teste ponta a ponta contra o MangaLivre contou 13 capítulos novos.</p>
+        </li>
+        <li>
+          <div class="registro-cabeca">
+            <h4>2.9.9</h4>
+            <span class="registro-data">30/11/2026</span>
+          </div>
+          <p class="registro-titulo">Manifesto de atualização assinado</p>
+          <ul>
+            <li><code>update.json.sig</code> publicado junto de cada release.</li>
+            <li>Origem padrão no GitHub quando não há URL configurada nem manifesto ao lado do executável.</li>
+            <li>O workflow de CI não publica mais release: ele não tem a chave privada.</li>
+          </ul>
+          <p class="registro-prova">Manifesto de 943 bytes e assinatura de 256 bytes verificados com a chave pública embutida.</p>
+        </li>
+        <li>
+          <div class="registro-cabeca">
+            <h4>2.9.8</h4>
+            <span class="registro-data">30/11/2026</span>
+          </div>
+          <p class="registro-titulo">Repetição de obras e robustez de escrita</p>
+          <ul>
+            <li>Catálogo de cada fonte parou de repetir obra ao clicar em "Carregar mais".</li>
+            <li><code>store.json</code> passou de <code>File.Copy</code> para <code>File.Replace</code> com backup.</li>
+            <li><code>crash.log</code>, circuit breaker de imagens e cache de catálogo de 5 minutos.</li>
+          </ul>
+          <p class="registro-prova"><code>all --deep</code>: 14/14 fontes; paginação 60/0, 81/0, 84/0 e 75/0 únicas/repetidas.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 006 perguntas ---------------------------------------------------- -->
+  <section class="entrada" id="perguntas" data-reveal>
+    <header class="entrada-topo">
+      <p class="entrada-num">006</p>
+      <h2>Perguntas</h2>
+      <p class="entrada-data">seis respostas curtas</p>
+    </header>
+
+    <div class="entrada-corpo">
+      <ol class="perguntas">
+        <li>
+          <p class="pergunta">O site hospeda mangás?</p>
+          <p class="resposta">Não. O app lê catálogos públicos de terceiros e não contorna paywall, login pago ou assinatura. O que fica no seu computador é o <code>store.json</code>, com favoritos, histórico e posições.</p>
+        </li>
+        <li>
+          <p class="pergunta">Por que o Windows avisa que o executável não é confiável?</p>
+          <p class="resposta">Porque ele não tem certificado comercial pago. O SmartScreen trata qualquer binário sem reputação assim. Confira o SHA-256 da entrada 005 antes de executar.</p>
+        </li>
+        <li>
+          <p class="pergunta">Preciso desinstalar a versão antiga no Android?</p>
+          <p class="resposta">Não. A 1.3.1 instala por cima e preserva favoritos, histórico, progresso e posições. O pacote é o mesmo <code>br.com.solomangas</code> desde a primeira versão.</p>
+        </li>
+        <li>
+          <p class="pergunta">Por que uma fonte +18 não abre na minha rede?</p>
+          <p class="resposta">Em 30/11/2026 o DNS desta rede devolvia <code>127.0.0.1</code> para o CDN de três delas; em 09/12/2026 as três responderam 200 com DNS real. Quando o provedor filtra, o bloqueio é da rede e não do app — e as sete fontes livres continuam funcionando.</p>
+        </li>
+        <li>
+          <p class="pergunta">E o Mangeek e o Suki?</p>
+          <p class="resposta"><strong>O Mangeek está no app</strong>, em 01, desde a 2.12.2. Ele chegou a sair na 2.12.0 por uma medição errada minha: eu testei <code>https://</code> e a rota sem a assinatura que o app original gera. A API sempre respondeu em <code>http://</code>, com <code>nonce</code> e <code>md5</code> no caminho — com isso, a home devolve 126 KB. O Suki, não: em 04/12 cifrou as URLs de página e em 09/12 parou de atender até o catálogo. Quem tinha <code>suki</code> salvo cai na primeira fonte visível.</p>
+        </li>
+        <li>
+          <p class="pergunta">O app funciona sem internet?</p>
+          <p class="resposta">O catálogo novo não. O que já foi aberto continua acessível pelo histórico e pelas posições salvas, mas as páginas são buscadas na fonte a cada leitura.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+</main>
+
+<footer class="colofao">
+  <div class="colofao-grade">
+    <div>
+      <img src="assets/marca.png" width="24" height="24" alt="">
+      <p class="colofao-nome">Solo Mangás <span>2.13.3</span></p>
+      <p class="colofao-texto">Leitor nativo de mangás, manhwas e manhuas. Não hospeda conteúdo: lê catálogos públicos de terceiros.</p>
+    </div>
+    <div>
+      <p class="colofao-rotulo">Técnico</p>
+      <p class="colofao-texto">C# · .NET 8 · WPF no Windows. Kotlin no Android. Magick.NET-Q8-x64 decodifica as imagens. Licença MIT.</p>
+    </div>
+    <div>
+      <p class="colofao-rotulo">Registro</p>
+      <p class="colofao-texto">Fontes medidas em 09/12/2026: quatorze responderam, uma delas acima de 10 s. Esta página foi atualizada em 09/12/2026.</p>
+    </div>
+    <div>
+      <p class="colofao-rotulo">Links</p>
+      <ul class="colofao-links">
+        <li><a href="https://github.com/flugel0706/solo-mangas">Repositório</a></li>
+        <li><a href="https://github.com/flugel0706/solo-mangas/releases">Releases</a></li>
+        <li><a href="update.json">update.json</a></li>
+        <li><a href="update-android.json">update-android.json</a></li>
+      </ul>
+    </div>
+  </div>
+  <p class="colofao-fim">Solo Mangás · 2026 · este site não hospeda, distribui nem vende mangás.</p>
+</footer>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lightbox-titulo" aria-hidden="true">
+  <button class="lightbox-fechar" type="button" aria-label="Fechar imagem">
+    <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+  </button>
+  <figure>
+    <img id="lightbox-img" src="" alt="">
+    <figcaption>
+      <h3 id="lightbox-titulo"></h3>
+      <p id="lightbox-legenda"></p>
+    </figcaption>
+  </figure>
+</div>
+
+</body>
+</html>
+
+
+
+
+

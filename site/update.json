@@ -1,7 +1,7 @@
 {
-    "version":  "2.13.2",
-    "url":  "https://github.com/flugel0706/solo-mangas/releases/download/v2.13.2/Solo-Mangas-2.13.2.exe",
-    "sha256":  "46860EAFF26DF8BB748BFF0E4F308388DBED9E9FD58C4995B5C696BF1DA71413",
-    "size":  83926118,
-    "notes":  "2.13.2 - Busca sob demanda e atalho do leitor corrigido\n\nA secao MESMO UNIVERSO nao dispara mais a busca ao abrir a obra: ela aparece com o botao \"Procurar outras obras\" e so consulta fonte e MangaDex quando voce clica. Se a obra ja esta num universo conhecido (varredura da tela Universos ou busca anterior), a lista aparece na hora, sem rede.\n\nCorrigido o atalho do leitor que ficava preso na janela depois de sair do capitulo: M digitado numa busca virava \"Modo webtoon\". Agora o handler e solto no Unloaded pela referencia guardada, o leitor fora da tela nao responde a tecla nenhuma e, com o foco num campo de texto, C/M/setas/espaco pertencem ao texto.\n\nProvas: KeyProbe TECLADO OK, LayoutShot OK (estado ocioso novo), UniverseTest 68/68, selftest 12 telas. Executavel 83.926.118 bytes, SHA-256 46860eaf...1413."
+    "version":  "2.13.3",
+    "url":  "https://github.com/flugel0706/solo-mangas/releases/download/v2.13.3/Solo-Mangas-2.13.3.exe",
+    "sha256":  "9C75317104E1E03C0DC8276086189668329A45D577AADC3FB95C7EA985F24DAC",
+    "size":  83926341,
+    "notes":  "2.13.3 - Cartao do universo recolhivel e selftest honesto\n\nO cartao MESMO UNIVERSO agora vem depois dos botoes de leitura e abre recolhido em universo grande: o caso Batman com 149 obras ocupava a tela e obrigava a rolar para chegar em \"Continuar leitura\". Ate 6 obras abre expandido; acima disso mostra o cabecalho com a contagem e o botao Mostrar, e so constroi as linhas quando voce abre. O botao alterna Mostrar/Recolher pelo resto da visita a obra.\n\nO --selftest deixou de disputar a instancia unica: com o app aberto, ele entregava a mensagem para a instancia viva e saia com codigo 0 sem testar nada. Agora roda ao lado do app e escreve o relatorio.\n\nProvas: caso 149 obras recolhido e aberto no LayoutShot, acoes antes do universo, UniverseTest 68/68, KeyProbe TECLADO OK, selftest 12 telas com o app aberto (antes: exit 0 em 1,9 s sem relatorio). Executavel 83.926.341 bytes, SHA-256 9c753171...4dac."
 }

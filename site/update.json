@@ -1,7 +1,7 @@
 {
-    "version":  "2.13.1",
-    "url":  "https://github.com/flugel0706/solo-mangas/releases/download/v2.13.1/Solo-Mangas-2.13.1.exe",
-    "sha256":  "7CDC3CA729623DD36B6332391BA56DF73CFB97F3A091D0757232C4A05D401D01",
-    "size":  83925175,
-    "notes":  "2.13.1 - Universos automaticos\n\nA tela Universos agora varre favoritos e historico sozinha e monta os universos que existem de fato, sem voce adicionar obra por obra. A pagina da obra nunca mais esconde a secao MESMO UNIVERSO: enquanto procura, mostra \"Procurando outras obras...\"; quando nao ha irma publicada, mostra \"Nenhuma outra obra desta franquia nas fontes consultadas\" e em quais fontes o app olhou; se a rede falhar, oferece Verificar de novo.\n\nA busca da semente agora tenta o titulo completo, o conteudo dos parenteses, o titulo alternativo e a raiz - e o parenteses tambem conta como alias, para a copia em outra fonte nao virar uma segunda obra.\n\nMedido com o store real: 7 obras abertas analisadas, 1 universo automatico (Overgeared), 0 erros. Solo Leveling continua com 4 links e Tower of God com 4. UniverseTest 68/68, LayoutShot OK, selftest 12 telas."
+    "version":  "2.13.2",
+    "url":  "https://github.com/flugel0706/solo-mangas/releases/download/v2.13.2/Solo-Mangas-2.13.2.exe",
+    "sha256":  "46860EAFF26DF8BB748BFF0E4F308388DBED9E9FD58C4995B5C696BF1DA71413",
+    "size":  83926118,
+    "notes":  "2.13.2 - Busca sob demanda e atalho do leitor corrigido\n\nA secao MESMO UNIVERSO nao dispara mais a busca ao abrir a obra: ela aparece com o botao \"Procurar outras obras\" e so consulta fonte e MangaDex quando voce clica. Se a obra ja esta num universo conhecido (varredura da tela Universos ou busca anterior), a lista aparece na hora, sem rede.\n\nCorrigido o atalho do leitor que ficava preso na janela depois de sair do capitulo: M digitado numa busca virava \"Modo webtoon\". Agora o handler e solto no Unloaded pela referencia guardada, o leitor fora da tela nao responde a tecla nenhuma e, com o foco num campo de texto, C/M/setas/espaco pertencem ao texto.\n\nProvas: KeyProbe TECLADO OK, LayoutShot OK (estado ocioso novo), UniverseTest 68/68, selftest 12 telas. Executavel 83.926.118 bytes, SHA-256 46860eaf...1413."
 }

@@ -24,6 +24,13 @@ namespace SoloMangasNative
         private Chapter _activeChapter;
         private int _index;
 
+        /// <summary>
+        /// Janela em que o leitor registrou o teclado. Guardada porque no
+        /// Unloaded a pagina ja saiu da arvore e Window.GetWindow(this) devolve
+        /// null - era por isso que o handler sobrevivia e M virava atalho global.
+        /// </summary>
+        private Window _keyWindow;
+
         private readonly Grid _root;
         private readonly Grid _bar;
         private readonly TextBlock _barTitle;
@@ -314,16 +321,37 @@ namespace SoloMangasNative
             Loaded += (_, _) =>
             {
                 var win = Window.GetWindow(this);
-                if (win != null) win.PreviewKeyDown += OnKeyDown;
+                if (win != null && !ReferenceEquals(win, _keyWindow))
+                {
+                    DetachKeys();
+                    _keyWindow = win;
+                    _keyWindow.PreviewKeyDown += OnKeyDown;
+                }
                 UpdatePageWidths();
                 UpdateNav();
             };
             Unloaded += (_, _) =>
             {
-                var win = Window.GetWindow(this);
-                if (win != null) win.PreviewKeyDown -= OnKeyDown;
+                DetachKeys();
                 if (!_savedOnExit) SavePosition();
             };
+        }
+
+        /// <summary>Solta o teclado da janela guardada no attach.</summary>
+        private void DetachKeys()
+        {
+            if (_keyWindow == null) return;
+            _keyWindow.PreviewKeyDown -= OnKeyDown;
+            _keyWindow = null;
+        }
+
+        /// <summary>Verdadeiro quando o teclado esta num campo de texto.</summary>
+        private static bool IsTypingInText()
+        {
+            var focused = Keyboard.FocusedElement;
+            if (focused is TextBoxBase) return true;
+            if (focused is PasswordBox) return true;
+            return focused is ComboBox combo && combo.IsEditable;
         }
 
         private void UpdateNav()
@@ -1306,6 +1334,14 @@ namespace SoloMangasNative
 
         private void OnKeyDown(object sender, KeyEventArgs e)
         {
+            // Um handler que sobreviveu ao Unloaded respondia por uma pagina que
+            // nao esta mais na tela: M digitado numa busca virava "Modo webtoon".
+            if (!IsLoaded || !IsVisible || Window.GetWindow(this) == null)
+            {
+                DetachKeys();
+                return;
+            }
+
             if (e.Key == Key.F11)
             {
                 _host.ToggleFullscreen();
@@ -1320,6 +1356,10 @@ namespace SoloMangasNative
                 else { Back(); e.Handled = true; }
                 return;
             }
+            // C, M, setas e espaco sao atalhos de leitura. Com o foco num campo
+            // de texto a tecla pertence ao texto, nao ao leitor.
+            if (IsTypingInText()) return;
+
             if (e.Key == Key.C && Keyboard.Modifiers == ModifierKeys.None)
             {
                 ToggleDrawer();

@@ -4,6 +4,32 @@ Todas as mudanças relevantes do Solo Mangás são registradas aqui.
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/)
 e o projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [2.13.2] - 2026-12-11
+
+### Alterado
+- **Busca do universo sob demanda**: abrir uma obra não dispara mais a consulta
+  à fonte e à MangaDex. A seção MESMO UNIVERSO abre ociosa, com o botão
+  **Procurar outras obras**; o clique mostra *"Procurando…"* e consulta.
+- Universo já conhecido (varredura da tela Universos ou busca anterior) aparece
+  na hora, sem rede, lido das coleções do `store.json`.
+
+### Corrigido
+- **Atalho do leitor preso à janela**: o `PreviewKeyDown` era removido no
+  `Unloaded` com `Window.GetWindow(this)`, que já devolvia `null` — o handler
+  sobrevivia e `M` digitado numa busca trocava o modo do leitor. Agora a janela
+  é guardada no attach e solta pela mesma referência.
+- Leitor fora da tela não responde a tecla nenhuma; com foco em campo de texto
+  (`TextBoxBase`, `PasswordBox`, `ComboBox` editável), `C`, `M`, setas e espaço
+  pertencem ao texto.
+
+### Provas
+- `tests/KeyProbe` (novo): attach/detach do handler, `M` no leitor, `M` fora do
+  leitor e `M` digitando — `TECLADO OK`, saída 0.
+- `tests/LayoutShot` com o estado ocioso e o estado *procurando*; `UniverseTest`
+  **68/68**; `--selftest` **12 telas** (exit 0); build **0 avisos**.
+- Executável **83.926.118 bytes**, SHA-256
+  `46860eaff26df8bb748bff0e4f308388dbed9e9fd58c4995b5c696bf1da71413`.
+
 ## [2.13.1] - 2026-12-11
 
 ### Adicionado

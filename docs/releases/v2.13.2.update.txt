@@ -1,0 +1,7 @@
+2.13.2 - Busca sob demanda e atalho do leitor corrigido
+
+A secao MESMO UNIVERSO nao dispara mais a busca ao abrir a obra: ela aparece com o botao "Procurar outras obras" e so consulta fonte e MangaDex quando voce clica. Se a obra ja esta num universo conhecido (varredura da tela Universos ou busca anterior), a lista aparece na hora, sem rede.
+
+Corrigido o atalho do leitor que ficava preso na janela depois de sair do capitulo: M digitado numa busca virava "Modo webtoon". Agora o handler e solto no Unloaded pela referencia guardada, o leitor fora da tela nao responde a tecla nenhuma e, com o foco num campo de texto, C/M/setas/espaco pertencem ao texto.
+
+Provas: KeyProbe TECLADO OK, LayoutShot OK (estado ocioso novo), UniverseTest 68/68, selftest 12 telas. Executavel 83.926.118 bytes, SHA-256 46860eaf...1413.

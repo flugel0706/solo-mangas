@@ -54,6 +54,7 @@ namespace SoloMangasNative
         private Collection _universeJoined;
         private int _universeGen;
         private bool _adultMode;
+        private bool _universeSearching;
 
         /// <summary>Ultimo capitulo que o usuario ja tinha visto; base do selo NOVO desta visita.</summary>
         private string _newSinceId = string.Empty;
@@ -244,15 +245,16 @@ namespace SoloMangasNative
                 BuildNewSet();
             }
 
+            // Universo que a biblioteca ja conhece (varredura da tela Universos
+            // ou busca anterior) aparece sem rede. O que nao roda mais sozinho e
+            // a busca: abrir a obra nao dispara consulta nenhuma.
+            PreloadKnownUniverse();
+
             RenderInfo();
             RenderChapters();
             _status.Foreground = Theme.Muted;
             _status.Text = chapterError == null ? string.Empty : "Não foi possível carregar os capítulos: " + chapterError;
             if (chapterError != null) _host.Toast("Capítulos indisponíveis nesta fonte agora.", true);
-
-            // Depois da tela montada: a busca da franquia e uma rede a mais e
-            // nao pode segurar a abertura da obra. Se falhar, a secao nem aparece.
-            _ = DiscoverUniverseAsync(adult);
 
             if (favorite != null && _chapters.Count > 0)
             {
@@ -679,6 +681,9 @@ namespace SoloMangasNative
         {
             var gen = ++_universeGen;
             _adultMode = adult;
+            _universeSearching = true;
+            FillUniverseSection();
+
             try
             {
                 var found = await UniverseFinder.DiscoverAsync(_source, _manga, adult).ConfigureAwait(true);
@@ -686,13 +691,77 @@ namespace SoloMangasNative
 
                 _discovery = found;
                 _universeJoined = found != null && found.Any ? UniverseFinder.Join(_manga, found) : null;
-                FillUniverseSection();
             }
             catch
             {
                 if (gen != _universeGen) return;
                 _discovery = new UniverseDiscovery { Failed = true };
-                FillUniverseSection();
+            }
+            finally
+            {
+                if (gen == _universeGen)
+                {
+                    _universeSearching = false;
+                    FillUniverseSection();
+                }
+            }
+        }
+
+        /// <summary>
+        /// Mostra o universo que a biblioteca ja conhece sem tocar na rede: se a
+        /// obra esta numa colecao de universo, os itens dela viram a secao. A
+        /// busca continua sendo so quando o usuario pede.
+        /// </summary>
+        private void PreloadKnownUniverse()
+        {
+            if (_manga == null || _discovery != null) return;
+
+            foreach (var collection in LocalStore.Instance.Collections)
+            {
+                if (!collection.IsUniverse) continue;
+
+                var mine = collection.Items.FirstOrDefault(i =>
+                    string.Equals(i.Source, _manga.Source, StringComparison.OrdinalIgnoreCase) &&
+                    string.Equals(i.Id, _manga.Id, StringComparison.OrdinalIgnoreCase));
+                if (mine == null) continue;
+
+                var discovery = new UniverseDiscovery
+                {
+                    Anchor = UniverseWork.FromManga(_manga),
+                    Name = collection.Name,
+                    AnchorRelation = mine.Relation ?? string.Empty,
+                    Sources = collection.Items.Select(i => i.Source)
+                        .Where(s => !string.IsNullOrWhiteSpace(s))
+                        .Distinct(StringComparer.OrdinalIgnoreCase)
+                        .Count(),
+                };
+
+                foreach (var item in collection.Items)
+                {
+                    if (ReferenceEquals(item, mine)) continue;
+                    discovery.Links.Add(new UniverseLink
+                    {
+                        Work = new UniverseWork
+                        {
+                            Source = item.Source,
+                            Id = item.Id,
+                            Title = item.Title,
+                            Cover = item.Cover,
+                            Adult = item.Adult,
+                        },
+                        Relation = item.Relation ?? string.Empty,
+                        Evidence = "universo " + (collection.Auto ? "automático da biblioteca" : "da sua biblioteca"),
+                        Confidence = 90,
+                    });
+                }
+
+                if (discovery.Links.Count == 0) continue;
+
+                discovery.Main = discovery.Links.FirstOrDefault(l => l.Relation == Relations.Main)?.Work
+                                 ?? discovery.Anchor;
+                _discovery = discovery;
+                _universeJoined = collection;
+                return;
             }
         }
 
@@ -703,9 +772,9 @@ namespace SoloMangasNative
             _universeHost.Children.Clear();
             if (_manga == null) return;
 
-            // Sem descoberta ainda, com falha ou sem irmas: mostra o que o app
-            // fez. Silencio total era lido como funcionalidade quebrada.
-            if (_discovery == null || _discovery.Failed || !_discovery.Any)
+            // Procurando, sem descoberta ainda, com falha ou sem irmas: mostra o
+            // estado. Silencio total era lido como funcionalidade quebrada.
+            if (_universeSearching || _discovery == null || _discovery.Failed || !_discovery.Any)
             {
                 _universeHost.Children.Add(BuildUniverseStatus());
                 return;
@@ -823,7 +892,8 @@ namespace SoloMangasNative
         private FrameworkElement BuildUniverseStatus()
         {
             var failed = _discovery != null && _discovery.Failed;
-            var loading = _discovery == null;
+            var idle = _discovery == null && !_universeSearching;
+            var loading = _universeSearching;
 
             var card = new Border
             {
@@ -850,11 +920,13 @@ namespace SoloMangasNative
             });
             stack.Children.Add(head);
 
-            var message = loading
-                ? "Procurando outras obras desta franquia…"
-                : failed
-                    ? "Não foi possível verificar a franquia agora."
-                    : "Nenhuma outra obra desta franquia nas fontes consultadas.";
+            var message = idle
+                ? "Procure outras obras desta franquia nas fontes e na MangaDex. A busca só roda quando você pede."
+                : loading
+                    ? "Procurando outras obras desta franquia…"
+                    : failed
+                        ? "Não foi possível verificar a franquia agora."
+                        : "Nenhuma outra obra desta franquia nas fontes consultadas.";
             stack.Children.Add(new TextBlock
             {
                 Text = message,
@@ -864,7 +936,7 @@ namespace SoloMangasNative
                 Margin = new Thickness(0, 7, 0, 0),
             });
 
-            if (!loading && !failed && _discovery.Checked.Count > 0)
+            if (!loading && !failed && !idle && _discovery.Checked.Count > 0)
             {
                 stack.Children.Add(new TextBlock
                 {
@@ -876,17 +948,22 @@ namespace SoloMangasNative
                 });
             }
 
-            if (!loading)
+            if (idle)
+            {
+                var search = Theme.Btn("Procurar outras obras", "PrimaryButton");
+                search.HorizontalAlignment = HorizontalAlignment.Left;
+                search.Margin = new Thickness(0, 9, 0, 0);
+                search.Click += (_, _) =>
+                    _ = DiscoverUniverseAsync(_adultMode || LocalStore.Instance.Settings.Adult);
+                stack.Children.Add(search);
+            }
+            else if (!loading)
             {
                 var retry = Theme.Btn("Verificar de novo", "GhostButton");
                 retry.HorizontalAlignment = HorizontalAlignment.Left;
                 retry.Margin = new Thickness(0, 9, 0, 0);
                 retry.Click += (_, _) =>
-                {
-                    _discovery = null;
-                    FillUniverseSection();
                     _ = DiscoverUniverseAsync(_adultMode || LocalStore.Instance.Settings.Adult);
-                };
                 stack.Children.Add(retry);
             }
 

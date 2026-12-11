@@ -82,13 +82,26 @@ namespace SoloMangasLayoutShot
             Metodo(pagina, "RenderInfo");
             Metodo(pagina, "RenderChapters");
 
-            // Antes de a descoberta terminar, a seção já diz que está procurando:
-            // o usuário vê o recurso trabalhando em vez de uma página sem universo.
+            // Ao abrir a obra a busca nao roda sozinha: a secao aparece ociosa,
+            // esperando o clique. Antes era ao entrar que a MangaDex era
+            // consultada, e um quadrinho podia devolver uma lista enorme sem
+            // o usuario ter pedido nada.
             var universo = (StackPanel)Campo(pagina, "_universeHost");
+            Metodo(pagina, "FillUniverseSection");
+            var estadoOcioso = ContarTexto(universo,
+                "Procure outras obras desta franquia nas fontes e na MangaDex. A busca só roda quando você pede.") == 1;
+            var botaoBuscar = ContarBotao(universo, "Procurar outras obras") == 1;
+            Console.WriteLine("estado ocioso: " + estadoOcioso + ", botão buscar: " + botaoBuscar);
+            if (!estadoOcioso) Falha("estado ocioso do universo não apareceu");
+            if (!botaoBuscar) Falha("botão de buscar não apareceu");
+
+            // Durante a busca pedida pelo usuario, a secao mostra o progresso.
+            Campo(pagina, "_universeSearching", true);
             Metodo(pagina, "FillUniverseSection");
             var estadoProcurando = ContarTexto(universo, "Procurando outras obras desta franquia…") == 1;
             Console.WriteLine("estado procurando: " + estadoProcurando);
             if (!estadoProcurando) Falha("estado de busca do universo não apareceu");
+            Campo(pagina, "_universeSearching", false);
 
             // Universo descoberto: as tres irmas que a busca devolveria para esta
             // franquia, injetadas no mesmo _discovery que o codigo real le. O
@@ -196,6 +209,22 @@ namespace SoloMangasLayoutShot
             scroll.UpdateLayout();
             app.Dispatcher.Invoke(() => { }, DispatcherPriority.Render);
             Salvar(Capturar(moldura, 560), Path.Combine(saida, "sem-irmaos.png"));
+
+            // Estado de quando a obra e aberta: nenhuma busca rodando e o botao
+            // que a dispara. Esta e a tela que o operador ve ao entrar.
+            Campo(pagina, "_discovery", null);
+            Campo(pagina, "_universeSearching", false);
+            Metodo(pagina, "FillUniverseSection");
+            var estadoInicial = ContarTexto(universo,
+                "Procure outras obras desta franquia nas fontes e na MangaDex. A busca só roda quando você pede.") == 1;
+            Console.WriteLine("estado inicial (sem busca automática): " + estadoInicial);
+            if (!estadoInicial) Falha("estado inicial do universo não apareceu");
+
+            var secaoInicialY = universo.TransformToAncestor(raiz).Transform(new Point(0, 0)).Y;
+            scroll.ScrollToVerticalOffset(Math.Max(0, secaoInicialY - 40));
+            scroll.UpdateLayout();
+            app.Dispatcher.Invoke(() => { }, DispatcherPriority.Render);
+            Salvar(Capturar(moldura, 560), Path.Combine(saida, "universo-idle.png"));
 
             var y = painel.TransformToAncestor(raiz).Transform(new Point(0, 0)).Y;
             scroll.ScrollToVerticalOffset(Math.Max(0, y - 96));
@@ -397,6 +426,18 @@ namespace SoloMangasLayoutShot
             for (var i = 0; i < n; i++)
                 if (ContemTexto(VisualTreeHelper.GetChild(raiz, i), trecho)) return true;
             return false;
+        }
+
+        /// <summary>Quantos botões da árvore declaram exatamente esse rótulo.</summary>
+        private static int ContarBotao(DependencyObject raiz, string texto)
+        {
+            if (raiz == null) return 0;
+            var total = raiz is Button b && b.Content is string s &&
+                        string.Equals(s, texto, StringComparison.Ordinal) ? 1 : 0;
+            var n = VisualTreeHelper.GetChildrenCount(raiz);
+            for (var i = 0; i < n; i++)
+                total += ContarBotao(VisualTreeHelper.GetChild(raiz, i), texto);
+            return total;
         }
 
         /// <summary>Quantos TextBlock da árvore exibem exatamente o texto pedido.</summary>

@@ -29,8 +29,9 @@ namespace SoloMangasNative
     }
 
     /// <summary>
-    /// Varre os favoritos atras de capitulos novos. Uma consulta por obra, no maximo
-    /// tres em paralelo, porque as fontes sao sites pequenos e nao gostam de rajada.
+    /// Varre favoritos e as obras em "Continuar lendo" atras de capitulos novos.
+    /// Uma consulta por obra, no maximo tres em paralelo, porque as fontes sao
+    /// sites pequenos e nao gostam de rajada.
     /// </summary>
     public static class LibraryScanner
     {
@@ -64,10 +65,37 @@ namespace SoloMangasNative
 
                 // Favoritos de fontes removidas ou escondidas pelo modo +18 nao entram:
                 // consultar uma fonte que o usuario desligou so gera erro.
-                var targets = store.Favorites
+                var favTargets = store.Favorites
                     .Where(f => SourceRegistry.Instance.Has(f.Source))
                     .Where(f => adult || !f.Adult)
+                    .Select(f => new ScanTarget
+                    {
+                        Source = f.Source,
+                        Id = f.Id,
+                        Title = f.Title,
+                        Favorite = true,
+                    })
                     .ToList();
+
+                // Obras em "Continuar lendo" que nao sao favoritas tambem ganham selo
+                // de novidade. O alvo e limitado para nao martelar as fontes.
+                var histTargets = store.HistoryOnlyScanTargets(adult)
+                    .Where(h => SourceRegistry.Instance.Has(h.Source))
+                    .Select(h => new ScanTarget
+                    {
+                        Source = h.Source,
+                        Id = h.MangaId,
+                        Title = h.MangaTitle,
+                        Favorite = false,
+                    });
+
+                var seen = new HashSet<string>(favTargets.Select(t => t.Source + ":" + t.Id), StringComparer.OrdinalIgnoreCase);
+                var targets = favTargets.ToList();
+                foreach (var t in histTargets)
+                {
+                    var key = t.Source + ":" + t.Id;
+                    if (seen.Add(key)) targets.Add(t);
+                }
 
                 var result = new LibraryScanResult { Total = targets.Count };
                 var state = new LibraryScanProgress { Total = targets.Count };
@@ -77,7 +105,7 @@ namespace SoloMangasNative
                 {
                     store.Settings.LastLibraryScan = DateTime.Now;
                     store.SaveSoon();
-                    result.Summary = "Nenhum favorito para verificar.";
+                    result.Summary = "Nenhuma obra para verificar.";
                     Completed?.Invoke(result);
                     return result;
                 }
@@ -93,15 +121,15 @@ namespace SoloMangasNative
                     CancellationToken = ct,
                 };
 
-                await Parallel.ForEachAsync(targets, options, async (fav, token) =>
+                await Parallel.ForEachAsync(targets, options, async (target, token) =>
                 {
                     List<Chapter> chapters = null;
                     string error = null;
 
                     try
                     {
-                        var source = SourceRegistry.Instance.Get(fav.Source);
-                        chapters = await source.ChaptersAsync(fav.Id).ConfigureAwait(false);
+                        var source = SourceRegistry.Instance.Get(target.Source);
+                        chapters = await source.ChaptersAsync(target.Id).ConfigureAwait(false);
                         if (chapters == null || chapters.Count == 0)
                             error = "A fonte não devolveu capítulos.";
                     }
@@ -116,10 +144,13 @@ namespace SoloMangasNative
                         // OperationCanceledException. Vira erro daquela obra, nao
                         // do lote inteiro.
                         error = ex.Message;
-                        Log.Write("library: " + fav.Source + ":" + fav.Id + " — " + ex.Message);
+                        Log.Write("library: " + target.Source + ":" + target.Id + " - " + ex.Message);
                     }
 
-                    store.SetFavoriteScan(fav.Source, fav.Id, chapters, error);
+                    if (target.Favorite)
+                        store.SetFavoriteScan(target.Source, target.Id, chapters, error);
+                    else
+                        store.SetHistoryScan(target.Source, target.Id, chapters, error);
 
                     var finished = Interlocked.Increment(ref done);
                     if (error != null)
@@ -128,12 +159,13 @@ namespace SoloMangasNative
                     }
                     else
                     {
-                        var updated = store.GetFavorite(fav.Source, fav.Id);
-                        var news = updated?.NewChapters ?? 0;
-                        if (news > 0)
+                        var updated = target.Favorite
+                            ? store.GetFavorite(target.Source, target.Id)?.NewChapters ?? 0
+                            : store.GetSeenState(target.Source, target.Id)?.NewChapters ?? 0;
+                        if (updated > 0)
                         {
                             Interlocked.Increment(ref withNews);
-                            Interlocked.Add(ref newChapters, news);
+                            Interlocked.Add(ref newChapters, updated);
                         }
                     }
 
@@ -144,7 +176,7 @@ namespace SoloMangasNative
                         WithNews = Volatile.Read(ref withNews),
                         NewChapters = Volatile.Read(ref newChapters),
                         Failed = Volatile.Read(ref failed),
-                        Current = fav.Title,
+                        Current = target.Title,
                     });
                 }).ConfigureAwait(false);
 
@@ -186,7 +218,7 @@ namespace SoloMangasNative
 
         private static string BuildSummary(LibraryScanResult result)
         {
-            if (result.Checked == 0) return "Nenhum favorito verificado.";
+            if (result.Checked == 0) return "Nenhuma obra verificada.";
 
             var text = result.WithNews == 0
                 ? "Nada novo em " + result.Checked + " obra(s)."
@@ -196,6 +228,14 @@ namespace SoloMangasNative
             if (result.Failed > 0)
                 text += " " + result.Failed + " não respondeu(ram).";
             return text;
+        }
+
+        private sealed class ScanTarget
+        {
+            public string Source = string.Empty;
+            public string Id = string.Empty;
+            public string Title = string.Empty;
+            public bool Favorite;
         }
     }
 }

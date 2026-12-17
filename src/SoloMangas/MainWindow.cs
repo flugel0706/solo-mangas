@@ -1025,11 +1025,11 @@ namespace SoloMangasNative
             Navigate(page, "collections", resetStack: false);
         }
 
-        /// <summary>Mostra na barra lateral quantos capitulos novos os favoritos tem.</summary>
+        /// <summary>Mostra na barra lateral quantas obras tem capitulos novos.</summary>
         public void UpdateLibraryBadges()
         {
             if (!_navButtons.TryGetValue("favorites", out var button)) return;
-            var count = LocalStore.Instance.UnseenCount;
+            var count = LocalStore.Instance.UnseenTotal;
             button.Content = count > 0
                 ? "♥   Favoritos  ·  " + count + " novo" + (count == 1 ? string.Empty : "s")
                 : "♥   Favoritos";
@@ -1107,6 +1107,7 @@ namespace SoloMangasNative
                 // Se o usuario ja esta em Favoritos, a lista aberta ficaria com os
                 // contadores antigos ate navegar de novo.
                 if (_host.Content is FavoritesPage favorites) favorites.Refresh();
+                else if (_host.Content is IRefreshable refreshable) refreshable.Refresh();
 
                 if (result.NewChapters > 0)
                     Notify.NewChapters(result.NewChapters, result.Summary);

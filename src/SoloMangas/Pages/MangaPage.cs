@@ -241,10 +241,17 @@ namespace SoloMangasNative
             // Guarda o ponto de corte antes de limpar o contador: os capitulos que
             // eram novidade continuam marcados nesta visita, e a proxima ja abre limpa.
             var favorite = LocalStore.Instance.GetFavorite(_manga.Source, _manga.Id);
-            if (favorite != null && favorite.NewChapters > 0 && !string.IsNullOrEmpty(favorite.KnownChapterId))
+            var seen = LocalStore.Instance.GetSeenState(_manga.Source, _manga.Id);
+            if (seen != null && seen.NewChapters > 0)
             {
-                _newSinceId = favorite.KnownChapterId;
-                BuildNewSet();
+                var knownId = favorite != null && favorite.NewChapters > 0
+                    ? favorite.KnownChapterId
+                    : LocalStore.Instance.GetHistory(_manga.Source, _manga.Id)?.KnownChapterId;
+                if (!string.IsNullOrEmpty(knownId))
+                {
+                    _newSinceId = knownId;
+                    BuildNewSet();
+                }
             }
 
             // Universo que a biblioteca ja conhece (varredura da tela Universos
@@ -258,10 +265,16 @@ namespace SoloMangasNative
             _status.Text = chapterError == null ? string.Empty : "Não foi possível carregar os capítulos: " + chapterError;
             if (chapterError != null) _host.Toast("Capítulos indisponíveis nesta fonte agora.", true);
 
-            if (favorite != null && _chapters.Count > 0)
+            if (_chapters.Count > 0)
             {
-                LocalStore.Instance.MarkFavoriteSeen(_manga.Source, _manga.Id, _chapters);
-                _host.UpdateLibraryBadges();
+                var clearedFav = false;
+                if (favorite != null)
+                {
+                    LocalStore.Instance.MarkFavoriteSeen(_manga.Source, _manga.Id, _chapters);
+                    clearedFav = true;
+                }
+                var clearedHist = LocalStore.Instance.MarkHistorySeen(_manga.Source, _manga.Id, _chapters);
+                if (clearedFav || clearedHist > 0) _host.UpdateLibraryBadges();
             }
 
             if (!string.IsNullOrEmpty(_openChapterId))

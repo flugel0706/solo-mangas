@@ -333,109 +333,168 @@ namespace SoloMangasNative
 
         private Border BuildContinueCard(HistoryEntry entry)
         {
-            var card = new Border
-            {
-                Width = 304,
-                Height = 96,
-                Margin = new Thickness(0, 0, 14, 14),
-                Background = Theme.Panel,
-                BorderBrush = Theme.Line,
-                BorderThickness = new Thickness(1),
-                CornerRadius = new CornerRadius(13),
-                Padding = new Thickness(9),
-                Cursor = Cursors.Hand,
-                ToolTip = "Continuar " + entry.MangaTitle + " — " + entry.ChapterTitle,
-            };
+            var seen = LocalStore.Instance.GetSeenState(entry.Source, entry.MangaId);
 
-            var row = new Grid();
-            row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(64) });
-            row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-
-            var coverBox = new Border
+            var cover = new Border
             {
-                Width = 56,
-                Height = 78,
-                CornerRadius = new CornerRadius(8),
-                Background = Theme.Panel2,
+                Width = 66,
+                Height = 92,
+                CornerRadius = new CornerRadius(10),
                 ClipToBounds = true,
-                VerticalAlignment = VerticalAlignment.Center,
+                Background = Theme.SkeletonGrad,
             };
-            Ui.RoundClip(coverBox, 8);
-            var img = new Image { Stretch = Stretch.UniformToFill };
-            coverBox.Child = img;
-            if (!string.IsNullOrEmpty(entry.Cover))
-                _ = LoadImageAsync(img, entry.Cover, entry.Source, 140, 1.0);
-            Grid.SetColumn(coverBox, 0);
-            row.Children.Add(coverBox);
+            var img = new Image { Stretch = Stretch.UniformToFill, Opacity = 0 };
+            RenderOptions.SetBitmapScalingMode(img, BitmapScalingMode.HighQuality);
+            var coverGrid = new Grid();
+            coverGrid.Children.Add(img);
+            cover.Child = coverGrid;
+            _ = LoadImageAsync(img, entry.Cover, entry.Source, 140, 1.0);
 
-            var texts = new StackPanel { Margin = new Thickness(11, 3, 4, 0), VerticalAlignment = VerticalAlignment.Center };
-            texts.Children.Add(new TextBlock
+            if (seen != null && seen.NewChapters > 0)
+            {
+                var label = seen.NewChapters == 1 ? "NOVO" : "+" + seen.NewChapters;
+                var tip = seen.NewChapters == 1 ? "1 cap\u00EDtulo novo" : seen.NewChapters + " cap\u00EDtulos novos";
+                if (!string.IsNullOrWhiteSpace(seen.NewestChapterTitle)) tip += "\n\u00DAltimo: " + seen.NewestChapterTitle;
+                if (!string.IsNullOrWhiteSpace(seen.LastScanText)) tip += "\nVerificado " + seen.LastScanText;
+                var fresh = new Border
+                {
+                    Background = Theme.Grad,
+                    CornerRadius = new CornerRadius(0, 0, 8, 0),
+                    Padding = new Thickness(7, 4, 8, 4),
+                    HorizontalAlignment = HorizontalAlignment.Left,
+                    VerticalAlignment = VerticalAlignment.Top,
+                    IsHitTestVisible = false,
+                    ToolTip = tip,
+                    Child = new TextBlock
+                    {
+                        Text = label,
+                        FontSize = 9,
+                        FontWeight = FontWeights.Bold,
+                        Foreground = Brushes.White,
+                    },
+                };
+                fresh.Effect = new System.Windows.Media.Effects.DropShadowEffect
+                {
+                    BlurRadius = 8,
+                    ShadowDepth = 0,
+                    Opacity = 0.45,
+                    Color = Theme.Accent.Color,
+                };
+                coverGrid.Children.Add(fresh);
+            }
+
+            var info = new StackPanel { Margin = new Thickness(12, 2, 0, 2), VerticalAlignment = VerticalAlignment.Center };
+            info.Children.Add(new TextBlock
             {
                 Text = entry.MangaTitle,
-                FontSize = 13.5,
+                FontSize = 14,
                 FontWeight = FontWeights.SemiBold,
                 Foreground = Theme.Text,
                 TextTrimming = TextTrimming.CharacterEllipsis,
-                MaxWidth = 202,
             });
-            texts.Children.Add(new TextBlock
+            info.Children.Add(new TextBlock
             {
                 Text = entry.ChapterTitle,
                 FontSize = 11.5,
                 Foreground = Theme.Muted,
-                Margin = new Thickness(0, 2, 0, 0),
-                TextTrimming = TextTrimming.CharacterEllipsis,
-                MaxWidth = 202,
-            });
-
-            var meta = new TextBlock
-            {
-                Text = SourceRegistry.Instance.NameOf(entry.Source) + "  ·  " + Ago(entry.Updated),
-                FontSize = 10.5,
-                Foreground = Theme.Accent2,
                 Margin = new Thickness(0, 4, 0, 0),
                 TextTrimming = TextTrimming.CharacterEllipsis,
-                MaxWidth = 202,
-            };
-            texts.Children.Add(meta);
+            });
 
-            var pct = Math.Max(0, Math.Min(1, entry.Position));
-            var barRow = new Grid { Margin = new Thickness(0, 6, 0, 0), Width = 202, HorizontalAlignment = HorizontalAlignment.Left };
-            barRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            barRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-
-            var track = new Border
+            var meta = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 8, 0, 0) };
+            meta.Children.Add(new Border
             {
-                Height = 4,
-                CornerRadius = new CornerRadius(2),
-                Background = Theme.Line,
-                VerticalAlignment = VerticalAlignment.Center,
-            };
-            var trackGrid = new Grid();
-            trackGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(pct, GridUnitType.Star) });
-            trackGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1 - pct, GridUnitType.Star) });
-            var fill = new Border { Background = Theme.Grad, CornerRadius = new CornerRadius(2) };
-            Grid.SetColumn(fill, 0);
-            trackGrid.Children.Add(fill);
-            track.Child = trackGrid;
-            Grid.SetColumn(track, 0);
-            barRow.Children.Add(track);
-
-            var pctText = new TextBlock
+                Background = Theme.AccentSoft,
+                CornerRadius = new CornerRadius(6),
+                Padding = new Thickness(7, 2, 7, 2),
+                Margin = new Thickness(0, 0, 8, 0),
+                Child = new TextBlock
+                {
+                    Text = SourceRegistry.Instance.NameOf(entry.Source),
+                    FontSize = 10,
+                    Foreground = Theme.Accent2,
+                    FontWeight = FontWeights.SemiBold,
+                },
+            });
+            if (seen != null && seen.NewChapters > 0)
             {
-                Text = "  " + (int)Math.Round(pct * 100) + "%",
-                FontSize = 10,
+                meta.Children.Add(new Border
+                {
+                    Background = Theme.AccentSoft,
+                    BorderBrush = Theme.AccentLine,
+                    BorderThickness = new Thickness(1),
+                    CornerRadius = new CornerRadius(6),
+                    Padding = new Thickness(7, 2, 7, 2),
+                    Margin = new Thickness(0, 0, 8, 0),
+                    ToolTip = string.IsNullOrWhiteSpace(seen.NewestChapterTitle) ? null : "\u00DAltimo: " + seen.NewestChapterTitle,
+                    Child = new TextBlock
+                    {
+                        Text = seen.NewChapters == 1 ? "1 novo" : "+" + seen.NewChapters + " novos",
+                        FontSize = 10,
+                        Foreground = Theme.Accent2,
+                        FontWeight = FontWeights.SemiBold,
+                    },
+                });
+            }
+            meta.Children.Add(new TextBlock
+            {
+                Text = Ago(entry.Updated),
+                FontSize = 10.5,
                 Foreground = Theme.Muted,
                 VerticalAlignment = VerticalAlignment.Center,
+            });
+            info.Children.Add(meta);
+
+            // Barra de progresso de leitura (onde o leitor parou neste capitulo).
+            if (entry.Position > 0.01)
+            {
+                var pct = Math.Max(0, Math.Min(1, entry.Position));
+                var track = new Grid
+                {
+                    Height = 3,
+                    Margin = new Thickness(0, 10, 0, 0),
+                    HorizontalAlignment = HorizontalAlignment.Left,
+                    Width = 180,
+                };
+                track.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(pct, GridUnitType.Star) });
+                track.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1 - pct, GridUnitType.Star) });
+                var fill = new Border { Background = Theme.Grad, CornerRadius = new CornerRadius(2) };
+                var rest = new Border
+                {
+                    Background = new SolidColorBrush(Theme.Shade(0x44)),
+                    CornerRadius = new CornerRadius(2),
+                };
+                Grid.SetColumn(fill, 0);
+                Grid.SetColumn(rest, 1);
+                track.Children.Add(fill);
+                track.Children.Add(rest);
+                info.Children.Add(track);
+            }
+
+            var row = new Grid();
+            row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            Grid.SetColumn(cover, 0);
+            Grid.SetColumn(info, 1);
+            row.Children.Add(cover);
+            row.Children.Add(info);
+
+            var card = new Border
+            {
+                Width = 320,
+                Margin = new Thickness(0, 0, 12, 12),
+                Background = Theme.Panel,
+                BorderBrush = seen != null && seen.NewChapters > 0 ? Theme.AccentLine : Theme.Line,
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(14),
+                Padding = new Thickness(10),
+                Cursor = Cursors.Hand,
+                ToolTip = seen != null && seen.NewChapters > 0
+                    ? (seen.NewChapters == 1 ? "1 cap\u00EDtulo novo dispon\u00EDvel" : seen.NewChapters + " cap\u00EDtulos novos dispon\u00EDveis")
+                      + (string.IsNullOrWhiteSpace(seen.NewestChapterTitle) ? string.Empty : "\n\u00DAltimo: " + seen.NewestChapterTitle)
+                    : null,
+                Child = row,
             };
-            Grid.SetColumn(pctText, 1);
-            barRow.Children.Add(pctText);
-            texts.Children.Add(barRow);
-
-            Grid.SetColumn(texts, 1);
-            row.Children.Add(texts);
-
-            card.Child = row;
             card.MouseEnter += (_, _) =>
             {
                 card.Background = Theme.Panel2;

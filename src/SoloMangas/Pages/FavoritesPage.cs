@@ -299,6 +299,29 @@ namespace SoloMangasNative
             });
             var img = new Image { Stretch = Stretch.UniformToFill };
             coverGrid.Children.Add(img);
+            if (entry.NewChapters > 0)
+            {
+                var label = entry.NewChapters == 1 ? "NOVO" : "+" + entry.NewChapters;
+                var tip = entry.NewChapters == 1 ? "1 cap\u00EDtulo novo" : entry.NewChapters + " cap\u00EDtulos novos";
+                if (!string.IsNullOrWhiteSpace(entry.NewestChapterTitle)) tip += "\n\u00DAltimo: " + entry.NewestChapterTitle;
+                coverGrid.Children.Add(new Border
+                {
+                    Background = Theme.Grad,
+                    CornerRadius = new CornerRadius(0, 0, 8, 0),
+                    Padding = new Thickness(6, 3, 7, 3),
+                    HorizontalAlignment = HorizontalAlignment.Left,
+                    VerticalAlignment = VerticalAlignment.Top,
+                    IsHitTestVisible = false,
+                    ToolTip = tip,
+                    Child = new TextBlock
+                    {
+                        Text = label,
+                        FontSize = 8.5,
+                        FontWeight = FontWeights.Bold,
+                        Foreground = Brushes.White,
+                    },
+                });
+            }
             coverBox.Child = coverGrid;
             if (!string.IsNullOrEmpty(entry.Cover))
             {
@@ -335,7 +358,7 @@ namespace SoloMangasNative
             if (entry.Adult) badges.Children.Add(Badge("+18", Theme.Accent2, Theme.DangerSoft));
             if (entry.NewChapters > 0)
                 badges.Children.Add(Badge(
-                    entry.NewChapters == 1 ? "1 capítulo novo" : entry.NewChapters + " capítulos novos",
+                    entry.NewChapters == 1 ? "1 cap\u00EDtulo novo" : entry.NewChapters + " cap\u00EDtulos novos",
                     Theme.Accent2, Theme.AccentSoft));
             badges.Children.Add(new TextBlock
             {

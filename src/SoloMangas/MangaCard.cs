@@ -138,6 +138,7 @@ namespace SoloMangasNative
                 IsHitTestVisible = false,
             });
 
+            var badgeTop = 7.0;
             if (m.Adult)
             {
                 var badge = new Border
@@ -147,7 +148,7 @@ namespace SoloMangasNative
                     Padding = new Thickness(6, 2, 6, 2),
                     HorizontalAlignment = HorizontalAlignment.Left,
                     VerticalAlignment = VerticalAlignment.Top,
-                    Margin = new Thickness(7),
+                    Margin = new Thickness(7, badgeTop, 7, 0),
                     Child = new TextBlock
                     {
                         Text = "+18",
@@ -157,6 +158,41 @@ namespace SoloMangasNative
                     },
                 };
                 grid.Children.Add(badge);
+                badgeTop = 30.0;
+            }
+
+            var seen = LocalStore.Instance.GetSeenState(m.Source, m.Id);
+            if (seen != null && seen.NewChapters > 0)
+            {
+                var label = seen.NewChapters == 1 ? "NOVO" : "+" + seen.NewChapters;
+                var tip = seen.NewChapters == 1 ? "1 capítulo novo" : seen.NewChapters + " capítulos novos";
+                if (!string.IsNullOrWhiteSpace(seen.NewestChapterTitle)) tip += "\nÚltimo: " + seen.NewestChapterTitle;
+                if (!string.IsNullOrWhiteSpace(seen.LastScanText)) tip += "\nVerificado " + seen.LastScanText;
+                var fresh = new Border
+                {
+                    Background = Theme.Grad,
+                    CornerRadius = new CornerRadius(6),
+                    Padding = new Thickness(7, 3, 7, 3),
+                    HorizontalAlignment = HorizontalAlignment.Left,
+                    VerticalAlignment = VerticalAlignment.Top,
+                    Margin = new Thickness(7, badgeTop, 7, 0),
+                    ToolTip = tip,
+                    Child = new TextBlock
+                    {
+                        Text = label,
+                        FontSize = 9.5,
+                        FontWeight = FontWeights.Bold,
+                        Foreground = Brushes.White,
+                    },
+                };
+                fresh.Effect = new System.Windows.Media.Effects.DropShadowEffect
+                {
+                    BlurRadius = 10,
+                    ShadowDepth = 0,
+                    Opacity = 0.55,
+                    Color = Theme.Accent.Color,
+                };
+                grid.Children.Add(fresh);
             }
 
             // Favoritar direto do card, sem abrir a obra.

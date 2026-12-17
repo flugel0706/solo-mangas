@@ -1,0 +1,9 @@
+﻿2.13.4 - Selo de capítulo novo em Continuar lendo e nas capas
+
+- Selo NOVO/+N na capa quando há capítulos novos (com dica: quantidade, último capítulo, quando foi verificado). No card da grade, desce abaixo do +18 quando coexistem.
+- Continuar lendo mostra qual obra atualizou: selo na capa, pílula +N novos e borda destacada.
+- Favoritos: miniatura também ganha o selo NOVO/+N.
+- Varredura agora cobre também as obras em "Continuar lendo" que não são favoritas (24 mais recentes, respeita +18/fontes ativas).
+- Badge lateral soma novidades de favoritos + continuar lendo; a tela atual atualiza após a varredura.
+
+Prova: dotnet build Release 0 avisos/0 erros. Executável 83.932.975 B, SHA-256 1C1D96E7D99FDAB55E6FED92122EEB47C458C00B7678CD9849F5260BE84E285E.

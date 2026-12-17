@@ -4,6 +4,21 @@ Todas as mudanças relevantes do Solo Mangás são registradas aqui.
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/)
 e o projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [2.13.4] - 2026-12-17
+
+### Adicionado
+- **Selo de capítulo novo na capa**: quando uma obra tem capítulos novos, a capa mostra `NOVO` (1) ou `+N` (vários) no canto superior esquerdo, com dica de contexto (quantidade, último capítulo e quando foi verificado). No card da grade, o selo desce abaixo do `+18` quando os dois coexistem.
+- **“Continuar lendo” sinaliza qual obra atualizou**: cada card mostra o selo na capa, pílula `+N novos` na linha de meta e borda destacada; a dica informa o último capítulo encontrado.
+- **Favoritos**: miniatura da capa também recebe o selo `NOVO/+N` (além do selo de texto já existente).
+- **Varredura passou a cobrir o “Continuar lendo”**: além dos favoritos, a verificação checa as obras do histórico que não são favoritas (limitado às 24 mais recentes, respeita modo +18 e fontes ativas), gravando a novidade para o selo aparecer nessas obras também.
+
+### Alterado
+- **Badge lateral conta obras com novidade**: o contador da barra lateral soma favoritos e obras do “Continuar lendo” com capítulos novos.
+- Após a varredura de início, a tela atual é atualizada (quando suporta refresh), refletindo os selos sem precisar navegar.
+
+### Provas
+- `dotnet build src\SoloMangas\SoloMangas.csproj -c Release -nologo` → 0 avisos, 0 erros.
+
 ## [2.13.3] - 2026-12-11
 
 ### Alterado

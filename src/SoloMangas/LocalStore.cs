@@ -48,6 +48,16 @@ namespace SoloMangasNative
         public double Position { get; set; }
         public DateTime Updated { get; set; } = DateTime.Now;
 
+        /// <summary>Ultimo capitulo que o usuario ja tinha visto nesta obra.</summary>
+        public string KnownChapterId { get; set; } = string.Empty;
+        /// <summary>Capitulo mais recente encontrado na ultima varredura.</summary>
+        public string NewestChapterId { get; set; } = string.Empty;
+        public string NewestChapterTitle { get; set; } = string.Empty;
+        /// <summary>Quantos capitulos sairam depois do ultimo visto.</summary>
+        public int NewChapters { get; set; }
+        public DateTime LastScan { get; set; }
+        public string ScanError { get; set; } = string.Empty;
+
         [JsonIgnore] public string Key => Source + ":" + MangaId;
     }
 
@@ -575,6 +585,168 @@ namespace SoloMangasNative
             }
         }
 
+        /// <summary>Novidade gravada para uma obra (favorito ou historico).</summary>
+        public sealed class SeenState
+        {
+            public int NewChapters;
+            public string NewestChapterId = string.Empty;
+            public string NewestChapterTitle = string.Empty;
+            public string LastScanText = string.Empty;
+        }
+
+        /// <summary>Conta novidades do favorito e, se nao houver, do historico.</summary>
+        public SeenState GetSeenState(string source, string id)
+        {
+            lock (_gate)
+            {
+                var fav = _state.Favorites.FirstOrDefault(f =>
+                    f.Source.Equals(source, StringComparison.OrdinalIgnoreCase) && f.Id == id);
+                if (fav != null)
+                {
+                    if (fav.NewChapters <= 0) return null;
+                    return new SeenState
+                    {
+                        NewChapters = fav.NewChapters,
+                        NewestChapterId = fav.NewestChapterId,
+                        NewestChapterTitle = fav.NewestChapterTitle,
+                        LastScanText = AgoShort(fav.LastScan),
+                    };
+                }
+
+                var hist = _state.History.FirstOrDefault(h =>
+                    h.Source.Equals(source, StringComparison.OrdinalIgnoreCase) && h.MangaId == id);
+                if (hist != null && hist.NewChapters > 0)
+                {
+                    return new SeenState
+                    {
+                        NewChapters = hist.NewChapters,
+                        NewestChapterId = hist.NewestChapterId,
+                        NewestChapterTitle = hist.NewestChapterTitle,
+                        LastScanText = AgoShort(hist.LastScan),
+                    };
+                }
+
+                return null;
+            }
+        }
+
+        private static string AgoShort(DateTime when)
+        {
+            if (when == default) return string.Empty;
+            var span = DateTime.Now - when;
+            if (span.TotalMinutes < 1) return "agora";
+            if (span.TotalMinutes < 60) return (int)span.TotalMinutes + " min atras";
+            if (span.TotalHours < 24) return (int)span.TotalHours + " h atras";
+            if (span.TotalDays < 7) return (int)span.TotalDays + " d atras";
+            return when.ToString("dd/MM/yyyy");
+        }
+
+        /// <summary>Obras em "Continuar lendo" que ainda nao sao favoritas.</summary>
+        public IReadOnlyList<HistoryEntry> HistoryOnlyScanTargets(bool adult)
+        {
+            lock (_gate)
+            {
+                var favKeys = new HashSet<string>(_state.Favorites.Select(f => f.Key), StringComparer.OrdinalIgnoreCase);
+                return _state.History
+                    .Where(h => !string.IsNullOrWhiteSpace(h.MangaId))
+                    .Where(h => !favKeys.Contains(h.Source + ":" + h.MangaId))
+                    .Where(h => adult || !h.Adult)
+                    .OrderByDescending(h => h.Updated)
+                    .Take(24)
+                    .ToList();
+            }
+        }
+
+        /// <summary>
+        /// Registra a varredura de uma obra do historico (nao favorita). A primeira
+        /// passada so cria a linha de base.
+        /// </summary>
+        public void SetHistoryScan(string source, string mangaId, List<Chapter> chapters, string error)
+        {
+            lock (_gate)
+            {
+                var hit = _state.History.FirstOrDefault(h =>
+                    h.Source.Equals(source, StringComparison.OrdinalIgnoreCase) && h.MangaId == mangaId);
+                if (hit == null) return;
+
+                hit.LastScan = DateTime.Now;
+                hit.ScanError = error ?? string.Empty;
+                if (chapters == null || chapters.Count == 0)
+                {
+                    SaveSoon();
+                    return;
+                }
+
+                var list = ChapterOrder.Ascending(chapters);
+                var newest = list[list.Count - 1];
+                hit.NewestChapterId = newest.Id;
+                hit.NewestChapterTitle = newest.Title;
+
+                if (string.IsNullOrEmpty(hit.KnownChapterId))
+                {
+                    hit.KnownChapterId = newest.Id;
+                    hit.NewChapters = 0;
+                    SaveSoon();
+                    return;
+                }
+
+                var index = list.FindIndex(c => string.Equals(c.Id, hit.KnownChapterId, StringComparison.Ordinal));
+                if (index < 0)
+                {
+                    hit.KnownChapterId = newest.Id;
+                    hit.NewChapters = 0;
+                    SaveSoon();
+                    return;
+                }
+
+                hit.NewChapters = Math.Max(0, list.Count - 1 - index);
+                SaveSoon();
+            }
+        }
+
+        /// <summary>
+        /// Marca a obra do historico como vista e devolve quantas novidades havia.
+        /// </summary>
+        public int MarkHistorySeen(string source, string mangaId, IEnumerable<Chapter> chapters)
+        {
+            lock (_gate)
+            {
+                var hit = _state.History.FirstOrDefault(h =>
+                    h.Source.Equals(source, StringComparison.OrdinalIgnoreCase) && h.MangaId == mangaId);
+                if (hit == null) return 0;
+
+                var previous = hit.NewChapters;
+                var list = ChapterOrder.Ascending(chapters);
+                if (list.Count == 0) return previous;
+                var newest = list[list.Count - 1];
+                if (hit.KnownChapterId == newest.Id && hit.NewChapters == 0) return 0;
+
+                hit.KnownChapterId = newest.Id;
+                hit.NewestChapterId = newest.Id;
+                hit.NewestChapterTitle = newest.Title;
+                hit.NewChapters = 0;
+                SaveSoon();
+                return previous;
+            }
+        }
+
+        /// <summary>Total de novidades: favoritos + obras do historico que nao sao favoritas.</summary>
+        public int UnseenTotal
+        {
+            get
+            {
+                lock (_gate)
+                {
+                    var favKeys = new HashSet<string>(_state.Favorites.Select(f => f.Key), StringComparer.OrdinalIgnoreCase);
+                    var favNews = _state.Favorites.Sum(f => f.NewChapters);
+                    var histNews = _state.History
+                        .Where(h => !favKeys.Contains(h.Source + ":" + h.MangaId))
+                        .Sum(h => h.NewChapters);
+                    return favNews + histNews;
+                }
+            }
+        }
+
         // ---------------- Colecoes ----------------
         public IReadOnlyList<Collection> Collections
         {
@@ -1036,6 +1208,7 @@ namespace SoloMangasNative
                     hit.Updated = DateTime.Now;
                     if (!string.IsNullOrWhiteSpace(entry.MangaTitle)) hit.MangaTitle = entry.MangaTitle;
                     if (!string.IsNullOrWhiteSpace(entry.Cover)) hit.Cover = entry.Cover;
+                    // Campos de novidade ficam com o scanner: nao zerar ao ler.
                 }
                 if (_state.History.Count > 500)
                 {
